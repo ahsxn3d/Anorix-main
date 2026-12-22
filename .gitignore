@@ -50,3 +50,13 @@ pnpm-debug.log*
 dev*.log
 /three-qa/
 .vercel
+
+# Shared local SQLite used by Anorix Admin (never Neon in dev).
+/data/*.db
+/data/*.db.bak*
+/data/*.db-journal
+/data/*.db-wal
+/data/*.db-shm
+
+# Copies of images uploaded in Anorix Admin
+/public/uploads/

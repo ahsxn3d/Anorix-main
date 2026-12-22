@@ -19,16 +19,20 @@ model SiteConfig {
   brandName       String   @default("Anorix")
   brandLogoText   String   @default("ANORIX")
   brandTagline    String   @default("Digital Artist & Creative Technologist Studio")
-  liveBadgeStatus String   @default("99.98% LIVE")
-  pingLatency     String   @default("4ms")
-  escrowCoverage  String   @default("100% ESCROW-PROTECTED")
-  contactEmail    String   @default("hello@anorix.com")
-  telegramHandle  String?  @default("@anorix")
+  liveBadgeStatus String   @default("")
+  pingLatency     String   @default("")
+  escrowCoverage  String   @default("")
+  contactEmail    String   @default("")
+  telegramHandle  String?  @default("")
   discordHandle   String?  @default("anorix#0001")
   githubUrl       String?  @default("https://github.com/anorix")
   twitterUrl      String?  @default("https://twitter.com/anorix")
   socialChannels  Json?
+  whatsApp        String   @default("")
+  socialLinks     Json?
+  otherSites      Json?
   metaTitle       String?  @default("Anorix — Cybernetic Web Experiences & 3D Architect")
+  tipGoalCents     Int?     // null = no goal; hide % on jar
   metaDescription String?  @db.Text
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -44,6 +48,8 @@ model User {
   passwordHash String?
   role         String   @default("ADMIN") // ADMIN, EDITOR, VIEWER
   avatarUrl    String?
+  image        String?
+  companyName  String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -67,7 +73,7 @@ model DeploymentProduct {
   demoUrl          String
   githubUrl        String?
   liveUrl          String?
-  rating           Float?   @default(5.0)
+  rating           Float?
   usersCount       String?
   viewsCount       String?
   tags             String[] @default([])
@@ -76,6 +82,8 @@ model DeploymentProduct {
   fpsBenchmark     Int?     @default(60)
   auditScore       Int?     @default(100)
   status           String   @default("Production")
+  type             String   @default("STUDIO_SERVICE") // dashboard: STUDIO_SERVICE | SAAS_APP | ...
+  appLaunchUrl     String?
   isFeatured       Boolean  @default(false)
   isPublished      Boolean  @default(true)
   displayOrder     Int      @default(0)
@@ -122,6 +130,7 @@ model ContactSubmission {
   budget        String?
   timeline      String?
   message       String   @db.Text
+  sourcePage    String?
   status        String   @default("NEW") // NEW, QUALIFYING, PROPOSAL_SENT, IN_NEGOTIATION, WON, LOST, UNREAD, IN_REVIEW, CONTACTED, CLOSED
   priority      String   @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
   notes         String?  @db.Text
@@ -143,8 +152,8 @@ model FaqHeaderConfig {
   pageSubtitle      String   @default("Straight talk on pricing, escrow milestones, WebGL performance, and production handoff.")
   searchPlaceholder String   @default("Search escrow, stack, timelines, pricing...")
   supportEmail      String   @default("hello@anorent.com")
-  telemetry1Title   String   @default("ESCROW PROTECTED")
-  telemetry1Sub     String   @default("100% Milestone-gated")
+  telemetry1Title   String   @default("")
+  telemetry1Sub     String   @default("")
   telemetry2Title   String   @default("PERFORMANCE SLA")
   telemetry2Sub     String   @default("60 FPS WebGL Target")
   telemetry3Title   String   @default("IP TRANSFERRED")
@@ -214,8 +223,8 @@ model HeroContent {
   secondaryCtaRoute   String   @default("deployments")
   secondaryCtaUrl     String?
   telemetryStatus     String   @default("ONLINE")
-  telemetryLatency    String   @default("4ms")
-  telemetryUptime     String   @default("99.98%")
+  telemetryLatency    String   @default("")
+  telemetryUptime     String   @default("")
   pricingNoticeText   String   @default("Custom builds starting at $1,000 // Fast turnaround")
   particleModes       String[] @default(["quantum", "orbital", "matrix"])
   defaultParticleMode String   @default("quantum")
@@ -290,18 +299,408 @@ model AboutContent {
   role                 String   @default("Lead Creative Technologist & Full-Stack Architect")
   tagline              String?  @default("Solo Creative Developer & 3D Artist")
   handle               String?  @default("ahsxn.3d")
-  avatarUrl            String?  @default("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80")
+  avatarUrl            String?  @default("")
   executiveBio         String   @db.Text
   bio                  String?  @db.Text
-  location             String   @default("Lahore, PK (UTC+5)")
+  location             String   @default("")
   locationTimezone     String   @default("UTC+5 Active")
   availabilityStatus   String   @default("AVAILABLE FOR Q3/Q4 COMMISSIONS")
   yearsActive          String   @default("3+ Years")
-  deploymentsDelivered String   @default("12+")
-  clientSatisfaction   String   @default("100%")
+  deploymentsDelivered String   @default("")
+  clientSatisfaction   String   @default("")
   techSkills           String[] @default([])
   contactEmail         String   @default("ahsxn3d@gmail.com")
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 }
 
+
+// --------------------------------------------------------
+// CUSTOMER PLATFORM (sign-in, orders, invoices, tips). Separate from admin User.
+// --------------------------------------------------------
+model Customer {
+  id                  String          @id @default(cuid())
+  email               String          @unique
+  name                String?
+  passwordHash        String?
+  image               String?
+  provider            String          @default("email") // email | google
+  role                String          @default("client") // client | admin
+  disabled            Boolean         @default(false)
+  resetToken          String?         // legacy studio invite token
+  emailVerified       DateTime?      // set by Google sign-in or a used reset link
+  phone               String?
+  company             String?
+  country             String?
+  preferredCurrency   String?
+  notificationPrefs   Json?
+  theme               String?        // glass | solid | cream; null = not saved yet
+  deleteRequestedAt   DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  orders              CustomerOrder[]
+  invoices            Invoice[]
+  accounts            CustomerAccount[]
+  sessions            CustomerSession[]
+  resetTokens         PasswordResetToken[]
+  files               ProjectFile[]
+  inboxMessages       InboxMessage[]
+}
+
+/// OAuth sign-ins linked to a client (Google now, more providers later). Auth.js Account shape.
+/// Provider tokens are not stored; the columns exist for providers that later need API access.
+model CustomerAccount {
+  id                String   @id @default(cuid())
+  customerId        String
+  customer          Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type              String   // oidc | oauth
+  provider          String   // google
+  providerAccountId String
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([customerId])
+}
+
+/// Server-side sessions (Auth.js Session shape). Sign-in uses JWT cookies today; this table is
+/// for a later "signed-in devices / sign out everywhere" view.
+model CustomerSession {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expires      DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([customerId])
+}
+
+/// Auth.js VerificationToken shape: email verification and magic links later.
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+/// Password reset links. Only a SHA-256 hash of the token is stored; links expire in 1 hour and work once.
+model PasswordResetToken {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([customerId])
+}
+
+/// Public 6-step timeline shown on the client order page.
+/// Separate from projectStage and track, which stay as studio fields.
+enum OrderTimelineStep {
+  BRIEF_RECEIVED
+  QUOTE_INVOICE
+  PAID
+  IN_BUILD
+  REVIEW
+  DELIVERED
+}
+
+model CustomerOrder {
+  id            String            @id @default(cuid())
+  customerId    String
+  customer      Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  packageTier   String            // standard | pro | premium
+  summary       String            @db.Text
+  amountCents   Int
+  currency      String            @default("USD")
+  method        String            // lemonsqueezy | paddle | wise | jazzcash | easypaisa | bank
+  status        String            @default("pending") // pending | awaiting_transfer | paid | cancelled
+  providerRef   String?
+  testMode      Boolean           @default(true)
+  projectStage  String            @default("brief") // brief | design | build | review | launched
+  track         String            @default("pending") // pending | confirmed | in_progress | review | revisions | delivered | cancelled
+  country       String?
+  timelineStep  OrderTimelineStep @default(BRIEF_RECEIVED)
+  events        OrderEvent[]
+  files         ProjectFile[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  invoice       Invoice?
+}
+
+/// Files delivered to a client's dashboard Files tree. Not portfolio Project media.
+/// Live Cortex send is not wired yet; this table only stores delivery records.
+model ProjectFile {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  path        String
+  name        String
+  size        Int           @default(0)
+  url         String?
+  createdAt   DateTime      @default(now())
+  deliveredAt DateTime?
+
+  @@index([orderId])
+  @@index([customerId])
+  @@index([customerId, path])
+}
+
+model Invoice {
+  id          String         @id @default(cuid())
+  number      String         @unique
+  orderId     String?        @unique
+  order       CustomerOrder? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId  String?
+  customer    Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  status      String         @default("open") // requested | draft | sent | paid | void (legacy: open = sent); overdue = sent + past dueAt
+  title       String?
+  lineItems   Json?          // [{ desc, qty, unitCents }]
+  amountCents Int?
+  currency    String         @default("USD")
+  dueAt       DateTime?
+  sentAt      DateTime?
+  notes       String?        @db.Text
+  issuedAt    DateTime       @default(now())
+  paidAt      DateTime?
+  updatedAt   DateTime       @default(now()) @updatedAt
+
+  @@index([customerId])
+}
+
+/// Client <-> studio messages inside an inbox thread. A thread is a QuoteRequest or a ContactSubmission
+/// the client owns, named by threadKey ("quote-<id>" | "brief-<id>"); neither of those tables changes.
+/// Offers are not a table: they stay on QuoteRequest (status + selections.quote), which Cortex already sets.
+model InboxMessage {
+  id             String    @id @default(cuid())
+  customerId     String
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  threadKey      String
+  author         String    // client | studio
+  kind           String    @default("message") // message | offer_response
+  body           String    @db.Text
+  readByClientAt DateTime?
+  readByStudioAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([customerId, threadKey, createdAt])
+  @@index([author, readByStudioAt])
+}
+
+/// studio notification centre: new orders, payments, invoice requests, client messages
+model Notification {
+  id        String   @id @default(cuid())
+  kind      String   // order | payment | invoice_request | message
+  title     String
+  body      String?  @db.Text
+  href      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([read, createdAt])
+}
+
+model Tip {
+  id          String   @id @default(cuid())
+  amountCents Int
+  name        String?
+  message     String?
+  method      String
+  status      String   @default("pending") // pending | paid
+  testMode    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+/// timeline + messages for a project: status changes and notes from the studio or the client
+model OrderEvent {
+  id        String        @id @default(cuid())
+  orderId   String
+  order     CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind      String        @default("status") // status | message
+  status    String?
+  body      String?       @db.Text
+  author    String        @default("studio") // studio | client
+  createdAt DateTime      @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+/// Editable package ladder for /pricing. Id is the TierId (standard|pro|premium).
+model PricingPlan {
+  id            String   @id
+  name          String
+  fromUsd       Int
+  currency      String   @default("USD")
+  billingPeriod String   @default("one-off")
+  weeks         String
+  pitch         String
+  includes      String[]
+  ctaLabel      String   @default("")
+  recommended   Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+/// Studio cash outflows for the Finance page (rent, tools, freelancers, ads, etc.).
+model Expense {
+  id          String   @id @default(cuid())
+  amountCents Int
+  label       String
+  category    String   @default("ops")
+  note        String?
+  spentAt     DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([spentAt])
+}
+
+
+// --------------------------------------------------------
+// CUSTOM QUOTE BUILDER
+// --------------------------------------------------------
+model QuoteOption {
+  id          String   @id
+  group       String
+  label       String
+  description String
+  priceCents  Int?
+  affectsTime Boolean  @default(false)
+  active      Boolean  @default(true)
+  sort        Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([group])
+  @@index([active])
+  @@index([sort])
+}
+
+model QuoteRequest {
+  id             String   @id @default(cuid())
+  selections     Json
+  ideaMode       String   @default("merge")
+  ideaText       String?  @db.Text
+  name           String
+  email          String
+  phone          String?
+  contactPref    String?
+  company        String?
+  budgetRange    String?
+  timeline       String?
+  referenceLinks String?  @db.Text
+  attachmentName String?
+  primaryGoal    String?
+  contentReady   String?
+  status         String   @default("NEW")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+}
+
+// --------------------------------------------------------
+// WEBSITE ADMIN (admin.anorix.dev)
+// New tables for the separate Anorix Admin app. Existing models
+// are unchanged so the public site can keep talking to the current database.
+// Local development uses a shared SQLite file (see anorix-admin README).
+// Do not migrate these against Neon until launch is approved.
+// --------------------------------------------------------
+
+/// Portfolio items managed by Anorix Admin. Public v6 pages still read
+/// src/data/demos.ts until they are switched over to this table.
+model Project {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  summary      String
+  body         String?  @db.Text
+  coverUrl     String?
+  galleryUrls  String[] @default([])
+  tags         String[] @default([])
+  liveUrl      String?
+  githubUrl    String?
+  year         String?
+  client       String?
+  category     String   @default("project")
+  kind         String   @default("project") // concept | reference | project
+  badge        String?
+  isFeatured   Boolean  @default(false)
+  isPublished  Boolean  @default(false)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isPublished])
+  @@index([isFeatured])
+  @@index([displayOrder])
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  url         String
+  pathname    String
+  filename    String
+  contentType String
+  size        Int      @default(0)
+  alt         String?
+  width       Int?
+  height      Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+/// Per-page titles and descriptions for the public site (and each project path).
+model PageSeo {
+  id          String   @id @default(cuid())
+  path        String   @unique
+  title       String
+  description String   @db.Text
+  ogImage     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Homepage and chrome copy edited in Anorix Admin (C6).
+/// Keys are dotted paths (hero.headline, work.intro, ...) so C10 can map them 1:1.
+model SiteContent {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  @@index([key])
+}
+
+/// Homepage service rows edited in Anorix Admin (C7).
+model SiteService {
+  id           String   @id @default(cuid())
+  title        String
+  description  String   @db.Text
+  points       String[]
+  displayOrder Int      @default(0)
+  visible      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([displayOrder])
+}
