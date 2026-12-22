@@ -313,7 +313,7 @@ export const WorkRow: React.FC<{ items: DeploymentProduct[]; total: number }> = 
   const router = useRouter();
   const list = items.slice(0, 5);
   const solo = list.length === 1;
-  const open = (p: DeploymentProduct) => nav(router, p.liveUrl && p.liveUrl.startsWith('/demos/') ? p.liveUrl : `/project/${p.slug}`);
+  const open = (p: DeploymentProduct) => nav(router, `/project/${p.slug}`);
   if (!list.length) return null; // no published work: no empty section
   return (
     <section className="r3-sec r3-work" id="work" aria-label="Selected work">

@@ -173,30 +173,6 @@ async function tryPrisma<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-
-const GLACIER_DEMO_PRODUCT: DeploymentProduct = {
-  id: 'demo-glacier-001',
-  slug: 'glacier',
-  title: 'Glacier // 001',
-  shortDescription: 'Interactive 3D WebGL glacial world — scroll-driven camera path, refractive monoliths, volumetric fog, and spatial audio.',
-  fullDescription: 'An interactive Three.js / GLSL WebGL showcase built by Anorix Studio with procedural crystalline monoliths, scroll-driven 3D camera choreography, monospace telemetry HUD, and spatial Web Audio SFX.',
-  category: 'Demo',
-  techStack: ['Next.js', 'Three.js', 'GLSL'],
-  liveUrl: '/demos/glacier',
-  coverImageUrl: '/portals/glacier-cover.svg',
-  thumbnailUrl: '/portals/glacier-cover.svg',
-  thumbnail: '/portals/glacier-cover.svg',
-  isFeatured: true,
-  isPublished: true,
-  displayOrder: 0,
-  year: '2026',
-} as DeploymentProduct;
-
-function withFeaturedGlacier(list: DeploymentProduct[]): DeploymentProduct[] {
-  if (list.some((p) => p.slug === 'glacier' || p.liveUrl === '/demos/glacier')) return list;
-  return [GLACIER_DEMO_PRODUCT, ...list];
-}
-
 export async function getPublishedProjects(): Promise<DeploymentProduct[]> {
   if (useLocalCms()) {
     return tryLocal((db) => {
@@ -204,14 +180,14 @@ export async function getPublishedProjects(): Promise<DeploymentProduct[]> {
         `SELECT id, slug, title, summary, coverUrl, galleryUrls, tags, liveUrl, githubUrl, year, client, category, kind, badge, isFeatured, isPublished, displayOrder
          FROM Project WHERE isPublished = 1 ORDER BY displayOrder ASC`,
       ).all() as Parameters<typeof projectToProduct>[0][];
-      return withFeaturedGlacier(rows.map(projectToProduct).filter((x) => !isRetiredProject(x)));
-    }, withFeaturedGlacier(demoProducts()), false);
+      return rows.map(projectToProduct).filter((x) => !isRetiredProject(x));
+    }, demoProducts(), false);
   }
   return tryPrisma(async () => {
     const rows = await prisma.project.findMany({ where: { isPublished: true }, orderBy: { displayOrder: "asc" } });
     const mapped = rows.map(projectToProduct).filter((x) => !isRetiredProject(x));
-    return withFeaturedGlacier(rows.length ? mapped : demoProducts());
-  }, withFeaturedGlacier(demoProducts()));
+    return rows.length ? mapped : demoProducts();
+  }, demoProducts());
 }
 
 export async function getProjectBySlug(slug: string): Promise<DeploymentProduct | null> {

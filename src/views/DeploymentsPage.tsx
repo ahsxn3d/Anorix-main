@@ -22,7 +22,7 @@ export const DeploymentsPage: React.FC<DeploymentsPageProps> = ({ products, onSe
   const open = (p: DeploymentProduct) => {
     sound.playPageSwitch();
     if (onSelectProduct) onSelectProduct(p);
-    else softNavigate(p.liveUrl && p.liveUrl.startsWith('/demos/') ? p.liveUrl : `/project/${p.slug}`, (h) => router.push(h));
+    else softNavigate(`/project/${p.slug}`, (h) => router.push(h));
   };
   const stacks = Array.from(new Set(products.flatMap((p) => p.techStack || [])));
   const demoCount = products.filter((p) => String(p.category).toLowerCase() === 'demo').length;
