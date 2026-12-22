@@ -1,0 +1,29 @@
+/* Responsive pass (sizing / wrapping / hit areas only, no restyle). Loaded last from PublicShell. */
+
+/* 1. Phones: keep the header's Contact pill + Menu button on screen (12px off at 360px) and clear of the wordmark (touching at 390px). */
+@media (max-width: 430px) {
+  .v6h-bar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .v6h-right { gap: 6px; }
+  .v6h-pill { padding: 0 12px; }
+  .v6h-menu { padding: 0 10px 0 14px; gap: 8px; }
+}
+
+/* 2. Contact channels: wrap long emails/handles instead of cutting them with an ellipsis. */
+.r3-ct-chan a b { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+/* 3. Touch screens: hit areas of at least ~40px. Inline links get invisible padding cancelled by
+      negative margin (layout unchanged); small pills/segments get a 40px minimum height. */
+@media (pointer: coarse) {
+  .ah-footer-col a, .ah-footer-col button,
+  .v6m a:not(.v6m-link),
+  .r3-textlink { padding-top: 11px; padding-bottom: 11px; margin-top: -11px; margin-bottom: -11px; }
+  .v6h-logo { padding-top: 8px; padding-bottom: 8px; margin-top: -8px; margin-bottom: -8px; box-sizing: content-box; }
+  .r3-pill, .r3-seg button, .r3-sc-view button, .r4-bb-prog button { height: auto; min-height: 40px; }
+  .r3-search input { min-height: 40px; }
+}
+/* 4. Wide screens (27in 2K etc.): instead of a fixed 1320px column floating in empty space, the page
+      column and every font size scale by --ah-k (font sizes and container max-widths in the CSS are
+      written as calc(Npx * var(--ah-k, 1)), so nothing changes below 1760px). Spacing stays as is. */
+@media (min-width: 1760px) { :root { --ah-k: 1.1; } }
+@media (min-width: 2000px) { :root { --ah-k: 1.2; } }
+@media (min-width: 2240px) { :root { --ah-k: 1.27; } }
+@media (min-width: 2400px) { :root { --ah-k: 1.333; } }

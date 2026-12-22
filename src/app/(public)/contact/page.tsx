@@ -1,23 +1,13 @@
-'use client';
-
 import React from 'react';
 import { ContactPage } from '@/views/ContactPage';
-import { submitContactBrief, submitReview } from '@/lib/actions';
+import { getSiteConfig, seoMetadata } from '@/lib/cms';
+import { currentCustomer } from '@/auth';
 
-export default function PublicContactRoute() {
-  const handleContactSubmit = async (submission: any) => {
-    await submitContactBrief(submission);
-  };
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export async function generateMetadata() { return seoMetadata('/contact'); }
 
-  const handleAddReview = async (review: any) => {
-    await submitReview(review);
-  };
-
-  return (
-    <ContactPage
-      onContactSubmit={handleContactSubmit}
-      onAddReview={handleAddReview}
-    />
-  );
+export default async function PublicContactRoute() {
+  const [site, me] = await Promise.all([getSiteConfig(), currentCustomer()]);
+  return <ContactPage site={site} prefillName={me?.name} prefillEmail={me?.email} />;
 }
-

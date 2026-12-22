@@ -1,0 +1,20 @@
+/* LiquidWaveLoader: self-contained styles (no site CSS needed). */
+.lwl-root { font-family: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; background: #051236; }
+.lwl-gate {
+  position: absolute; left: 0; right: 0; top: 60%;
+  display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 0 16px;
+  opacity: 0; transform: translateY(14px); pointer-events: none;
+  transition: opacity .45s cubic-bezier(.76, 0, .24, 1), transform .45s cubic-bezier(.76, 0, .24, 1);
+}
+.lwl-gate.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.lwl-label { padding: 10px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; color: #fffde2; background: rgba(255, 253, 226, .07); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.lwl-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.lwl-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; padding: 13px 24px; border-radius: 999px;
+  font: 600 15px/1 inherit; color: #fffde2; background: rgba(255, 255, 255, .08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .22);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color .3s, color .3s;
+}
+.lwl-btn:hover { background: #fffde2; color: #051236; }
+.lwl-btn:focus-visible { outline: 2px solid #ff6b4c; outline-offset: 3px; }

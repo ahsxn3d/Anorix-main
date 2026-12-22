@@ -32,7 +32,7 @@ export const MobileHeroHologram: React.FC = () => {
 
       <div className="absolute top-3.5 right-4 z-20 text-emerald-400 text-[9.5px] font-mono tracking-widest flex items-center gap-1.5 pointer-events-none">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        120 FPS // 99.8%
+        60 FPS budget
       </div>
 
       {/* Center Cybernetic Hologram Core (Pure CSS Hardware Accelerated, 0 Canvas/WebGL Overhead) */}

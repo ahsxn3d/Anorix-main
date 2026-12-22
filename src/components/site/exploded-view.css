@@ -1,0 +1,53 @@
+/* Exploded stack - layered cards, scrubbed fan */
+.ah-xpl {
+  position: relative;
+  margin-top: clamp(40px, 5vw, 72px);
+  perspective: 1100px;
+}
+.ah-xpl-label { margin: 0 0 18px; }
+.ah-xpl-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  transform-style: preserve-3d;
+}
+.ah-xpl-layer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(177, 215, 237, 0.16);
+  background: rgba(8, 18, 48, 0.88);
+  color: var(--ah-cream, #fffde2);
+  box-shadow: 0 16px 36px -24px rgba(0,0,0,0.65);
+  will-change: transform;
+}
+.ah-pd-body.ah-light .ah-xpl-layer {
+  background: rgba(255, 253, 226, 0.92);
+  color: var(--ah-midnight, #0a1024);
+  border-color: rgba(10, 16, 36, 0.12);
+  box-shadow: 0 14px 30px -22px rgba(10, 16, 36, 0.35);
+}
+.ah-xpl-idx {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+.ah-xpl-name {
+  font-family: var(--ah-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(16px, 2.2vw, 20px);
+  letter-spacing: -0.02em;
+}
+.ah-xpl.is-static .ah-xpl-layer,
+.ah-xpl.is-mobile .ah-xpl-layer {
+  transform: none !important;
+  opacity: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-xpl-layer { transition: none !important; }
+}

@@ -1,0 +1,505 @@
+/* =========================================================================
+   Anorix motion layer (pass 3)
+   - scroll-driven sequences run on the compositor (CSS view/scroll timelines),
+     zero JS; browsers without support keep the static layout + IO reveals
+   - aori: drifting annotations, focus-dimming index lists
+   - squared-media: service ticker, cursor-follow case chip, springy chips,
+     route curtain, rounded media + mono meta
+   ========================================================================= */
+
+/* ---------- squared: rounded media language ---------- */
+.ah-site .ah-work-frame, .ah-site .ah-case-frame, .ah-site .ah-case-media { border-radius: 12px; }
+.ah-js .ah-work-frame[data-r='media'].is-in { clip-path: inset(0 0 0 0 round 12px); }
+
+/* ---------- squared: cursor-follow case chip (fine pointers only) ----------
+   Position rides the compositor-only `translate` property (no left/top layout),
+   written as CSS vars by CursorChip. The spring lives on `scale` alone, so the
+   follow is 1:1 and never wobbles. Visibility is pure CSS :hover, so nothing
+   can be left "stuck" by JS: on leave the chip fades out where it was. */
+@media (hover: hover) and (pointer: fine) {
+  .ah-cursor-on :is(.ah-work-frame, .ah-case-frame):hover { cursor: none; }
+  .ah-cursor-on .ah-work-frame .ah-work-hover,
+  .ah-cursor-on .ah-case-frame .ah-case-hover {
+    left: 0;
+    top: 0;
+    bottom: auto;
+    translate: calc(var(--cx, 50%) - 50%) calc(var(--cy, 50%) - 50%);
+    transform: none;
+    scale: 0.4;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--ah-cream);
+    color: var(--ah-midnight);
+    will-change: translate, scale;
+    transition: opacity 0.2s, scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .ah-cursor-on .ah-work-frame:hover .ah-work-hover,
+  .ah-cursor-on .ah-case-frame:hover .ah-case-hover { opacity: 1; scale: 1; transform: none; }
+  /* keyboard focus keeps the original corner chip */
+  .ah-cursor-on .ah-work-frame:focus-visible:not(:hover) .ah-work-hover,
+  .ah-cursor-on .ah-case-frame:focus-visible:not(:hover) .ah-case-hover { translate: none; left: 14px; top: auto; bottom: 14px; opacity: 1; scale: 1; }
+}
+
+/* media never starts a native image/link drag: a drag session froze :hover (chip stuck on) until the next mouse move */
+:is(.ah-work-frame, .ah-case-frame, .ah-pd-media) img { -webkit-user-drag: none; user-select: none; }
+:is(.ah-work-frame, .ah-case-frame) { -webkit-user-drag: none; }
+
+/* ---------- squared: service ticker ---------- */
+.ah-ticker {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-block: 1px solid rgba(var(--ah-fg-rgb), 0.1);
+  padding: 18px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--ah-midnight) 8%, var(--ah-midnight) 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--ah-midnight) 8%, var(--ah-midnight) 92%, transparent);
+}
+.ah-ticker-track { display: flex; width: max-content; animation: ah-ticker 38s linear infinite; }
+.ah-ticker-run { display: flex; flex: none; }
+.ah-ticker-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-right: 34px;
+  font-family: var(--ah-display);
+  font-weight: 600;
+  font-size: clamp(18px, 1.7vw, calc(26px * var(--ah-k, 1)));
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--ah-cream);
+  white-space: nowrap;
+}
+.ah-ticker-item i { font-style: italic; font-weight: 400; text-transform: none; font-size: 0.92em; letter-spacing: 0; color: var(--ah-dim); }
+.ah-ticker-sep { width: 9px; height: 9px; margin-left: 20px; background: var(--ah-coral); transform: rotate(45deg) translateY(-2px); align-self: center; }
+@media (hover: hover) {
+.ah-ticker:hover .ah-ticker-track { animation-play-state: paused; } }
+@keyframes ah-ticker { to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .ah-ticker-track { animation: none; } }
+
+/* ---------- aori: annotations drifting around the statement ---------- */
+.ah-statement { position: relative; overflow: hidden; }
+.ah-notes { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.ah-statement > .ah-grid { position: relative; z-index: 1; }
+.ah-note {
+  position: absolute;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: calc(12.5px * var(--ah-k, 1));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ah-faint);
+  white-space: nowrap;
+}
+.ah-note::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 10px; background: var(--ah-coral); vertical-align: 1px; }
+.ah-note-0 { left: 6%; top: 14%; }
+.ah-note-1 { right: 9%; top: 9%; }
+.ah-note-2 { left: 14%; bottom: 12%; }
+.ah-note-3 { right: 5%; top: 46%; }
+.ah-note-4 { left: 3%; top: 52%; }
+.ah-note-5 { right: 22%; bottom: 8%; }
+.ah-note-6 { left: 42%; top: 6%; }
+.ah-note-7 { left: 56%; bottom: 4%; }
+@media (max-width: 899px) { .ah-note-3, .ah-note-4, .ah-note-5, .ah-note-6, .ah-note-7 { display: none; } }
+
+/* ---------- aori: index lists focus the hovered row, dim the rest ---------- */
+@media (hover: hover) {
+  :is(.ah-service-list, .ah-acc, .ah-skills, .ah-menu-list):has(> li:hover) > li:not(:hover) { opacity: 0.38; }
+  :is(.ah-service-list, .ah-acc, .ah-skills, .ah-menu-list) > li { transition: opacity 0.45s var(--ah-ease); }
+}
+
+/* ---------- session intro (multilingual hello, intro-only texture) ---------- */
+.ah-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  background: var(--ah-midnight, #051236);
+  color: var(--ah-cream, #fffde2);
+  pointer-events: none;
+  will-change: clip-path;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ah-intro-aurora {
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(48px) saturate(1.15);
+  will-change: transform;
+  animation: ah-intro-aurora 14s ease-in-out infinite alternate;
+}
+.ah-intro-aurora-a,
+.ah-intro-aurora-b,
+.ah-intro-aurora-c {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+.ah-intro-aurora-a {
+  width: 62%;
+  height: 52%;
+  left: 18%;
+  top: 12%;
+  background: radial-gradient(circle at 40% 40%, rgba(79, 124, 255, 0.55), rgba(79, 124, 255, 0) 70%);
+  animation: ah-intro-blob-a 11s ease-in-out infinite alternate;
+}
+.ah-intro-aurora-b {
+  width: 55%;
+  height: 48%;
+  right: 5%;
+  bottom: 10%;
+  background: radial-gradient(circle at 50% 50%, rgba(177, 215, 237, 0.35), rgba(177, 215, 237, 0) 68%);
+  animation: ah-intro-blob-b 13s ease-in-out infinite alternate;
+}
+.ah-intro-aurora-c {
+  width: 48%;
+  height: 42%;
+  left: 28%;
+  bottom: 18%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 253, 226, 0.16), rgba(201, 160, 98, 0.12), transparent 70%);
+  animation: ah-intro-blob-c 10s ease-in-out infinite alternate;
+}
+.ah-intro-orb {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(48vw, 420px);
+  height: min(48vw, 420px);
+  transform: translate3d(-50%, -50%, 0);
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(177, 215, 237, 0.28), rgba(79, 124, 255, 0.12) 42%, transparent 70%);
+  filter: blur(8px);
+  animation: ah-intro-orb 7s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.ah-intro-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(75% 65% at 50% 45%, transparent 35%, rgba(5, 18, 54, 0.35) 70%, rgba(2, 8, 24, 0.78) 100%);
+}
+.ah-intro-dither {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='1' height='1' fill='%23fff'/><rect x='2' y='2' width='1' height='1' fill='%23fff'/></svg>");
+  background-size: 4px 4px;
+}
+.ah-intro-grain {
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+  background-repeat: repeat;
+  animation: ah-intro-grain-drift 1.2s steps(6) infinite;
+  will-change: transform;
+}
+.ah-intro-inner {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.2em;
+  padding: 0 6vw;
+  text-align: center;
+}
+.ah-intro-word-scale { display: flex; align-items: center; justify-content: center; will-change: transform; }
+.ah-intro-word {
+  margin: 0;
+  color: var(--ah-cream, #fffde2);
+  font-size: clamp(42px, 9vw, calc(92px * var(--ah-k, 1)));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  will-change: transform, opacity, filter;
+  text-shadow: 0 1px 0 rgba(255, 253, 226, 0.08), 0 18px 60px rgba(0, 0, 0, 0.35);
+}
+@keyframes ah-intro-aurora {
+  from { transform: translate3d(-1.5%, 0.5%, 0) scale(1); }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.04); }
+}
+@keyframes ah-intro-blob-a {
+  from { transform: translate3d(-4%, 2%, 0) scale(1); opacity: 0.85; }
+  to { transform: translate3d(5%, -3%, 0) scale(1.12); opacity: 1; }
+}
+@keyframes ah-intro-blob-b {
+  from { transform: translate3d(3%, -2%, 0) scale(1.05); }
+  to { transform: translate3d(-4%, 4%, 0) scale(0.95); }
+}
+@keyframes ah-intro-blob-c {
+  from { transform: translate3d(-2%, 3%, 0); opacity: 0.7; }
+  to { transform: translate3d(3%, -2%, 0); opacity: 1; }
+}
+@keyframes ah-intro-orb {
+  from { transform: translate3d(-50%, -50%, 0) scale(0.96); opacity: 0.75; }
+  to { transform: translate3d(-50%, -52%, 0) scale(1.06); opacity: 1; }
+}
+@keyframes ah-intro-grain-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  16% { transform: translate3d(-1.2%, 0.8%, 0); }
+  33% { transform: translate3d(0.9%, -1.1%, 0); }
+  50% { transform: translate3d(-0.6%, -0.4%, 0); }
+  66% { transform: translate3d(1.1%, 0.5%, 0); }
+  83% { transform: translate3d(-0.8%, 1.0%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes ah-intro-glow {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.85; }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); opacity: 1; }
+}
+@keyframes ah-intro-sheen {
+  from { transform: translate3d(-6%, 2%, 0) rotate(-2deg); }
+  to { transform: translate3d(6%, -2%, 0) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-intro-aurora, .ah-intro-aurora-a, .ah-intro-aurora-b, .ah-intro-aurora-c, .ah-intro-orb, .ah-intro-grain { animation: none; }
+  .ah-intro-grain { opacity: 0.28; }
+}
+
+/* hold hero load poses while the intro covers the page */
+html.ah-intro-lock .ah-js .ah-bt-load .ah-bt-w {
+  animation: none !important;
+  opacity: 0.02;
+  filter: blur(14px);
+  transform: translate3d(0, 0.34em, 0);
+}
+html.ah-intro-lock .ah-js .ah-load {
+  animation: none !important;
+  transform: translateY(22px);
+}
+
+/* ---------- route curtain: cover from bottom, exit upward ---------- */
+.ah-curtain:not([role="dialog"]) {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--ah-midnight);
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0, 100%, 0);
+}
+.ah-curtain:not([role="dialog"]).is-cover {
+  animation: ah-curtain-cover 0.5s var(--ah-curtain-ease, cubic-bezier(0.76, 0, 0.24, 1)) forwards;
+}
+.ah-curtain:not([role="dialog"]).is-hold {
+  transform: translate3d(0, 0, 0);
+}
+.ah-curtain:not([role="dialog"]).is-exit {
+  transform: translate3d(0, 0, 0);
+  animation: ah-curtain-exit 0.5s var(--ah-curtain-ease, cubic-bezier(0.76, 0, 0.24, 1)) forwards;
+}
+.ah-curtain:not([role="dialog"]).is-fade {
+  opacity: 0;
+  transform: none;
+  background: var(--ah-midnight);
+  animation: ah-curtain-fade 0.2s ease forwards;
+}
+@keyframes ah-curtain-cover {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes ah-curtain-exit {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -100%, 0); }
+}
+@keyframes ah-curtain-fade {
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* content rise after a route reveal */
+.ah-main.ah-route-in {
+  animation: ah-route-rise 0.5s var(--ah-curtain-ease, cubic-bezier(0.76, 0, 0.24, 1)) both;
+}
+@keyframes ah-route-rise {
+  from { opacity: 0.01; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-main.ah-route-in { animation-duration: 0.2s; }
+  .ah-curtain.is-cover,
+  .ah-curtain.is-exit { animation: none; transform: none; opacity: 0; }
+}
+
+/* =========================================================================
+   scroll-driven sequences
+   ========================================================================= */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* one driver per element: these are scroll-timeline driven, so the IO reveal
+       (opacity/transform/clip transitions) is switched off for them */
+    .ah-js .ah-matrix > .ah-mx[data-r], .ah-js .ah-stat[data-r] { opacity: 1; transform: none; filter: none; transition: none; }
+    .ah-gallery .ah-work-frame:hover .ah-work-zoom { transform: none; }
+    /* every sub-page hero drifts up and thins out as the page takes over (fal pacing) */
+    .ah-phero > .ah-grid {
+      animation: ah-sd-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes ah-sd-out { to { transform: translate3d(0, -14%, 0) scale(0.97); opacity: 0.15; } }
+
+    /* aori: annotations float at different depths through the statement */
+    .ah-note { animation: ah-sd-float linear both; animation-timeline: view(); animation-range: cover; }
+    .ah-note:nth-child(odd) { --ah-depth: -140px; }
+    .ah-note:nth-child(even) { --ah-depth: 90px; }
+    .ah-note:nth-child(3n) { --ah-depth: -60px; }
+    @keyframes ah-sd-float { from { transform: translate3d(0, calc(var(--ah-depth) * -1), 0); opacity: 0; } 25%, 75% { opacity: 1; } to { transform: translate3d(0, var(--ah-depth), 0); opacity: 0; } }
+
+    /* ---- deployments: gallery depth ---- */
+    .ah-gallery > .ah-work {
+      transform-origin: 50% 100%;
+      animation: ah-sd-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    @keyframes ah-sd-depth {
+      from { transform: perspective(1400px) translate3d(0, 90px, 0) rotateX(18deg) scale(0.9); opacity: 0.35; }
+      to { transform: none; opacity: 1; }
+    }
+    .ah-gallery .ah-work-zoom { animation: ah-sd-par linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes ah-sd-par { from { transform: translate3d(0, -7%, 0) scale(1.16); } to { transform: translate3d(0, 7%, 0) scale(1.16); } }
+    .ah-js .ah-work-frame[data-r='media'] img { transition: transform 1.1s var(--ah-ease); }
+    @media (hover: hover) {
+    .ah-js .ah-work-frame[data-r='media'].is-in:hover img { transform: scale(1.05); } }
+    /* the staggered right column travels faster: real depth between the two columns */
+    @media (min-width: 900px) {
+      .ah-gallery > :nth-child(even) .ah-work-frame { animation: ah-sd-col linear both; animation-timeline: view(); animation-range: cover; }
+      @keyframes ah-sd-col { from { translate: 0 70px; } to { translate: 0 -70px; } }
+    }
+
+    /* ---- project detail: pinned image sequence ---- */
+    @media (min-width: 900px) {
+      .ah-pd-seq { height: 240vh; view-timeline-name: --ah-pd; }
+      .ah-js .ah-pd-seq .ah-pd-media[data-r], .ah-js .ah-pd-seq .ah-pd-media[data-r] img { transition: none; }
+      .ah-pd-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; align-items: center; }
+      .ah-pd-seq .ah-pd-media {
+        height: 100vh;
+        margin: 0;
+        border-radius: 0;
+        animation: ah-pd-frame linear both;
+        animation-timeline: --ah-pd;
+        animation-range: contain 0% contain 45%;
+      }
+      @keyframes ah-pd-frame {
+        from { clip-path: inset(12% 9% 12% 9% round 18px); }
+        to { clip-path: inset(0 0 0 0 round 0); }
+      }
+      .ah-pd-seq .ah-pd-shot {
+        position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover;
+        animation: ah-pd-cam linear both;
+        animation-timeline: --ah-pd;
+        animation-range: contain 0% contain 100%;
+      }
+      @keyframes ah-pd-cam {
+        0% { transform: scale(1.32) translate3d(4%, 3%, 0); }
+        45% { transform: scale(1.04) translate3d(0, 0, 0); }
+        100% { transform: scale(1.18) translate3d(-5%, -4%, 0); }
+      }
+      .ah-pd-seq .ah-pd-shot-2 { animation-name: ah-pd-cam, ah-pd-x; animation-range: contain 0% contain 100%, contain 55% contain 80%; }
+      @keyframes ah-pd-x { from { opacity: 0; } to { opacity: 1; } }
+      .ah-pd-seq .ah-pd-overlay > * {
+        animation: ah-pd-chip linear both;
+        animation-timeline: --ah-pd;
+        animation-range: contain 30% contain 52%;
+      }
+      .ah-pd-seq .ah-pd-overlay > :nth-child(2) { animation-range: contain 40% contain 62%; }
+      @keyframes ah-pd-chip { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
+    }
+
+    /* ---- FAQ: questions fold up out of the page, stats rise ---- */
+    .ah-acc-btn { transform-origin: 50% 0; animation: ah-sd-fold linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes ah-sd-fold { from { transform: perspective(900px) rotateX(-38deg) translate3d(0, 30%, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+    .ah-stat { animation: ah-sd-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes ah-sd-rise { from { transform: translate3d(0, 50px, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* ---- About: matrix cards swing in from depth, skills slide ---- */
+    .ah-matrix > .ah-mx { transform-origin: 50% 100%; animation: ah-sd-swing linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .ah-matrix > .ah-mx:nth-child(odd) { --ah-ry: 14deg; }
+    .ah-matrix > .ah-mx:nth-child(even) { --ah-ry: -14deg; }
+    @keyframes ah-sd-swing { from { transform: perspective(1200px) translate3d(0, 80px, -60px) rotateY(var(--ah-ry, 10deg)) rotateX(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    .ah-skills > li { animation: ah-sd-slide linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes ah-sd-slide { from { transform: translate3d(-8%, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* ---- Contact: the light brief sheet lifts from depth, channel cards stagger in 3D ---- */
+    .ah-ct-brief { transform-origin: 50% 0; animation: ah-sd-sheet linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes ah-sd-sheet { from { transform: perspective(1600px) translate3d(0, 60px, 0) rotateX(8deg) scale(0.94); } to { transform: none; } }
+    .ah-channels > .ah-chan { transform-origin: 50% 100%; animation: ah-sd-depth linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+
+    /* ---- shared: closing panels scale up into place ---- */
+    .ah-panel { animation: ah-sd-panel linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    @keyframes ah-sd-panel { from { transform: scale(0.92); border-radius: 48px; } to { transform: none; } }
+  }
+}
+
+
+/* pre-hydration cover (INTRO_BOOT) - removed once SessionIntro mounts */
+html.ah-intro-pending::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 399;
+  background: var(--ah-midnight, #051236);
+  pointer-events: none;
+}
+
+
+
+
+
+
+
+/* Hero pop: hold CSS load anim until GSAP timeline owns it */
+html.ah-intro-lock .ah-js .ah-hero-note,
+html.ah-intro-lock .ah-js .ah-hero-ctas,
+html.ah-intro-lock .ah-js .ah-scrollcue {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.ah-js .ah-hero.ah-hero-popping .ah-bt-load .ah-bt-w {
+  animation: none !important;
+}
+.ah-js .ah-hero:not(.ah-hero-popped):not(.ah-hero-popping) .ah-bt-load .ah-bt-w {
+  animation: none !important;
+  opacity: 0.02;
+  filter: blur(8px);
+  transform: translate3d(0, 40px, 0) scale(0.85);
+}
+.ah-js .ah-hero:not(.ah-hero-popped):not(.ah-hero-popping) .ah-hero-note,
+.ah-js .ah-hero:not(.ah-hero-popped):not(.ah-hero-popping) .ah-hero-ctas > *,
+.ah-js .ah-hero:not(.ah-hero-popped):not(.ah-hero-popping) .ah-scrollcue {
+  opacity: 0;
+}
+.ah-js .ah-hero.ah-hero-popped .ah-bt-load .ah-bt-w {
+  animation: none !important;
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.ah-intro-word{filter:none!important;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;}
+
+/* ---------- pixel page transition (work / project routes) ---------- */
+.ah-pxt { position: fixed; inset: 0; z-index: 300; pointer-events: none; display: grid; grid-template-columns: repeat(var(--px-cols, 14), 1fr); grid-auto-rows: 1fr; }
+.ah-pxt i { display: block; background: var(--ah-midnight, #051236); transform: scale(0); }
+.ah-pxt i:nth-child(11n+4) { background: var(--ah-coral, #ff6b4c); }
+.ah-pxt i:nth-child(7n+2) { background: #10174b; }
+.ah-pxt.is-cover i { animation: ah-px-in 200ms var(--ah-ease, ease) forwards; animation-delay: var(--d); }
+.ah-pxt.is-hold i { transform: scale(1.02); }
+.ah-pxt.is-exit i { transform: scale(1.02); animation: ah-px-out 200ms var(--ah-ease, ease) forwards; animation-delay: var(--d); }
+@keyframes ah-px-in { to { transform: scale(1.02); } }
+@keyframes ah-px-out { to { transform: scale(0); } }

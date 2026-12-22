@@ -36,7 +36,7 @@ export const CustomCursor: React.FC = () => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      const interactiveEl = target.closest('button, a, input, textarea, [data-cursor-hover]');
+      const interactiveEl = target.closest('.nori, .nori-pill') ? null : target.closest('button, a, input, textarea, [data-cursor-hover]'); // no cursor ring over Nex
       const isNowHovered = !!interactiveEl;
       const nextText = interactiveEl ? interactiveEl.getAttribute('data-cursor-text') || '' : '';
 

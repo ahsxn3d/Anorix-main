@@ -1,0 +1,587 @@
+﻿/* GLACIER // 001 — Brutalist Monospace Arctic HUD & Full-Viewport Takeover */
+
+html[data-glacier-demo="1"] {
+  background: #8f9ea9 !important;
+  color: #101923 !important;
+  scroll-behavior: smooth;
+}
+
+html[data-glacier-demo="1"] body {
+  background: #8f9ea9 !important;
+  color: #101923 !important;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+/* Hide any global Anorix chrome cleanly ONLY while on /demos/glacier */
+html[data-glacier-demo="1"] .ax-phase-rail,
+html[data-glacier-demo="1"] .v6-hdr,
+html[data-glacier-demo="1"] header:not(.glc-hud-top),
+html[data-glacier-demo="1"] footer:not(.glc-hud-bottom) {
+  display: none !important;
+}
+
+.glc-scroll-track {
+  position: relative;
+  width: 100%;
+  height: 420vh;
+  background: transparent;
+}
+
+.glc-canvas-mount {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.glc-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #5c6d7b 0%, #9aaab6 55%, #c2cfd9 100%);
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+.glc-fallback-card {
+  padding: 24px 28px;
+  border: 1px solid rgba(16, 25, 35, 0.25);
+  background: rgba(235, 244, 250, 0.65);
+  backdrop-filter: blur(18px);
+  color: #101923;
+  max-width: 420px;
+}
+
+/* Subtle 3% procedural film grain overlay */
+.glc-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.glc-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #101a24;
+  letter-spacing: 0.06em;
+}
+
+.glc-tick {
+  position: fixed;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(16, 26, 36, 0.45);
+  user-select: none;
+}
+.glc-tick--tl { top: 14px; left: 16px; }
+.glc-tick--tr { top: 14px; right: 16px; }
+.glc-tick--bl { bottom: 14px; left: 16px; }
+.glc-tick--br { bottom: 14px; right: 16px; }
+
+/* TOP BAR */
+.glc-hud-top {
+  position: fixed;
+  top: 26px;
+  left: 34px;
+  right: 34px;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.glc-brand-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.glc-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.glc-brand-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #0e1822;
+  text-transform: uppercase;
+}
+
+.glc-brand-sep {
+  color: rgba(14, 24, 34, 0.35);
+  font-size: 11px;
+}
+
+.glc-brand-sub {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(14, 24, 34, 0.65);
+  text-transform: uppercase;
+}
+
+.glc-top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.glc-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Brutalist hairline glass buttons — perfectly still on hover */
+.glc-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #0f1a24;
+  background: rgba(236, 244, 250, 0.42);
+  border: 1px solid rgba(15, 26, 36, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.glc-btn:hover {
+  background: rgba(15, 26, 36, 0.86);
+  border-color: rgba(15, 26, 36, 0.9);
+  color: #edf6ff;
+}
+
+.glc-btn.is-active {
+  background: rgba(15, 26, 36, 0.88);
+  border-color: rgba(15, 26, 36, 0.92);
+  color: #edf6ff;
+}
+
+.glc-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(14, 24, 34, 0.72);
+  background: rgba(236, 244, 250, 0.28);
+  border: 1px solid rgba(14, 24, 34, 0.14);
+  padding: 4px 10px;
+  backdrop-filter: blur(10px);
+}
+
+.glc-telemetry strong {
+  font-weight: 500;
+  color: #0c1620;
+}
+
+/* LEFT ALTITUDE RAIL */
+.glc-rail {
+  position: fixed;
+  left: 34px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.glc-alt-readout {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(14, 24, 34, 0.65);
+  border-bottom: 1px solid rgba(14, 24, 34, 0.18);
+  padding-bottom: 6px;
+}
+
+.glc-alt-readout span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #0d1721;
+}
+
+.glc-station-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  padding-left: 14px;
+  border-left: 1px solid rgba(14, 24, 34, 0.2);
+}
+
+.glc-station-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  text-align: left;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(14, 24, 34, 0.56);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  transition: color 160ms ease;
+}
+
+.glc-station-btn::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  width: 5px;
+  height: 5px;
+  background: rgba(14, 24, 34, 0.28);
+  transition: background-color 160ms ease;
+}
+
+.glc-station-btn:hover {
+  color: #0b141d;
+}
+
+.glc-station-btn.is-current {
+  color: #0b141d;
+  font-weight: 500;
+}
+
+.glc-station-btn.is-current::before {
+  background: #0b141d;
+}
+
+/* BOTTOM BAR */
+.glc-hud-bottom {
+  position: fixed;
+  left: 34px;
+  right: 34px;
+  bottom: 28px;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.glc-station-card {
+  max-width: 470px;
+  pointer-events: auto;
+}
+
+.glc-station-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(14, 24, 34, 0.65);
+  margin-bottom: 6px;
+}
+
+.glc-station-title {
+  margin: 0;
+  font-family: var(--font-sans), "Inter", system-ui, sans-serif;
+  font-size: clamp(26px, 3.2vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  color: #0d1721;
+}
+
+.glc-station-caption {
+  margin: 8px 0 0;
+  font-family: var(--font-sans), "Inter", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: rgba(14, 24, 34, 0.78);
+}
+
+.glc-station-action {
+  margin-top: 12px;
+}
+
+.glc-bottom-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+  pointer-events: auto;
+}
+
+.glc-prompt {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(14, 24, 34, 0.74);
+  background: rgba(236, 244, 250, 0.34);
+  border: 1px solid rgba(14, 24, 34, 0.16);
+  padding: 5px 10px;
+  backdrop-filter: blur(12px);
+}
+
+.glc-progress-bar {
+  width: 180px;
+  height: 2px;
+  background: rgba(14, 24, 34, 0.16);
+  overflow: hidden;
+}
+
+.glc-progress-fill {
+  height: 100%;
+  background: #0e1822;
+  transition: width 80ms linear;
+}
+
+/* 3D-PROJECTED FLOATING HOVER RETICLE */
+.glc-hover-tag {
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  padding: 5px 10px;
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #edf6ff;
+  background: rgba(14, 24, 34, 0.84);
+  border: 1px solid rgba(220, 240, 255, 0.42);
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+}
+
+/* ARTIFACT TELEMETRY & LIVE SHADER INSPECTOR DRAWER */
+.glc-inspector {
+  position: fixed;
+  top: 86px;
+  right: 34px;
+  bottom: 84px;
+  width: min(350px, calc(100vw - 40px));
+  z-index: 30;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 22px;
+  background: rgba(16, 26, 36, 0.78);
+  border: 1px solid rgba(226, 242, 255, 0.24);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #eaf4fc;
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  overflow-y: auto;
+}
+
+.glc-inspector-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 1px solid rgba(226, 242, 255, 0.14);
+  padding-bottom: 14px;
+}
+
+.glc-inspector-kicker {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(212, 234, 252, 0.65);
+}
+
+.glc-inspector-title {
+  margin: 0;
+  font-family: var(--font-sans), "Inter", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #f4faff;
+}
+
+.glc-inspector-desc {
+  margin: 4px 0 0;
+  font-family: var(--font-sans), "Inter", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(226, 240, 252, 0.78);
+}
+
+.glc-spec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(226, 242, 255, 0.14);
+}
+
+.glc-spec-cell {
+  padding: 7px 9px;
+  background: rgba(235, 246, 255, 0.05);
+  border: 1px solid rgba(226, 242, 255, 0.1);
+}
+
+.glc-spec-label {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: rgba(212, 234, 252, 0.54);
+}
+
+.glc-spec-val {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #edf7ff;
+}
+
+.glc-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 14px;
+}
+
+.glc-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.glc-slider-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: rgba(226, 240, 252, 0.85);
+}
+
+.glc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: rgba(226, 242, 255, 0.24);
+  outline: none;
+  cursor: pointer;
+}
+
+.glc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  background: #edf6ff;
+  border: 1px solid #0e1822;
+  cursor: pointer;
+}
+
+.glc-inspector-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(226, 242, 255, 0.12);
+}
+
+.glc-inspector-foot {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glc-orbit-hint {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: rgba(212, 234, 252, 0.56);
+  text-transform: uppercase;
+}
+
+.glc-btn--dark {
+  color: #edf6ff;
+  background: rgba(235, 246, 255, 0.08);
+  border: 1px solid rgba(226, 242, 255, 0.28);
+  justify-content: center;
+  padding: 9px 12px;
+}
+
+.glc-btn--dark:hover {
+  background: #edf6ff;
+  border-color: #edf6ff;
+  color: #0d1721;
+}
+
+@media (max-width: 860px) {
+  .glc-rail {
+    display: none;
+  }
+  .glc-hud-top {
+    left: 16px;
+    right: 16px;
+    top: 16px;
+  }
+  .glc-hud-bottom {
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .glc-bottom-right {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* High-contrast frosted clarity over both bright snow and deep glacial shadows */
+.glc-rail {
+  padding: 12px 14px;
+  background: rgba(232, 242, 249, 0.48);
+  border: 1px solid rgba(14, 24, 34, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glc-station-card {
+  padding: 16px 20px;
+  background: rgba(232, 242, 249, 0.56);
+  border: 1px solid rgba(14, 24, 34, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}

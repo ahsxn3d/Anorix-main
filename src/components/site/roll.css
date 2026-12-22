@@ -1,0 +1,65 @@
+/* letter roll used by RollLabel/RollButton site-wide (was only loaded with the old navbar) */
+/* Letter roll */
+.ah-roll {
+  display: inline-flex;
+  align-items: center;
+  height: 1.1em;
+  line-height: 1;
+  pointer-events: none;
+}
+.ah-roll-unit {
+  display: inline-block;
+  height: 1.05em;
+  overflow: hidden;
+  perspective: 320px;
+  vertical-align: top;
+}
+.ah-roll-faces {
+  display: block;
+  position: relative;
+  height: 1.05em;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.ah-roll-face {
+  display: block;
+  height: 1.05em;
+  line-height: 1.05em;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ah-roll-face--b {
+  position: absolute;
+  inset: 0;
+  color: var(--ah-coral);
+  transform: rotateX(90deg) translateZ(0.52em);
+  transform-origin: center center;
+}
+.ah-roll-face--a {
+  transform: translateZ(0.52em);
+}
+
+@media (prefers-reduced-motion: reduce) { .ah-roll-faces { transform: none !important; } }
+/* Shared roll button - used by CTAs site-wide */
+.ah-roll-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+.ah-roll-btn .ah-roll-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.ah-roll-btn .ah-roll {
+  pointer-events: none;
+}
+

@@ -445,7 +445,7 @@ export const CraftEngineeringLab: React.FC<CraftEngineeringLabProps> = ({ setCur
                     <div className="w-full space-y-3 font-mono text-xs px-2">
                       <div className="flex justify-between text-emerald-400 font-bold">
                         <span>[EDGE HYDRATION]</span>
-                        <span>0.04ms Response</span>
+                        <span>Studio craft</span>
                       </div>
                       <div className="w-full bg-zinc-900 h-3 rounded-full overflow-hidden border border-white/10 p-0.5">
                         <div className="bg-gradient-to-r from-emerald-400 to-cyan-400 h-full rounded-full w-[96%]" />
@@ -746,7 +746,7 @@ export const CraftEngineeringLab: React.FC<CraftEngineeringLabProps> = ({ setCur
                     <span>DISTRIBUTED ARCHITECTURE MAP</span>
                   </div>
                   <span className="px-2.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-mono font-bold animate-pulse">
-                    100% UPTIME
+                    Production focus
                   </span>
                 </div>
 
@@ -783,10 +783,10 @@ export const CraftEngineeringLab: React.FC<CraftEngineeringLabProps> = ({ setCur
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs text-emerald-400 font-bold">
                         <span>NODE: GLOBAL EDGE CLUSTER</span>
-                        <span>LATENCY: 6ms</span>
+                        <span>Build notes</span>
                       </div>
                       <p className="text-xs text-zinc-300 font-sans leading-relaxed">
-                        Anycast routing across 300+ global edge nodes. Static assets, compressed images, and cached responses served in single-digit milliseconds.
+                        Anycast routing across edge-friendly deploys. Static assets, compressed images, and cached responses served in single-digit milliseconds.
                       </p>
                       <div className="flex gap-2 text-[10px] text-zinc-400 pt-1">
                         <span className="px-2 py-0.5 rounded bg-zinc-900 border border-white/10">Brotli / Gzip</span>

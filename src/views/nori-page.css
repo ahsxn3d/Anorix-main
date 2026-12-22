@@ -1,0 +1,90 @@
+/* /nori — playground */
+.np-lead { max-width: 560px; margin-top: 22px; }
+.np-play { padding-top: clamp(24px, 4vw, 56px); }
+.np-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+
+.np-stage {
+  position: sticky; top: 96px;
+  min-height: min(620px, 76vh);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+  isolation: isolate;
+}
+.np-floor { /* light on the "floor", no frame */
+  position: absolute; left: 50%; top: 50%; width: 130%; height: 120%; translate: -50% -50%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(var(--glow-rgb), .2), rgba(var(--glow-rgb), .06) 45%, transparent 75%);
+  filter: blur(10px); pointer-events: none;
+}
+.nori-pv {
+  all: unset; position: relative; display: block; cursor: pointer;
+  width: var(--S); height: var(--S); border-radius: 50%;
+  animation: np-bob var(--bob, 2.8s) ease-in-out infinite;
+  transition: width .35s cubic-bezier(.22, 1, .36, 1), height .35s cubic-bezier(.22, 1, .36, 1);
+}
+.nori-pv:focus-visible { outline: 2px solid var(--glow); outline-offset: 8px; }
+.nori-pv .nori-shadow { bottom: calc(var(--S) * -.24); animation: np-shadow var(--bob, 2.8s) ease-in-out infinite; }
+.np-stage .nori-zzz { font-size: calc(22px * var(--ah-k, 1)); right: 0; top: -18px; }
+.np-say { min-height: 3.2em; max-width: 420px; text-align: center; color: var(--ah-cream, #fffde2); font-size: clamp(17px, 1.6vw, calc(21px * var(--ah-k, 1))); line-height: 1.38; font-weight: 500; letter-spacing: -.015em; }
+.np-say p { margin: 0; }
+.np-say span { opacity: 0; filter: blur(4px); animation: nori-word .4s ease forwards; }
+
+.np-ctrl { display: flex; flex-direction: column; }
+.np-row { padding: 20px 0; border-top: 1px solid rgba(255, 253, 226, .1); }
+.np-row:first-child { border-top: 0; padding-top: 4px; }
+.np-lab { display: flex; justify-content: space-between; margin: 0 0 12px; font: 500 12.5px/1.2 var(--font-mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 253, 226, 0.7); }
+.np-lab em { font-style: normal; color: var(--ah-cream, #fffde2); letter-spacing: .04em; }
+.np-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.np-chips button, .np-custom button, .np-ghost {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  padding: 9px 14px; border-radius: 999px; font-size: calc(14px * var(--ah-k, 1)); font-weight: 500; line-height: 1.1;
+  color: var(--ah-cream, #fffde2); background: rgba(255, 253, 226, .07);
+  transition: background .2s, color .2s;
+}
+.np-chips button:hover, .np-custom button:hover, .np-ghost:hover { background: rgba(255, 253, 226, .14); }
+.np-chips button.is-on { background: var(--ah-cream, #fffde2); color: #0b1430; }
+.np-chips button:focus-visible, .np-custom button:focus-visible, .np-ghost:focus-visible, .np-main:focus-visible, .np-swatches button:focus-visible { outline: 2px solid var(--ah-coral, #ff6b4c); outline-offset: 2px; }
+.np-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.np-swatches button { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .15); transition: transform .2s; }
+.np-swatches button:hover { transform: scale(1.1); }
+.np-swatches button.is-on { box-shadow: 0 0 0 2px #0b1430, 0 0 0 4px var(--ah-cream, #fffde2); }
+.np-pick { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: calc(14px * var(--ah-k, 1)); color: rgba(255, 253, 226, .7); }
+.np-pick input { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.np-pick input::-webkit-color-swatch-wrapper { padding: 0; }
+.np-pick input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.np-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.np-sliders label { display: block; }
+.np-sliders input[type='range'] { width: 100%; accent-color: var(--ah-coral, #ff6b4c); }
+.np-note { margin: 10px 0 0; font-size: calc(14px * var(--ah-k, 1)); color: rgba(255, 253, 226, 0.7); }
+.np-custom { display: flex; gap: 8px; margin-top: 12px; }
+.np-custom input {
+  flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255, 253, 226, .14);
+  background: transparent; color: var(--ah-cream, #fffde2); font: inherit; font-size: calc(14px * var(--ah-k, 1));
+}
+.np-custom input:focus { outline: none; border-color: var(--ah-coral, #ff6b4c); }
+.np-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.np-apply .np-note { flex-basis: 100%; }
+.np-main {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  padding: 13px 20px; border-radius: 999px; font-size: calc(15px * var(--ah-k, 1)); font-weight: 600;
+  background: var(--ah-coral, #ff6b4c); color: #fff; transition: filter .2s;
+}
+.np-main:hover { filter: brightness(1.08); }
+.np-ghost:disabled { opacity: .4; cursor: default; }
+
+.np-list { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px 40px; counter-reset: np; }
+.np-list li { counter-increment: np; display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 1px solid rgba(11, 20, 48, .12); }
+.np-list li::before { content: '0' counter(np); font: 500 12.5px/1 var(--font-mono, monospace); letter-spacing: .14em; color: var(--ah-coral, #ff6b4c); }
+.np-list b { font-size: calc(19px * var(--ah-k, 1)); font-weight: 600; letter-spacing: -.015em; }
+.np-list span { font-size: calc(15px * var(--ah-k, 1)); line-height: 1.5; opacity: .72; }
+
+@keyframes np-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+@keyframes np-shadow { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.82); opacity: .6; } }
+
+@media (max-width: 900px) {
+  .np-grid { grid-template-columns: 1fr; }
+  .np-stage { position: relative; top: 0; min-height: 360px; gap: 22px; }
+}
+@media (max-width: 520px) { .np-sliders { grid-template-columns: 1fr; gap: 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  .nori-pv, .nori-pv .nori-shadow { animation: none; }
+  .np-say span { animation: none; opacity: 1; filter: none; }
+}

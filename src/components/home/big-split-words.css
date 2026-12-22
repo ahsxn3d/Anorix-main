@@ -1,0 +1,85 @@
+﻿/* Big Split Words Section */
+.ah-split-words {
+  position: relative;
+  width: 100%;
+  padding: clamp(60px, 10vh, 120px) var(--hs-pad, 24px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.split-words-inner {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(20px, 3vw, 48px);
+}
+
+.split-word-card {
+  position: relative;
+  height: clamp(180px, 28vh, 320px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  background: rgba(255, 253, 226, 0.03);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.split-word-card:hover {
+  border-color: rgba(255, 253, 226, 0.35);
+  transform: translateY(-4px);
+}
+
+.split-word-layer {
+  position: relative;
+  z-index: 2;
+  user-select: none;
+}
+
+.split-word-text {
+  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-size: clamp(3rem, 7.5vw, 7.2rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, rgba(255, 253, 226, 0.95), rgba(255, 253, 226, 0.55));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: filter 0.4s ease, transform 0.4s ease;
+  display: block;
+}
+
+.split-word-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 107, 76, 0.45) 0%, rgba(79, 124, 255, 0.35) 45%, transparent 70%);
+  filter: blur(28px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+.split-word-card:hover .split-word-fx {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.split-word-card:hover .split-word-text {
+  background: linear-gradient(110deg, #fffde2 10%, #ff8c69 40%, #7094ff 75%, #44c5ab 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (max-width: 768px) {
+  .split-words-inner {
+    grid-template-columns: 1fr;
+  }
+}

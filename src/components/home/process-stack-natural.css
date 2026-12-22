@@ -1,0 +1,111 @@
+﻿/* Process Stack Natural (No Scroll Hijacking) */
+.ah-process-natural {
+  position: relative;
+  width: 100%;
+  padding-block: clamp(60px, 10vh, 120px);
+}
+
+.psn-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vh, 48px);
+  max-width: 960px;
+  margin-inline: auto;
+  padding-top: 24px;
+}
+
+.psn-card {
+  position: sticky;
+  top: calc(14vh + var(--idx) * 22px);
+  width: 100%;
+  border-radius: 24px;
+  background: rgba(13, 22, 48, 0.88);
+  border: 1px solid rgba(255, 253, 226, 0.14);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.3s ease;
+  will-change: transform, opacity, filter;
+}
+
+.psn-card:hover {
+  border-color: rgba(255, 253, 226, 0.35);
+}
+
+.psn-card-inner {
+  padding: clamp(24px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: clamp(20px, 3vw, 40px);
+  align-items: start;
+}
+
+.psn-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.psn-num {
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ah-coral, #ff6b4c);
+}
+
+.psn-time {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 253, 226, 0.5);
+}
+
+.psn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.psn-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+  font-weight: 700;
+  color: var(--ah-cream, #fffde2);
+}
+
+.psn-desc {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  line-height: 1.55;
+  color: rgba(255, 253, 226, 0.72);
+  max-width: 54ch;
+}
+
+.psn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.psn-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  background: rgba(255, 253, 226, 0.06);
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  color: rgba(255, 253, 226, 0.85);
+}
+
+@media (max-width: 640px) {
+  .psn-card-inner {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

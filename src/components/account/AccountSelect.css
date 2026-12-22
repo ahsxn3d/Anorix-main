@@ -1,0 +1,192 @@
+/* Custom account dropdown. Isolated from account.css so it can ship
+   without colliding with other dashboard style work. Theme hooks use
+   the same tokens and cream/solid overrides as .cd-select / .ax-input. */
+.cd-accsel {
+  position: relative;
+  width: 100%;
+}
+/* Keep the trigger on the form's 44px control row; the menu is portaled to body. */
+.cd-fields .cd-accsel {
+  height: 44px;
+  min-height: 44px;
+  width: 100%;
+  margin: 0;
+}
+.cd-accsel-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 36px 0 14px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  font: 500 15px/1 inherit;
+  color: var(--ah-cream, #fffde2);
+}
+.cd-accsel-btn.ax-input {
+  /* keep ax-input glass; reserve room for the chevron */
+  padding-right: 36px;
+}
+.cd-accsel--pill {
+  width: auto;
+  max-width: 100%;
+  min-width: 12rem;
+}
+.cd-accsel--pill .cd-accsel-btn {
+  border-radius: 999px;
+  padding: 0 36px 0 16px;
+  font: 600 14px/1 var(--cd-font, inherit);
+  color: var(--ah-cream, #fffde2);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .05));
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+          backdrop-filter: blur(16px) saturate(1.5);
+}
+.cd-accsel--pill .cd-accsel-btn:hover { border-color: rgba(255, 255, 255, .3); }
+.cd-accsel-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cd-accsel-label.is-ph { color: var(--ah-dim); font-weight: 500; }
+.cd-accsel-chev {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 12px;
+  height: 8px;
+  transform: translateY(-50%);
+  color: var(--ah-cream, #fffde2);
+  pointer-events: none;
+  transition: transform .25s ease;
+}
+.cd-accsel.is-open .cd-accsel-chev { transform: translateY(-50%) rotate(180deg); }
+.cd-accsel-btn:disabled { opacity: .5; cursor: default; }
+.cd-accsel-btn:focus-visible { outline: 2px solid var(--ah-coral, #ff6b4c); outline-offset: 3px; }
+
+/* Portaled to body (position:fixed) so overflow/transform on account panes
+   cannot clip the list or disable backdrop-filter. Only this panel is
+   blurred — the rest of the page stays sharp. */
+.cd-accsel-pop {
+  position: fixed;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  color: var(--ah-cream, #fffde2);
+  /* Dense glass fill + heavy blur so busy text behind the menu never mixes
+     with option labels. Keep the fill translucent so backdrop-filter can
+     actually sample what is behind the panel. */
+  background:
+    linear-gradient(165deg, rgba(8, 16, 36, .78), rgba(5, 18, 54, .88));
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    0 24px 48px -20px rgba(0, 0, 0, .75);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+          backdrop-filter: blur(28px) saturate(140%);
+  overflow: hidden;
+}
+.cd-accsel-pop--pill { min-width: 12rem; }
+
+.cd-accsel-search {
+  flex: none;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ah-cream, #fffde2);
+  font: 500 14px/1 inherit;
+  outline: none;
+}
+.cd-accsel-search::placeholder { color: var(--ah-dim); }
+.cd-accsel-search:focus-visible { box-shadow: inset 0 0 0 2px var(--ah-coral, #ff6b4c); }
+
+.cd-accsel-menu {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.cd-accsel-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: 500 15px/1.2 inherit;
+}
+.cd-accsel-opt.is-hi {
+  background: rgba(255, 253, 226, .12);
+  color: var(--ah-cream, #fffde2);
+}
+.cd-accsel-opt.is-sel { font-weight: 600; }
+.cd-accsel-opt svg { flex: none; color: var(--ah-teal, #44c5ab); }
+.cd-accsel-empty {
+  padding: 12px;
+  color: var(--ah-dim);
+  font: 500 14px/1.3 inherit;
+}
+
+/* Solid / cream button fills stay opaque. The open menu always keeps a
+   heavy backdrop-filter plus a denser, still-translucent theme tint. */
+body[data-cd-theme="solid"] .cd-accsel-btn {
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  background: #051236;
+  background-image: none;
+}
+body[data-cd-theme="solid"] .cd-accsel-pop {
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+          backdrop-filter: blur(28px) saturate(140%);
+  background: rgba(5, 18, 54, .9);
+  background-image: none;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, .08), 0 24px 48px -20px rgba(0, 0, 0, .8);
+}
+
+body[data-cd-theme="cream"] .cd-accsel-btn {
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  background: #f4f1e6;
+  color: #051236;
+  border-color: rgba(5, 18, 54, .16);
+}
+body[data-cd-theme="cream"] .cd-accsel-chev { color: #051236; }
+body[data-cd-theme="cream"] .cd-accsel-label.is-ph { color: rgba(5, 18, 54, .55); }
+body[data-cd-theme="cream"] .cd-accsel-opt.is-hi {
+  background: rgba(5, 18, 54, .1);
+  color: #051236;
+}
+body[data-cd-theme="cream"] .cd-accsel-pop {
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+          backdrop-filter: blur(28px) saturate(140%);
+  background: rgba(244, 241, 230, .9);
+  color: #051236;
+  border-color: rgba(5, 18, 54, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 18px 36px -16px rgba(5, 18, 54, .45);
+}
+body[data-cd-theme="cream"] .cd-accsel-search {
+  color: #051236;
+  border-bottom-color: rgba(5, 18, 54, .12);
+}
+body[data-cd-theme="cream"] .cd-accsel-search::placeholder { color: rgba(5, 18, 54, .55); }

@@ -1,0 +1,355 @@
+/* Tokens only (do not use .r4-bb here: that class is a two-column grid). */
+.bk-choice, .bk-stage, .bk-request, .bk-when, .bk-voice {
+  --fg: var(--r3-cream);
+  --mut: rgba(255, 253, 226, .62);
+  --chip: rgba(255, 253, 226, .06);
+  --chip-h: rgba(255, 253, 226, .11);
+}
+.bk-choice, .bk-stage { display: grid; gap: clamp(22px, 3vw, 36px); }
+#talk, #time { scroll-margin-top: 96px; }
+.bk-when, .bk-request { scroll-margin-top: 96px; }
+.bk-stage { padding-right: clamp(12px, 4vw, 72px); }
+
+/* Booking page layout. Tokens and cards come from r3/r4; this file only
+   arranges the booker mock, the week availability strip, and request fields. */
+
+.bk-choice .r4-intents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bk-choice .r4-intent { min-height: 132px; }
+.bk-voice { margin-top: 18px; display: grid; gap: 14px; }
+.bk-voice-fields { max-width: 420px; }
+
+.bk-stage { display: grid; gap: clamp(28px, 4vw, 48px); }
+
+.bk-week-tz { margin: 0 0 16px; }
+.bk-week {
+  --bk-gutter: 72px;
+  --bk-row: 36px;
+  --bk-gap: 10px;
+  display: grid;
+  gap: 0;
+  padding: 16px 16px 20px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255, 253, 226, .07), rgba(255, 253, 226, .025));
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, .08);
+}
+.bk-week-headrow {
+  display: grid;
+  grid-template-columns: var(--bk-gutter) repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--bk-gap);
+  align-items: end;
+  margin-bottom: 8px;
+}
+.bk-week-corner {
+  font-family: var(--r3-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: rgba(255, 253, 226, .4);
+  padding: 0 8px 6px 0;
+  text-align: right;
+}
+.bk-week-dhead {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 4px 6px 8px;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--r3-sans);
+}
+.bk-week-dhead b { font-size: calc(13.5px * var(--ah-k, 1)); font-weight: 600; color: var(--r3-cream); }
+.bk-week-dhead span { font-size: 11px; font-weight: 500; color: rgba(255, 253, 226, .45); }
+.bk-week-dhead.is-today b { color: var(--r3-coral); }
+.bk-week-dhead.is-on { background: rgba(255, 253, 226, .06); }
+.bk-week-dhead:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 2px; }
+
+.bk-week-body {
+  position: relative;
+  height: calc(var(--bk-hours, 12) * var(--bk-row));
+  min-height: 200px;
+}
+.bk-week-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.bk-week-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgba(255, 253, 226, .1);
+}
+.bk-week-line span {
+  position: absolute;
+  left: 0;
+  width: var(--bk-gutter);
+  padding-right: 8px;
+  transform: translateY(-50%);
+  text-align: right;
+  font-family: var(--r3-sans);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  color: rgba(255, 253, 226, .5);
+  background: linear-gradient(90deg, rgba(11, 13, 18, .95), rgba(11, 13, 18, .7) 70%, transparent);
+}
+.bk-week-cols {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--bk-gutter);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--bk-gap);
+  z-index: 1;
+}
+.bk-week-col {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 12px 12px;
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
+}
+.bk-week-col.is-on,
+.bk-week-col.is-today.is-on { background: rgba(255, 253, 226, .06); }
+.bk-week-col.is-today { background: rgba(255, 107, 76, .05); }
+.bk-week-col:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 2px; }
+.bk-week-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 253, 226, .48), rgba(255, 253, 226, .22));
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, .45), 0 0 0 1px rgba(255, 253, 226, .14);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+          backdrop-filter: blur(10px) saturate(1.2);
+}
+.bk-week-col.is-on .bk-week-band {
+  background: linear-gradient(180deg, rgba(255, 253, 226, .62), rgba(255, 253, 226, .3));
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, .55), 0 0 0 1px rgba(255, 253, 226, .2);
+}
+.bk-week-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: linear-gradient(160deg, rgba(20, 22, 28, .92), rgba(12, 14, 20, .88));
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+          backdrop-filter: blur(16px) saturate(1.4);
+  color: var(--r3-cream);
+  font-family: var(--r3-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.bk-week-col:hover .bk-week-tip,
+.bk-week-col:focus-visible .bk-week-tip { opacity: 1; }
+
+@media (max-width: 980px) {
+  .bk-week { --bk-gutter: 56px; --bk-row: 30px; padding: 12px; }
+}
+@media (max-width: 700px) {
+  .bk-week { --bk-gutter: 44px; --bk-gap: 6px; --bk-row: 26px; }
+  .bk-week-dhead b { font-size: 11px; }
+  .bk-week-dhead span { display: none; }
+  .bk-week-line span, .bk-week-corner { font-size: 9px; }
+  .bk-week-tip { white-space: normal; max-width: 140px; }
+}
+
+/* Faithful Cal.com dark booker stand-in. Connected later; no bookings are fabricated. */
+.bk-cal {
+  border-radius: 24px;
+  background: #111214;
+  box-shadow: 0 40px 80px -48px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .04);
+  overflow: hidden;
+}
+.bk-cal-grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1.15fr) minmax(180px, 240px);
+}
+.bk-cal-pane { padding: 22px 22px 24px; }
+.bk-cal-pane + .bk-cal-pane { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .06); }
+.bk-cal-k { margin: 0 0 4px; font-family: var(--r3-sans); font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .5); }
+.bk-cal-title { margin: 0 0 12px; font-family: var(--r3-sans); font-size: calc(22px * var(--ah-k, 1)); font-weight: 650; letter-spacing: -.03em; color: #fff; }
+.bk-cal-lede { margin: 0 0 18px; font-family: var(--r3-sans); font-size: calc(14px * var(--ah-k, 1)); line-height: 1.5; color: rgba(255, 255, 255, .62); }
+.bk-cal-meta { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; font-family: var(--r3-sans); font-size: calc(13.5px * var(--ah-k, 1)); color: rgba(255, 255, 255, .7); }
+.bk-cal-meta li { display: flex; align-items: center; gap: 8px; }
+.bk-godly { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, .06); margin: 0 0 16px; }
+.bk-godly button {
+  height: 32px; padding: 0 12px; border: 0; border-radius: 8px;
+  background: none; color: rgba(255, 255, 255, .6);
+  font-family: var(--r3-sans); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: color .3s, background-color .3s;
+}
+.bk-godly button.is-on { background: rgba(255, 255, 255, .14); color: #fff; }
+.bk-godly button:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 2px; }
+
+.bk-month-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.bk-month-head b { font-family: var(--r3-sans); font-size: calc(16px * var(--ah-k, 1)); font-weight: 650; color: #fff; }
+.bk-month-nav { display: flex; gap: 4px; }
+.bk-month-nav button {
+  width: 32px; height: 32px; border: 0; border-radius: 8px;
+  background: transparent; color: rgba(255, 255, 255, .7);
+  cursor: pointer; font-size: 16px; line-height: 1;
+}
+.bk-month-nav button:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 2px; }
+.bk-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+.bk-dow span { text-align: center; font-family: var(--r3-sans); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .38); }
+.bk-cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.bk-cell {
+  aspect-ratio: 1;
+  display: grid; place-items: center;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, .28);
+  font-family: var(--r3-sans); font-size: 14px; font-weight: 600;
+  cursor: default;
+}
+.bk-cell.is-open { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .88); cursor: pointer; }
+.bk-cell.is-today { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+.bk-cell.is-on { background: #fff; color: #111; }
+.bk-cell.is-open:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 2px; }
+
+.bk-slots-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.bk-slots-head b { font-family: var(--r3-sans); font-size: calc(15px * var(--ah-k, 1)); font-weight: 650; color: #fff; }
+.bk-hm { display: inline-grid; grid-auto-flow: column; padding: 3px; border-radius: 8px; background: rgba(255, 255, 255, .06); }
+.bk-hm button {
+  height: 26px; padding: 0 8px; border: 0; border-radius: 6px;
+  background: none; color: rgba(255, 255, 255, .55);
+  font-family: var(--r3-sans); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.bk-hm button.is-on { background: rgba(255, 255, 255, .14); color: #fff; }
+.bk-slots { display: grid; gap: 8px; }
+.bk-slot {
+  height: 44px; border: 0; border-radius: 10px;
+  background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  color: rgba(255, 255, 255, .88);
+  font-family: var(--r3-sans); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: background-color .25s, color .25s, box-shadow .25s;
+}
+.bk-slot.is-on { background: #fff; color: #111; box-shadow: none; }
+.bk-slot:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 2px; }
+.bk-cal-empty { margin: 8px 0 0; font-family: var(--r3-sans); font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .5); }
+
+.bk-cal-foot {
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px 0 14px;
+  font-family: var(--r3-sans); font-size: 13px; font-weight: 650; letter-spacing: -.02em;
+  color: rgba(255, 255, 255, .35);
+}
+
+.bk-when { display: grid; gap: 14px; }
+.bk-when-h { margin: 0; font-family: var(--r3-sans); font-size: calc(14.5px * var(--ah-k, 1)); color: rgba(255, 253, 226, .7); }
+.bk-request {
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255, 253, 226, .07), rgba(255, 253, 226, .025));
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, .08);
+}
+.bk-readout {
+  margin: 4px 0 0;
+  font-family: var(--r3-sans);
+  font-size: calc(14.5px * var(--ah-k, 1));
+  line-height: 1.5;
+  color: var(--r3-cream);
+}
+.bk-readout b { font-weight: 650; }
+.bk-request .r4-bb-send { margin-top: 8px; width: auto; }
+
+/* Frosted dropdown — same idea as the site's styled selects, r3 tokens. */
+.bk-sel { position: relative; display: inline-block; min-width: 12rem; max-width: 100%; }
+.bk-sel-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; height: 44px; padding: 0 36px 0 16px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .05));
+  color: var(--r3-cream);
+  font-family: var(--r3-sans); font-size: calc(14px * var(--ah-k, 1)); font-weight: 600;
+  text-align: left; cursor: pointer;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+          backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.bk-sel-btn:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 3px; }
+.bk-sel-chev { position: absolute; right: 14px; top: 50%; width: 10px; height: 6px; transform: translateY(-50%); pointer-events: none; }
+.bk-sel.is-open .bk-sel-chev { transform: translateY(-50%) rotate(180deg); }
+.bk-sel-menu {
+  position: absolute; z-index: 8; top: calc(100% + 8px); left: 0; right: 0;
+  margin: 0; padding: 6px; list-style: none;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, .16);
+  background: linear-gradient(160deg, rgba(20, 22, 28, .86), rgba(12, 14, 20, .8));
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+          backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.bk-sel-menu button {
+  display: block; width: 100%; height: 40px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: none;
+  color: var(--r3-cream); font-family: var(--r3-sans); font-size: 14px; font-weight: 500;
+  text-align: left; cursor: pointer;
+}
+.bk-sel-menu button.is-on { background: rgba(255, 253, 226, .12); }
+.bk-sel-menu button:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 1px; }
+
+@media (max-width: 980px) {
+  .bk-cal-grid { grid-template-columns: 1fr; }
+  .bk-cal-pane + .bk-cal-pane { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .bk-week { grid-template-columns: 48px repeat(6, minmax(0, 1fr)); padding: 14px 12px 12px; }
+  .bk-week-hours, .bk-day-track { min-height: 140px; }
+}
+@media (max-width: 700px) {
+  .bk-choice .r4-intents { grid-template-columns: 1fr; }
+  .bk-week { grid-template-columns: 36px repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .bk-day-l b { font-size: 11px; }
+  .bk-day-l span { display: none; }
+  .bk-week-axis span, .bk-week-hours i { font-size: 9px; }
+  .bk-sel { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-godly button, .bk-slot, .bk-cell { transition: none; }
+}
+
+.r3-light .bk-sel-btn {
+  border-color: rgba(7, 11, 20, .12);
+  background: rgba(7, 11, 20, .06);
+  color: var(--r3-ink);
+  box-shadow: none;
+}
+.r3-light .bk-sel-menu {
+  border-color: rgba(7, 11, 20, .1);
+  background: rgba(255, 253, 226, .92);
+  color: var(--r3-ink);
+}
+.r3-light .bk-sel-menu button { color: var(--r3-ink); }
+.r3-light .bk-sel-menu button.is-on { background: rgba(7, 11, 20, .08); }
+
+.bk-page { padding-right: clamp(24px, 10vw, 168px); }
+.bk-page .r4-bb-main { overflow: visible; }
+#talk, #time, #request { scroll-margin-top: 108px; }
+.bk-cal { margin-top: clamp(40px, 5vw, 80px); }
+.bk-stage { gap: clamp(28px, 4vw, 48px); }
+.bk-slots { padding-right: 8px; }
+@media (max-width: 700px) {
+  .bk-page { padding-right: 0; }
+}

@@ -1,0 +1,78 @@
+/* Original thermal receipt UI - paper texture, jagged tear, soft shadow */
+.rp {
+  position: relative;
+  width: min(100%, 320px);
+  margin-inline: auto;
+  perspective: 800px;
+}
+.rp-slot {
+  height: 10px;
+  margin: 0 18px -2px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #1a1f2e, #0c101a);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.06);
+}
+.rp-paper {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,253,226,0.04), transparent 40%),
+    repeating-linear-gradient(
+      0deg,
+      #f4f0e4 0px,
+      #f4f0e4 2px,
+      #efe9d8 2px,
+      #efe9d8 3px
+    );
+  color: #1a1a1a;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  padding: 18px 16px 22px;
+  box-shadow: 0 18px 40px -22px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.35) inset;
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+.rp-jag {
+  position: absolute;
+  left: 0; right: 0; top: -8px; height: 8px;
+  background:
+    linear-gradient(135deg, transparent 33.33%, #f4f0e4 33.33%, #f4f0e4 66.66%, transparent 66.66%) 0 0 / 10px 8px,
+    linear-gradient(45deg, transparent 33.33%, #f4f0e4 33.33%, #f4f0e4 66.66%, transparent 66.66%) 0 0 / 10px 8px;
+}
+.rp-jag.is-bottom { top: auto; bottom: -8px; transform: scaleY(-1); }
+.rp-brand {
+  margin: 0 0 4px;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+}
+.rp-stamp { margin: 0 0 8px; text-align: center; color: #666; font-size: 10px; }
+.rp-rule {
+  height: 0;
+  border-top: 1px dashed rgba(0,0,0,0.28);
+  margin: 8px 0;
+}
+.rp-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 1.35em;
+}
+.rp-line.is-dim { color: #777; }
+.rp-line.is-strong { font-weight: 700; font-size: 12.5px; }
+.rp-line.is-center { justify-content: center; text-align: center; }
+.rp-foot { margin: 10px 0 0; text-align: center; color: #666; font-size: 10px; }
+.rp-order {
+  margin: 12px 0 0;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #0b3d91;
+}
+.rp.is-torn .rp-paper {
+  box-shadow: 0 28px 50px -18px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.35) inset;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-paper, .rp-line { transition: none !important; transform: none !important; }
+}

@@ -1,0 +1,1061 @@
+/* Inbox two-pane (Contra) + in-thread offer card (Fiverr). Additive only. */
+
+.cd-inbox {
+  --inbox-radius: 22px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cd-inbox-banner {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ah-cream, #fffde2);
+  background: rgba(255, 107, 76, .16);
+  border: 1px solid rgba(255, 107, 76, .35);
+}
+
+.cd-inbox-list,
+.cd-inbox-thread {
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--inbox-radius);
+  display: flex;
+  flex-direction: column;
+}
+
+.cd-inbox-list { padding: 18px 16px 12px; gap: 12px; }
+.cd-inbox-list-head { display: grid; gap: 12px; }
+.cd-inbox-list-title h1 {
+  margin: 0;
+  font-family: var(--cd-font);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+.cd-inbox-list-title p {
+  margin: 6px 0 0;
+  color: var(--ah-dim);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.cd-inbox-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  flex: 1 1 auto;
+  align-content: start;
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: none;
+}
+.cd-inbox-rows::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.cd-inbox-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 10px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transform: none;
+  transition: color .2s, background-color .2s, box-shadow .2s;
+}
+.cd-inbox-row:hover { color: var(--ah-cream); background: rgba(255, 255, 255, .06); }
+.cd-inbox-row.is-on {
+  color: var(--ah-cream);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 18px -14px rgba(0, 0, 0, .55);
+}
+.cd-inbox-row:focus-visible { outline: 2px solid var(--ah-coral, #ff6b4c); outline-offset: 2px; }
+
+.cd-inbox-av { width: 40px; height: 40px; font-size: 15px; flex: none; }
+.cd-inbox-av svg { width: 22px; height: 22px; }
+
+.cd-inbox-row-copy { min-width: 0; display: grid; gap: 2px; }
+.cd-inbox-row-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cd-inbox-row-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cd-inbox-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ah-coral, #ff6b4c);
+  box-shadow: 0 0 0 3px rgba(255, 107, 76, .18);
+}
+.cd-inbox-row-preview {
+  color: var(--ah-dim);
+  font-size: 12.5px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cd-inbox-row.is-unread .cd-inbox-row-preview { color: inherit; }
+.cd-inbox-row-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cd-inbox-time { margin: 0; color: var(--ah-dim); font-size: 11.5px; }
+.cd-inbox-chip {
+  margin-left: auto;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--ah-cream);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.cd-inbox-none { padding: 8px 6px; }
+
+.cd-inbox-thread { padding: 0; overflow: hidden; }
+.cd-inbox-thread-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border: 0;
+  flex: none;
+}
+.cd-inbox-back {
+  display: none;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ah-cream);
+  font: 600 14px/1 var(--cd-font);
+  cursor: pointer;
+  transform: none;
+}
+.cd-inbox-back:hover { background: rgba(255, 255, 255, .06); }
+.cd-inbox-back:focus-visible { outline: 2px solid var(--ah-coral, #ff6b4c); outline-offset: 2px; }
+.cd-inbox-thread-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.cd-inbox-thread-who h2 {
+  margin: 0;
+  font-family: var(--cd-font);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cd-inbox-thread-who .cd-hint { margin: 2px 0 0; font-size: 12.5px; }
+.cd-inbox-head-act { flex: none; }
+.cd-inbox-thread-empty { place-content: center; padding: 32px; }
+
+.cd-inbox-stream {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 16px 36px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+}
+.cd-inbox-stream::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.cd-inbox-msg {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px 10px;
+  align-items: end;
+  max-width: min(100%, 560px);
+}
+.cd-inbox-msg .cd-inbox-av { width: 36px; height: 36px; font-size: 13px; }
+.cd-inbox-msg.is-me {
+  margin-left: auto;
+  grid-template-columns: minmax(0, 1fr) 36px;
+}
+.cd-inbox-msg.is-me .cd-inbox-av { grid-column: 2; grid-row: 1; }
+.cd-inbox-msg.is-me .cd-inbox-bubble { grid-column: 1; grid-row: 1; }
+.cd-inbox-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .12);
+  min-width: 0;
+}
+.cd-inbox-msg.is-me .cd-inbox-bubble {
+  background: rgba(255, 253, 226, .12);
+  border-color: rgba(255, 253, 226, .2);
+}
+.cd-inbox-bubble p { margin: 0; font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.cd-inbox-bubble .cd-inbox-time { margin-top: 6px; }
+
+.cd-inbox-event {
+  padding: 14px 16px;
+  gap: 8px;
+  border-radius: 18px;
+  max-width: min(100%, 520px);
+}
+.cd-inbox-filechip {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ah-cream);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+
+.cd-inbox-offer {
+  padding: 18px 18px 16px;
+  gap: 12px;
+  border-radius: 20px;
+  max-width: min(100%, 560px);
+}
+.cd-inbox-offer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.cd-inbox-offer-price {
+  margin: 0;
+  text-align: right;
+  font-family: var(--cd-font);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+.cd-inbox-offer-price small {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ah-dim);
+}
+.cd-inbox-offer-title {
+  margin: 0;
+  font-family: var(--cd-font);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.cd-inbox-scope {
+  margin: 6px 0 0;
+  padding: 0 0 0 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cd-inbox-offer-meta { gap: 12px; }
+.cd-inbox-offer-meta div { padding-bottom: 10px; }
+.cd-inbox-offer-actions { margin-top: 4px; }
+.cd-inbox-offer-actions .r3-btn,
+.cd-inbox-ask .r3-btn,
+.cd-inbox-composer .r3-btn,
+.cd-inbox-head-act .r3-btn {
+  transform: none;
+}
+.cd-inbox-offer-actions .r3-btn:hover,
+.cd-inbox-ask .r3-btn:hover,
+.cd-inbox-composer .r3-btn:hover,
+.cd-inbox-head-act .r3-btn:hover,
+.cd-inbox-tool:hover,
+.cd-inbox-row:hover {
+  transform: none;
+}
+.cd-inbox-ask { display: grid; gap: 8px; }
+.cd-inbox-offer-link { margin: 0; }
+
+.cd-inbox-composer {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 8px 16px 14px;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.cd-inbox-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px 8px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 253, 226, .16);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+          backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.cd-inbox-box:focus-within {
+  border-color: rgba(255, 253, 226, .28);
+}
+.cd-inbox-composer-field { display: block; min-width: 0; }
+.cd-inbox-textarea {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 28px;
+  max-height: 160px;
+  margin: 0;
+  padding: 8px 10px 4px !important;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  line-height: 1.45;
+  font: 500 14.5px/1.45 var(--cd-font);
+  color: inherit;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  outline: none;
+}
+.cd-inbox-textarea::-webkit-scrollbar { width: 0; height: 0; }
+.cd-inbox-textarea:disabled { opacity: .7; cursor: default; }
+.cd-inbox-textarea:focus,
+.cd-inbox-textarea:focus-visible { outline: none; box-shadow: none !important; }
+
+.cd-inbox-box-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 2px;
+  min-height: 42px;
+}
+.cd-inbox-box-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+  min-width: 0;
+}
+.cd-inbox-composer-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 8.25rem;
+  min-width: 8.25rem;
+  height: 42px;
+  overflow: visible;
+}
+.cd-inbox-composer-send .r3-btn,
+.cd-inbox-composer-send .r3-btn--sm,
+.cd-inbox-composer-send .cd-inbox-sent {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  padding-left: 0;
+  padding-right: 0;
+  box-sizing: border-box;
+}
+.cd-inbox-sent {
+  justify-content: center;
+}
+.cd-inbox-composer-status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 12px;
+}
+
+/* Attach / voice: clear glass circles. Stay still. Disabled until inbox file storage exists. */
+.cd-inbox-tool {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 253, 226, .2);
+  border-radius: 50%;
+  background: rgba(255, 253, 226, .04);
+  color: var(--ah-cream, #fffde2);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: none;
+  transition: none;
+}
+.cd-inbox-tool:disabled { opacity: .45; }
+.cd-inbox-tool:not(:disabled) { cursor: pointer; }
+.cd-inbox-tool:hover,
+.cd-inbox-tool:active,
+.cd-inbox-tool:focus {
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+.cd-inbox-tool:focus-visible { outline: 2px solid var(--ah-coral, #ff6b4c); outline-offset: 2px; }
+
+/* Send stays still on hover. No plane motion here. */
+.cd-inbox-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: 600 14px/1 var(--cd-font);
+  color: var(--ah-cream, #fffde2);
+  transform: none;
+  pointer-events: none;
+}
+.cd-inbox-sent svg { display: block; }
+body[data-cd-theme="cream"] .cd-inbox-sent { color: #051236; }
+.cd-inbox-composer .r3-btn,
+.cd-inbox-composer .r3-btn:hover,
+.cd-inbox-composer .r3-btn:active,
+.cd-inbox-head-act .r3-btn,
+.cd-inbox-head-act .r3-btn:hover,
+.cd-inbox-head-act .r3-btn:active,
+.cd-inbox-offer-actions .r3-btn,
+.cd-inbox-offer-actions .r3-btn:hover,
+.cd-inbox-offer-actions .r3-btn:active,
+.cd-inbox-ask .r3-btn,
+.cd-inbox-ask .r3-btn:hover,
+.cd-inbox-ask .r3-btn:active {
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Desktop: fill the dashboard pane so the composer stays pinned. */
+@media (min-width: 768px) {
+  .cd-inbox {
+    flex: 1 1 auto;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    height: 100%;
+  }
+  .cd-inbox-banner { grid-column: 1 / -1; grid-row: 1; }
+  .cd-inbox-list { grid-column: 1; grid-row: 2; }
+  .cd-inbox-thread { grid-column: 2; grid-row: 2; }
+  .cd-inbox-list,
+  .cd-inbox-thread { min-height: 0; height: auto; align-self: stretch; }
+  .cd-inbox-back { display: none; }
+}
+
+@media (max-width: 767px) {
+  .cd-inbox {
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .cd-inbox-banner { grid-row: 1; grid-column: 1 / -1; }
+  .cd-inbox-list,
+  .cd-inbox-thread {
+    border-radius: 20px;
+    grid-row: 2;
+    grid-column: 1;
+    min-height: 0;
+    align-self: stretch;
+  }
+  .cd-inbox-back { display: inline-flex; }
+  .cd-inbox-thread-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "back who" "act act";
+    align-items: center;
+    gap: 8px 10px;
+  }
+  .cd-inbox-back { grid-area: back; }
+  .cd-inbox-thread-who { grid-area: who; min-width: 0; }
+  .cd-inbox-thread-who .cd-hint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cd-inbox-head-act { grid-area: act; }
+  .cd-inbox-head-act .r3-btn { width: 100%; }
+  .cd-inbox-head-act .r3-btn,
+  .cd-inbox-offer-actions .r3-btn,
+  .cd-inbox-composer .r3-btn { min-height: 44px; }
+  .cd-inbox-offer-actions { display: grid; grid-template-columns: 1fr; }
+  .cd-inbox-composer { padding-bottom: 12px; }
+  .cd-inbox.is-thread .cd-inbox-list { display: none; }
+  .cd-inbox:not(.is-thread) .cd-inbox-thread { display: none; }
+  .cd-inbox-thread-who h2 { font-size: 16px; }
+}
+
+/* Solid: opaque panes already come from .ax-glass. Keep bubbles and chips solid too. */
+body[data-cd-theme="solid"] .cd-inbox-bubble,
+body[data-cd-theme="solid"] .cd-inbox-filechip,
+body[data-cd-theme="solid"] .cd-inbox-chip {
+  background: #051236;
+  border-color: rgba(255, 253, 226, .14);
+}
+body[data-cd-theme="solid"] .cd-inbox-msg.is-me .cd-inbox-bubble {
+  background: #10174b;
+  border-color: rgba(255, 253, 226, .18);
+}
+body[data-cd-theme="solid"] .cd-inbox-row.is-on {
+  background: rgba(16, 23, 75, .72);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, .12);
+}
+
+/* Cream: navy text, paper chips, no leftover light-on-dark. */
+body[data-cd-theme="cream"] .cd-inbox-banner {
+  color: #051236;
+  background: rgba(255, 107, 76, .14);
+  border-color: rgba(255, 107, 76, .4);
+}
+body[data-cd-theme="cream"] .cd-inbox-row:hover { color: #051236; background: rgba(5, 18, 54, .06); }
+body[data-cd-theme="cream"] .cd-inbox-row.is-on {
+  color: #051236;
+  background: rgba(5, 18, 54, .1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+body[data-cd-theme="cream"] .cd-inbox-back { color: #051236; }
+body[data-cd-theme="cream"] .cd-inbox-back:hover { background: rgba(5, 18, 54, .06); }
+body[data-cd-theme="cream"] .cd-inbox-bubble,
+body[data-cd-theme="cream"] .cd-inbox-filechip,
+body[data-cd-theme="cream"] .cd-inbox-chip {
+  color: #051236;
+  background: rgba(5, 18, 54, .06);
+  border-color: rgba(5, 18, 54, .14);
+}
+body[data-cd-theme="cream"] .cd-inbox-msg.is-me .cd-inbox-bubble {
+  background: rgba(5, 18, 54, .1);
+  border-color: rgba(5, 18, 54, .18);
+}
+body[data-cd-theme="cream"] .cd-inbox-textarea { color: #051236; }
+body[data-cd-theme="cream"] .cd-inbox-box {
+  background: rgba(5, 18, 54, .06);
+  border-color: rgba(5, 18, 54, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+body[data-cd-theme="cream"] .cd-inbox-box:focus-within { border-color: rgba(5, 18, 54, .32); }
+body[data-cd-theme="cream"] .cd-inbox-tool {
+  color: #051236;
+  background: rgba(5, 18, 54, .04);
+  border-color: rgba(5, 18, 54, .18);
+}
+body[data-cd-theme="solid"] .cd-inbox-box {
+  background: #10174b;
+  border-color: rgba(255, 253, 226, .16);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+}
+body[data-cd-theme="solid"] .cd-inbox-tool {
+  background: rgba(255, 253, 226, .04);
+  border-color: rgba(255, 253, 226, .18);
+}
+
+@media (min-width: 768px) {
+  .cd-inbox-composer {
+    padding-right: 80px;
+  }
+}
+
+.cd-inbox-presence-slot {
+  min-height: 1.2em;
+}
+.cd-inbox-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: inherit;
+}
+.cd-inbox-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.cd-inbox-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .45;
+  animation: cd-inbox-dot 1.15s ease-in-out infinite;
+}
+.cd-inbox-dots i:nth-child(2) { animation-delay: .15s; }
+.cd-inbox-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes cd-inbox-dot {
+  0%, 80%, 100% { opacity: .28; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-inbox-dots i { animation: none; opacity: .55; transform: none; }
+}
+
+
+/* ===== Thread tick rail (approved preview v6.x). Desktop: left rail. <768px: right-edge scrubber. ===== */
+@media (min-width: 768px) {
+  .cd-inbox-stream { padding-left: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-rail, .tr-bar, .tr-mark, .tr-card { transition: none !important; }
+  .thread-rail { --tr-zoom: 1 !important; }
+  .tr-bar { transform: none; }
+}
+/* ----- tick rail ----- */
+.thread-rail {
+  position: absolute;
+  left: 2px;
+  top: 68px;
+  bottom: 148px;
+  transform: none;
+  z-index: 30;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: var(--tr-gap, 12px);
+  padding: 10px 18px 10px 8px;
+  width: 48px;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: auto;
+  touch-action: none;
+  transition: opacity .28s ease;
+}
+/* v6: completely invisible unless the pointer is in the rail's hit zone (or a finger is
+   touching the mobile edge zone). Fades in on enter, fades fully out on leave.
+   Driven only by JS classes (is-hot), so a sticky :hover after a tap on mobile cannot keep it shown. */
+.thread-rail.is-hot { opacity: 1; }
+.tr-tick {
+  position: relative;
+  display: flex; align-items: center;
+  /* Fixed slot: never let flexbox squeeze ticks (that made gaps uneven). JS sets --tr-slot only if even the 4px minimum gap cannot fit. */
+  flex: 0 0 auto;
+  height: var(--tr-slot, 12px); width: 100%;
+  margin: 0; padding: 0; border: 0; background: none;
+  cursor: pointer; transform: none;
+  color: inherit;
+}
+.tr-tick:hover, .tr-tick:active { transform: none; }
+.tr-tick:focus { outline: none; }
+.tr-tick:focus-visible { outline: none; }
+/* v4: one plain tick for every item. Same length and thickness at rest.
+   Offers and bookings get a subtle tint only. The coral active tick keeps the same length. */
+@property --tr-zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+.thread-rail { --tr-zoom: 1; transition: opacity .28s ease, --tr-zoom .32s cubic-bezier(.22,.8,.3,1); }
+.thread-rail.is-hot { --tr-zoom: 1.08; }
+/* v6: tick length is a real width (8px * zoom * mountain) instead of scaleX, so end caps
+   inside the bar are never stretched. Flex alignment keeps the anchored end fixed. */
+@property --tr-mx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+.tr-bar {
+  position: relative;
+  display: block; height: 2px;
+  width: calc(8px * var(--tr-zoom, 1) * var(--tr-mx, 1));
+  border-radius: 999px;
+  --tr-line: rgba(255,253,226,.46);
+  background: var(--tr-line);
+  transform: none;
+  transition: background-color .18s ease, opacity .18s ease, box-shadow .06s linear;
+  flex: none;
+}
+/* subtle tints: offer a touch warm, booking a touch cool */
+.tr-tick[data-kind="offer"] .tr-bar { --tr-line: rgba(255,176,150,.62); }
+.tr-tick[data-kind="meeting"] .tr-bar { --tr-line: rgba(168,196,255,.66); }
+.tr-tick.is-hover .tr-bar { filter: brightness(1.18); }
+.tr-tick.is-active .tr-bar,
+.tr-tick.is-active[data-kind="offer"] .tr-bar,
+.tr-tick.is-active[data-kind="meeting"] .tr-bar {
+  --tr-line: var(--ah-coral);
+}
+
+/* v6 glow:
+   - coral active "you are here" tick always carries a soft coral glow (visible while the rail
+     is shown and through its fade-out);
+   - the tick under the cursor gets the soft blue glow; it clears within ~60ms on leave. */
+.tr-tick.is-active .tr-bar,
+.tr-tick.is-active[data-kind="offer"] .tr-bar,
+.tr-tick.is-active[data-kind="meeting"] .tr-bar {
+  box-shadow:
+    0 0 3px 0.5px rgba(255,107,76,.8),
+    0 0 9px 2px rgba(255,107,76,.42),
+    0 0 18px 4px rgba(255,107,76,.18);
+}
+.tr-tick.is-hover .tr-bar {
+  box-shadow:
+    0 0 2px 0.5px rgba(150,176,255,.95),
+    0 0 7px 2px rgba(123,155,255,.75),
+    0 0 16px 5px rgba(123,155,255,.38);
+}
+/* v6.1 marker gap: on marked ticks the line itself is drawn by ::before and stops ~3px short
+   of the moving tip, so the end cap (still a child of the bar, so still locked to the tip and
+   never stretched) sits just past the line with a clear gap. Glows move to ::before so they
+   follow the shortened line and don't fill the gap. */
+.tr-tick .tr-bar:has(.tr-cap),
+.tr-tick.is-active .tr-bar:has(.tr-cap),
+.tr-tick.is-hover .tr-bar:has(.tr-cap) { background: transparent; box-shadow: none; }
+.tr-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tr-line);
+  transition: background-color .18s ease, opacity .18s ease, box-shadow .06s linear;
+}
+.tr-bar:not(:has(.tr-cap))::before { display: none; }
+.tr-bar:has(.tr-cap-offer)::before { right: 8px; }
+.tr-bar:has(.tr-cap-meeting)::before { right: 7px; }
+.tr-tick.is-active .tr-bar:has(.tr-cap)::before {
+  box-shadow:
+    0 0 3px 0.5px rgba(255,107,76,.8),
+    0 0 9px 2px rgba(255,107,76,.42),
+    0 0 18px 4px rgba(255,107,76,.18);
+}
+.tr-tick.is-hover .tr-bar:has(.tr-cap)::before {
+  box-shadow:
+    0 0 2px 0.5px rgba(150,176,255,.95),
+    0 0 7px 2px rgba(123,155,255,.75),
+    0 0 16px 5px rgba(123,155,255,.38);
+}
+
+/* v6 end caps: inside the bar, flush with its moving (inner) tip. Desktop tip = right end,
+   mobile right-edge scrubber tip = left end. Real px sizes, no scale, so no distortion. */
+.tr-cap {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  pointer-events: none;
+  display: block;
+}
+.tr-cap-offer {
+  width: 5px; height: 5px;
+  right: 0.5px;
+  border-radius: 1px;
+  background: rgba(255,196,176,.98);
+  transform: translate(0, -50%) rotate(45deg);
+  transform-origin: center;
+}
+.tr-cap-meeting {
+  width: 5px; height: 4px;
+  border-radius: 999px;
+  background: rgba(186,208,255,.98);
+  transform: translateY(-50%);
+}
+.tr-tick.is-active .tr-cap-offer,
+.tr-tick.is-active .tr-cap-meeting { background: #ffd2c6; }
+
+/* v6: fixed + portalled to <body>, outside the glass thread panel (a backdrop-filter on an
+   ancestor stops a nested backdrop-filter from blurring). JS sets left/top from the rail box. */
+.tr-card {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform: translateY(-50%);
+  z-index: 60;
+  width: max-content;
+  max-width: 236px;
+  margin: 0;
+  padding: 0;
+  border-radius: 14px;
+  /* v6: same frosted Glass as the inbox panels (.ax-glass background / border / inset tints),
+     with a heavy 80px backdrop blur so text behind is smeared and unreadable. */
+  background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04) 42%, rgba(255,255,255,.06));
+  /* v6.1: no extra tint — plain site Glass only; legibility comes from a much heavier backdrop blur. */
+  border: 1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(80px) saturate(1.6);
+  backdrop-filter: blur(80px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 0 0 1px rgba(255,255,255,.04),
+    inset 0 -18px 40px -30px rgba(255,255,255,.25),
+    0 30px 80px -28px rgba(0,0,0,.65);
+  color: var(--ah-cream);
+  pointer-events: none;
+  text-align: left;
+  overflow: hidden;
+}
+/* v6.1: plain Glass card is lighter, so some card text falls under 4.5:1 — subtle dark halo on the
+   card text only (no background tint). */
+.tr-card, .tr-card * { text-shadow: 0 1px 2px rgba(2,8,28,.6), 0 0 6px rgba(2,8,28,.4); }
+
+.tr-card-msg, .tr-card-reply {
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px 10px;
+}
+.tr-card-reply {
+  position: relative;
+  padding-top: 10px;
+  background: rgba(255,255,255,.03);
+}
+.tr-card-reply::before {
+  content: "";
+  position: absolute; left: 12px; right: 12px; top: 0;
+  height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18) 18%, rgba(255,255,255,.18) 82%, transparent);
+}
+.tr-card-kind {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ah-dim);
+  font-weight: 500;
+}
+.tr-card b { font-weight: 600; font-size: 12px; letter-spacing: -.01em; }
+.tr-card-snips {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(255,253,226,.86);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tr-card-time { color: var(--ah-dim); font-size: 10.5px; font-weight: 500; }
+/* v5 card: top line = what the item is about (kind) */
+.tr-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px 7px;
+  position: relative;
+}
+.tr-card-head::after {
+  content: "";
+  position: absolute; left: 12px; right: 12px; bottom: 0;
+  height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18) 18%, rgba(255,255,255,.18) 82%, transparent);
+}
+.tr-card-about {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(255,253,226,.78);
+}
+.tr-card-about[data-kind="offer"] { color: rgba(255,176,150,.95); }
+.tr-card-about[data-kind="meeting"] { color: rgba(168,196,255,.95); }
+.tr-card-head + .tr-card-msg { padding-top: 8px; }
+.tr-card-tags {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  padding: 8px 12px 10px;
+  position: relative;
+}
+.tr-card-tags::before {
+  content: "";
+  position: absolute; left: 12px; right: 12px; top: 0;
+  height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18) 18%, rgba(255,255,255,.18) 82%, transparent);
+}
+.tr-card-tag {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 600; letter-spacing: .02em; line-height: 1.4;
+  color: var(--ah-cream);
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.14);
+  white-space: nowrap;
+}
+.tr-card-tag[data-tag="offer"] { color: rgba(255,196,176,.98); border-color: rgba(255,176,150,.32); background: rgba(255,176,150,.1); }
+.tr-card-tag[data-tag="booking"] { color: rgba(190,210,255,.98); border-color: rgba(168,196,255,.32); background: rgba(168,196,255,.1); }
+
+
+/* v6.2 mobile gesture hint (first time only): tiny Glass pill beside the hover card. */
+.tr-swipe-hint {
+  position: fixed;
+  z-index: 61;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px 4px 7px;
+  border-radius: 999px;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .01em;
+  white-space: nowrap;
+  color: rgba(255,253,226,.88);
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04) 42%, rgba(255,255,255,.06));
+  border: 1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  backdrop-filter: blur(28px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+  opacity: 0;
+  transition: opacity .24s ease;
+}
+.tr-swipe-hint.is-on { opacity: 1; }
+.tr-swipe-hint[hidden] { display: none; }
+.tr-swipe-hint-arrow { color: rgba(255,196,176,.95); font-size: 12px; line-height: 1; }
+
+@media (max-width: 767px) {
+  .thread-rail { touch-action: pan-y; }
+  /* Right-edge scrubber. Drag shows the mountain and the card. No layout shift. */
+  .cd-inbox-stream { padding: 14px 28px 14px 14px; }
+  .thread-rail {
+    left: auto;
+    right: 2px;
+    top: 118px;
+    bottom: 200px;
+    width: 32px;
+    padding: 10px 6px 10px 8px;
+    gap: var(--tr-gap, 12px);
+    transform: none;
+  }
+  .tr-tick { height: var(--tr-slot, 10px); justify-content: flex-end; }
+  /* mobile right-edge scrubber: anchored at the right, moving (inner) tip is the left end */
+  .tr-cap { right: auto; left: 0; }
+  .tr-cap-offer { left: 0.5px; }
+  .tr-bar:has(.tr-cap-offer)::before { right: 0; left: 8px; }
+  .tr-bar:has(.tr-cap-meeting)::before { right: 0; left: 7px; }
+  .tr-card {
+    right: auto;
+    /* v5: wide enough for the Offer / Price (sample) / Pending chips on one row */
+    max-width: 216px;
+  }
+}
+
+/* ===== Small phones (<=480px): slim one-line composer pill that grows to 4 lines (approved preview v6.3/v6.4).
+   Attach and voice stay as the existing disabled tools. Send becomes a round icon. Desktop and tablets unchanged. ===== */
+.cd-inbox-composer-send .r3-btn-ico { display: none; }
+@media (max-width: 480px) {
+  .cd-inbox-composer { gap: 4px; padding: 6px 10px max(6px, env(safe-area-inset-bottom)); }
+  .cd-inbox-box { flex-direction: row; align-items: flex-end; gap: 6px; border-radius: 22px; padding: 4px 5px; min-height: 44px; }
+  .cd-inbox-composer-field { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; align-self: stretch; order: 1; }
+  .cd-inbox-textarea { min-height: 0; height: var(--ta-h, 36px) !important; max-height: 100px; padding: 7px 4px !important; font-size: 16px; line-height: 22px; overflow-y: hidden; }
+  .cd-inbox-box-bar { display: contents; }
+  .cd-inbox-box-bar > .cd-inbox-tool { order: 0; }
+  .cd-inbox-box-end { display: contents; }
+  .cd-inbox-box-end > .cd-inbox-tool { order: 2; }
+  .cd-inbox-composer-send { order: 3; width: 36px; min-width: 36px; height: 36px; }
+  .cd-inbox-composer-send .r3-btn,
+  .cd-inbox-composer-send .r3-btn--sm {
+    width: 36px; min-width: 36px; height: 36px; min-height: 36px; max-height: 36px;
+    padding: 0; gap: 0; border-radius: 50%;
+  }
+  .cd-inbox-composer-send .r3-btn .r3-btn-lbl { display: none; }
+  .cd-inbox-composer-send .r3-btn .r3-btn-ico { display: grid; place-items: center; }
+  .cd-inbox-composer-send .r3-btn-ico svg + svg { display: none; }
+  .cd-inbox-composer-send .r3-btn:hover .r3-btn-ico svg:first-child { transform: none; }
+  .cd-inbox-composer-send .cd-inbox-sent { width: 36px; min-width: 36px; height: 36px; min-height: 36px; max-height: 36px; padding: 0; font-size: 0; gap: 0; }
+  .cd-inbox-composer-status { font-size: 11.5px; line-height: 1.3; padding: 0 6px; }
+}
+
+/* ===== Dec 15 fix 1: real inbox matches the approved preview glass =====
+   globals.css "round 2: performance" turns backdrop-filter off for every .ah-site descendant, so the inbox panes,
+   cards and rail hover card lost their frost. Restore the site Glass blur on the Glass theme only (Solid and Cream unchanged). */
+body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .cd .cd-inbox .ax-glass {
+  -webkit-backdrop-filter: blur(28px) saturate(1.7) !important;
+          backdrop-filter: blur(28px) saturate(1.7) !important;
+}
+body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .cd .cd-inbox .cd-inbox-box {
+  -webkit-backdrop-filter: blur(16px) saturate(1.4) !important;
+          backdrop-filter: blur(16px) saturate(1.4) !important;
+}
+body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .tr-card {
+  -webkit-backdrop-filter: blur(80px) saturate(1.6) !important;
+          backdrop-filter: blur(80px) saturate(1.6) !important;
+}
+
+
+/* ===== Dec 15 fix 5: composer attach menu (UI only, options disabled with Coming soon) =====
+   Opens above the + button in a fixed spot and fades in. Same dense menu glass as the account menus, heavy frost. */
+.cd-attach { position: relative; display: inline-flex; flex: none; }
+.cd-attach-btn { cursor: pointer; }
+.cd-attach-btn:not(:disabled) { cursor: pointer; }
+.cd-attach-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 70;
+  width: 248px;
+  padding: 8px;
+  border-radius: 16px;
+  display: grid;
+  gap: 2px;
+  animation: cd-attach-in .18s ease both;
+  background: rgba(10, 16, 46, .9);
+  -webkit-backdrop-filter: blur(40px) saturate(1.55) !important;
+          backdrop-filter: blur(40px) saturate(1.55) !important;
+}
+@keyframes cd-attach-in { from { opacity: 0; } to { opacity: 1; } }
+.cd-attach-menu button {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: none; color: var(--ah-cream, #fffde2);
+  font: 600 14px/1.2 var(--cd-font); text-align: left;
+  cursor: default; transform: none;
+}
+.cd-attach-menu button:disabled { opacity: .62; }
+.cd-attach-menu button svg { width: 16px; height: 16px; flex: none; }
+.cd-attach-menu button span { flex: 1 1 auto; }
+.cd-attach-menu button em {
+  font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ah-dim, rgba(255, 253, 226, .62));
+}
+.cd-attach-note { margin: 4px 0 0; padding: 8px 12px 4px; border-top: 1px solid rgba(255, 253, 226, .12); font-size: 11.5px; line-height: 1.35; color: var(--ah-dim, rgba(255, 253, 226, .62)); }
+@media (prefers-reduced-motion: reduce) { .cd-attach-menu { animation: none; } }
+@media (max-width: 480px) { .cd-attach { order: 0; } }
+body[data-cd-theme="solid"] .cd-attach-menu { background: #0b1a45; }
+body[data-cd-theme="cream"] .cd-attach-menu { background: rgba(255, 253, 246, .94); }
+body[data-cd-theme="cream"] .cd-attach-menu button { color: #051236; }
+body[data-cd-theme="cream"] .cd-attach-menu button em, body[data-cd-theme="cream"] .cd-attach-note { color: rgba(5, 18, 54, .62); }

@@ -14,7 +14,15 @@ export interface ActionResponse<T = any> {
   error?: string;
 }
 
+/** Website CMS writes now live in the Anorix Admin app. These server actions stay closed.
+ *  The public contact form still uses /api/contact (rate limited). */
+function closedWrite<T = any>(): ActionResponse<T> {
+  return { success: false, error: "This action is closed. Use Anorix Admin." };
+}
+
+
 export async function submitContactBrief(formData: FormData | Record<string, any>): Promise<ActionResponse<ContactSubmission>> {
+  return closedWrite();
   try {
     const rawData: Record<string, any> =
       formData instanceof FormData
@@ -83,6 +91,7 @@ export async function updateInquiryStatus(
   priority?: string,
   notes?: string
 ): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.contactSubmission.update({
@@ -105,6 +114,7 @@ export async function updateInquiryStatus(
 }
 
 export async function deleteInquiry(id: string): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.contactSubmission.delete({
@@ -126,6 +136,7 @@ export async function deleteInquiry(id: string): Promise<ActionResponse> {
 // ===========================================================================
 
 export async function createDeployment(data: Partial<DeploymentProduct>): Promise<ActionResponse<DeploymentProduct>> {
+  return closedWrite();
   try {
     const slug =
       data.slug ||
@@ -185,6 +196,7 @@ export async function createDeployment(data: Partial<DeploymentProduct>): Promis
 }
 
 export async function updateDeployment(id: string, data: Partial<DeploymentProduct>): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.deploymentProduct.update({
@@ -228,6 +240,7 @@ export async function updateDeployment(id: string, data: Partial<DeploymentProdu
 }
 
 export async function toggleDeploymentFeatured(id: string, isFeatured: boolean): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.deploymentProduct.update({
@@ -248,6 +261,7 @@ export async function toggleDeploymentFeatured(id: string, isFeatured: boolean):
 }
 
 export async function deleteDeployment(id: string): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.deploymentProduct.delete({
@@ -271,28 +285,30 @@ export async function deleteDeployment(id: string): Promise<ActionResponse> {
 // ===========================================================================
 
 export async function updateHeroContent(data: Partial<HeroContent>): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       const existing = await prisma.heroContent.findFirst();
       if (existing) {
+        const row = existing!;
         await prisma.heroContent.update({
-          where: { id: existing.id },
+          where: { id: row.id },
           data: {
-            badgeText: data.badgeText || data.superTitle || existing.badgeText,
-            headlineLine1: data.headlineLine1 || data.mainHeading || existing.headlineLine1,
-            headlineLine2: data.headlineLine2 || existing.headlineLine2,
-            headlineLine3: data.headlineLine3 || existing.headlineLine3,
-            mainHeading: data.mainHeading || data.headlineLine1 || existing.mainHeading,
-            highlightedWord: data.highlightedWord || existing.highlightedWord,
-            bioSubtext: data.bioSubtext || data.subheading || existing.bioSubtext,
-            primaryCtaLabel: data.primaryCtaLabel || data.primaryCtaText || existing.primaryCtaLabel,
-            primaryCtaRoute: data.primaryCtaRoute || data.primaryCtaUrl || existing.primaryCtaRoute,
-            secondaryCtaLabel: data.secondaryCtaLabel || data.secondaryCtaText || existing.secondaryCtaLabel,
-            secondaryCtaRoute: data.secondaryCtaRoute || data.secondaryCtaUrl || existing.secondaryCtaRoute,
-            pricingNoticeText: data.pricingNoticeText || existing.pricingNoticeText,
-            telemetryStatus: data.telemetryStatus || existing.telemetryStatus,
-            telemetryLatency: data.telemetryLatency || existing.telemetryLatency,
-            telemetryUptime: data.telemetryUptime || existing.telemetryUptime,
+            badgeText: data.badgeText || data.superTitle || row.badgeText,
+            headlineLine1: data.headlineLine1 || data.mainHeading || row.headlineLine1,
+            headlineLine2: data.headlineLine2 || row.headlineLine2,
+            headlineLine3: data.headlineLine3 || row.headlineLine3,
+            mainHeading: data.mainHeading || data.headlineLine1 || row.mainHeading,
+            highlightedWord: data.highlightedWord || row.highlightedWord,
+            bioSubtext: data.bioSubtext || data.subheading || row.bioSubtext,
+            primaryCtaLabel: data.primaryCtaLabel || data.primaryCtaText || row.primaryCtaLabel,
+            primaryCtaRoute: data.primaryCtaRoute || data.primaryCtaUrl || row.primaryCtaRoute,
+            secondaryCtaLabel: data.secondaryCtaLabel || data.secondaryCtaText || row.secondaryCtaLabel,
+            secondaryCtaRoute: data.secondaryCtaRoute || data.secondaryCtaUrl || row.secondaryCtaRoute,
+            pricingNoticeText: data.pricingNoticeText || row.pricingNoticeText,
+            telemetryStatus: data.telemetryStatus || row.telemetryStatus,
+            telemetryLatency: data.telemetryLatency || row.telemetryLatency,
+            telemetryUptime: data.telemetryUptime || row.telemetryUptime,
           },
         });
       } else {
@@ -324,28 +340,30 @@ export async function updateHeroContent(data: Partial<HeroContent>): Promise<Act
 }
 
 export async function updateAboutContent(data: Partial<AboutContent>): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       const existing = await prisma.aboutContent.findFirst();
       if (existing) {
+        const row = existing!;
         await prisma.aboutContent.update({
-          where: { id: existing.id },
+          where: { id: row.id },
           data: {
-            name: data.name || data.artistName || existing.name,
-            artistName: data.artistName || data.name || existing.artistName,
-            role: data.role || data.title || existing.role,
-            tagline: data.tagline || existing.tagline,
-            handle: data.handle || existing.handle,
-            executiveBio: data.executiveBio || data.bio || existing.executiveBio,
-            bio: data.bio || data.executiveBio || existing.bio,
-            location: data.location || existing.location,
-            locationTimezone: data.locationTimezone || existing.locationTimezone,
-            availabilityStatus: data.availabilityStatus || data.availability || existing.availabilityStatus,
-            yearsActive: data.yearsActive || existing.yearsActive,
-            deploymentsDelivered: String(data.deploymentsDelivered || existing.deploymentsDelivered),
-            clientSatisfaction: data.clientSatisfaction || existing.clientSatisfaction,
-            techSkills: data.techSkills || existing.techSkills,
-            contactEmail: data.contactEmail || existing.contactEmail,
+            name: data.name || data.artistName || row.name,
+            artistName: data.artistName || data.name || row.artistName,
+            role: data.role || data.title || row.role,
+            tagline: data.tagline || row.tagline,
+            handle: data.handle || row.handle,
+            executiveBio: data.executiveBio || data.bio || row.executiveBio,
+            bio: data.bio || data.executiveBio || row.bio,
+            location: data.location || row.location,
+            locationTimezone: data.locationTimezone || row.locationTimezone,
+            availabilityStatus: data.availabilityStatus || data.availability || row.availabilityStatus,
+            yearsActive: data.yearsActive || row.yearsActive,
+            deploymentsDelivered: String(data.deploymentsDelivered || row.deploymentsDelivered),
+            clientSatisfaction: data.clientSatisfaction || row.clientSatisfaction,
+            techSkills: data.techSkills || row.techSkills,
+            contactEmail: data.contactEmail || row.contactEmail,
           },
         });
       } else {
@@ -372,24 +390,26 @@ export async function updateAboutContent(data: Partial<AboutContent>): Promise<A
 }
 
 export async function updateSiteConfig(data: Record<string, any>): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       const existing = await prisma.siteConfig.findFirst();
       if (existing) {
+        const row = existing!;
         await prisma.siteConfig.update({
-          where: { id: existing.id },
+          where: { id: row.id },
           data: {
-            brandName: data.brandName || data.brandLogoText || existing.brandName,
-            brandLogoText: data.brandLogoText || data.brandName || existing.brandLogoText,
-            brandTagline: data.brandTagline || existing.brandTagline,
-            liveBadgeStatus: data.liveBadgeStatus || existing.liveBadgeStatus,
-            pingLatency: data.pingLatency || existing.pingLatency,
-            escrowCoverage: data.escrowCoverage || existing.escrowCoverage,
-            contactEmail: data.contactEmail || existing.contactEmail,
-            telegramHandle: data.telegramHandle || existing.telegramHandle,
-            discordHandle: data.discordHandle || existing.discordHandle,
-            githubUrl: data.githubUrl || existing.githubUrl,
-            twitterUrl: data.twitterUrl || existing.twitterUrl,
+            brandName: data.brandName || data.brandLogoText || row.brandName,
+            brandLogoText: data.brandLogoText || data.brandName || row.brandLogoText,
+            brandTagline: data.brandTagline || row.brandTagline,
+            liveBadgeStatus: data.liveBadgeStatus || row.liveBadgeStatus,
+            pingLatency: data.pingLatency || row.pingLatency,
+            escrowCoverage: data.escrowCoverage || row.escrowCoverage,
+            contactEmail: data.contactEmail || row.contactEmail,
+            telegramHandle: data.telegramHandle || row.telegramHandle,
+            discordHandle: data.discordHandle || row.discordHandle,
+            githubUrl: data.githubUrl || row.githubUrl,
+            twitterUrl: data.twitterUrl || row.twitterUrl,
           },
         });
       } else {
@@ -399,7 +419,7 @@ export async function updateSiteConfig(data: Record<string, any>): Promise<Actio
             brandLogoText: data.brandLogoText || 'ANORENT',
             brandTagline: data.brandTagline || 'Digital Artist & Creative Technologist Studio',
             liveBadgeStatus: data.liveBadgeStatus || '99.98% LIVE',
-            pingLatency: data.pingLatency || '24ms',
+            pingLatency: data.pingLatency || '',
             escrowCoverage: data.escrowCoverage || '100% ESCROW-PROTECTED',
             contactEmail: data.contactEmail || 'hello@anorent.com',
           },
@@ -422,6 +442,7 @@ export async function updateSiteConfig(data: Record<string, any>): Promise<Actio
 // ===========================================================================
 
 export async function createFaqItem(data: Partial<FAQItem>): Promise<ActionResponse<FAQItem>> {
+  return closedWrite();
   try {
     let created: any;
     try {
@@ -452,6 +473,7 @@ export async function createFaqItem(data: Partial<FAQItem>): Promise<ActionRespo
 }
 
 export async function updateFaqItem(id: string, data: Partial<FAQItem>): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.fAQItem.update({
@@ -478,6 +500,7 @@ export async function updateFaqItem(id: string, data: Partial<FAQItem>): Promise
 }
 
 export async function deleteFaqItem(id: string): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.fAQItem.delete({
@@ -500,6 +523,7 @@ export async function deleteFaqItem(id: string): Promise<ActionResponse> {
 // ===========================================================================
 
 export async function submitReview(data: Partial<ReviewItem>): Promise<ActionResponse<ReviewItem>> {
+  return closedWrite();
   try {
     let created: any;
     try {
@@ -535,6 +559,7 @@ export async function submitReview(data: Partial<ReviewItem>): Promise<ActionRes
 }
 
 export async function toggleReviewApproval(id: string, isApproved: boolean): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.reviewItem.update({
@@ -554,6 +579,7 @@ export async function toggleReviewApproval(id: string, isApproved: boolean): Pro
 }
 
 export async function toggleReviewFeatured(id: string, isFeatured: boolean): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.reviewItem.update({
@@ -573,6 +599,7 @@ export async function toggleReviewFeatured(id: string, isFeatured: boolean): Pro
 }
 
 export async function deleteReview(id: string): Promise<ActionResponse> {
+  return closedWrite();
   try {
     try {
       await prisma.reviewItem.delete({

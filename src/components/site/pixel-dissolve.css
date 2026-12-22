@@ -1,0 +1,22 @@
+.pd-host {
+  position: relative;
+  width: 100%;
+  height: clamp(48px, 8vh, 96px);
+  pointer-events: none;
+  z-index: 4;
+  margin: -1px 0;
+  overflow: hidden;
+}
+.pd-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pd-reduced {
+  background: transparent;
+  transition: opacity 0.35s ease;
+  opacity: 0.35;
+  background: var(--ah-midnight, #070b14);
+  height: 24px;
+}
+.pd-reduced .pd-canvas { display: none; }

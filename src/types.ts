@@ -1,4 +1,4 @@
-export type Page = 'home' | 'deployments' | 'about' | 'faq' | 'contact' | 'project-detail';
+export type Page = 'home' | 'deployments' | 'about' | 'faq' | 'contact' | 'project-detail' | 'pricing' | 'support' | 'account';
 
 export type ProductStatus = 'Production' | 'Staging' | 'Archived';
 export type SubmissionStatus =

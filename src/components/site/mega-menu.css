@@ -1,0 +1,354 @@
+/* Anorix SpaceX-style header + original morphing mega (own code, not Vault) */
+
+.ah-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Plain text wordmark - no AX SVG in header */
+.ah-logo-plain {
+  font-family: var(--ah-display), system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: lowercase !important;
+  color: var(--ah-cream) !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+.ah-logo-plain svg { display: none !important; }
+
+/* Transparent bar; glass only when scrolled / mega open / mobile sheet */
+.ah-nav-bar {
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ah-nav.is-glass .ah-nav-bar,
+.ah-nav.is-scrolled .ah-nav-bar,
+.ah-nav.is-mega .ah-nav-bar {
+  background: rgba(var(--ah-bg-rgb), 0.42);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom-color: rgba(var(--ah-fg-rgb), 0.06);
+}
+.ah-nav.is-open .ah-nav-bar {
+  background: transparent;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Kill legacy pill bubble nav if present */
+.ah-nav-links {
+  border: 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Centered SpaceX-style uppercase row */
+.ah-mega {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  gap: 4px;
+  z-index: 3;
+}
+@media (min-width: 1024px) {
+  .ah-mega { display: flex; }
+  .ah-nav-links-legacy { display: none !important; }
+}
+
+.ah-mega-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ah-mega-trigger {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 0;
+  background: transparent !important;
+  border: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(var(--ah-fg-rgb), 0.58);
+  cursor: pointer;
+  transition: color 0.28s ease;
+  perspective: 420px;
+}
+.ah-mega-trigger:hover,
+.ah-mega-trigger[aria-expanded="true"],
+.ah-mega-trigger.is-active {
+  color: var(--ah-cream);
+  background: transparent !important;
+}
+.ah-mega-trigger:focus-visible {
+  outline: 2px solid var(--ah-coral);
+  outline-offset: 3px;
+}
+
+/* Letter roll */
+.ah-roll {
+  display: inline-flex;
+  align-items: center;
+  height: 1.1em;
+  line-height: 1;
+  pointer-events: none;
+}
+.ah-roll-unit {
+  display: inline-block;
+  height: 1.05em;
+  overflow: hidden;
+  perspective: 320px;
+  vertical-align: top;
+}
+.ah-roll-faces {
+  display: block;
+  position: relative;
+  height: 1.05em;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.ah-roll-face {
+  display: block;
+  height: 1.05em;
+  line-height: 1.05em;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ah-roll-face--b {
+  position: absolute;
+  inset: 0;
+  color: var(--ah-coral);
+  transform: rotateX(90deg) translateZ(0.52em);
+  transform-origin: center center;
+}
+.ah-roll-face--a {
+  transform: translateZ(0.52em);
+}
+
+/* Shared morph shell - direct child of .ah-nav-bar; panel x/w/h animated */
+.ah-nav-bar { overflow: visible; }
+.ah-mega-shell {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  z-index: 140;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+.ah-mega-shell.is-open {
+  /* visibility/pointer driven by GSAP for sync with morph */
+}
+
+.ah-mega-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--ah-fg-rgb), 0.12);
+  background: rgba(var(--ah-bg-rgb), 0.88);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  box-shadow:
+    0 28px 60px -28px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(var(--ah-fg-rgb), 0.04),
+    0 0 40px -12px rgba(68, 197, 171, 0.18);
+  width: 300px;
+  min-height: 140px;
+  transform-origin: top left;
+  /* will-change omitted for perf */
+  contain: layout style;
+}
+.ah-mega-panel::before {
+  content: '';
+  position: absolute;
+  inset: -40% auto auto 18%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(68, 197, 171, 0.18), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ah-mega-group {
+  display: none;
+  position: relative;
+  z-index: 1;
+  padding: 16px 14px 14px;
+  gap: 2px;
+  flex-direction: column;
+}
+.ah-mega-group.is-on { display: flex; }
+.ah-mega-group[hidden] { display: none !important; }
+
+.ah-mega-head {
+  margin: 0 10px 12px;
+  font-family: var(--ah-serif-f), var(--ah-serif), Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ah-cream);
+  letter-spacing: -0.02em;
+}
+
+.ah-mega-link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--ah-cream);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  transition: background-color 0.22s ease;
+}
+.ah-mega-link small {
+  grid-row: span 2;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.45;
+}
+.ah-mega-link b {
+  font-family: var(--ah-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.ah-mega-link span {
+  grid-column: 2;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(var(--ah-fg-rgb), 0.55);
+}
+@media (hover: hover) {
+  .ah-mega-link:hover { background: rgba(var(--ah-fg-rgb), 0.06); }
+}
+.ah-mega-link:focus-visible {
+  outline: 2px solid var(--ah-coral);
+  outline-offset: 1px;
+}
+
+.ah-nav-cta-start { display: none; }
+@media (min-width: 640px) {
+  .ah-nav-cta-start { display: inline-flex; }
+}
+
+/* Mobile sheet groups */
+.ah-menu-group { margin-bottom: 8px; }
+.ah-menu-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--ah-fg-rgb), 0.1);
+  background: transparent;
+  color: var(--ah-cream);
+  font-family: var(--ah-display);
+  font-weight: 600;
+  font-size: clamp(28px, 8vw, 40px);
+  letter-spacing: -0.03em;
+  text-align: left;
+  cursor: pointer;
+}
+.ah-menu-group-btn i {
+  font-style: normal;
+  font-size: 0.45em;
+  opacity: 0.5;
+  font-family: var(--font-mono), monospace;
+}
+.ah-menu-sub {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 16px;
+  display: none;
+}
+.ah-menu-group.is-open .ah-menu-sub { display: block; }
+.ah-menu-sub button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: rgba(var(--ah-fg-rgb), 0.72);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-roll-faces { transform: none !important; }
+  .ah-mega-panel,
+  .ah-mega-shell { transition: none !important; }
+}
+
+/* Header Wordmark matches footer scale */
+.ah-logo {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.ah-logo .ah-wm {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+@media (min-width: 1024px) {
+  .ah-logo .ah-wm { height: 24px; }
+}
+
+/* Shared roll button - used by CTAs site-wide */
+.ah-roll-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+.ah-roll-btn .ah-roll-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.ah-roll-btn .ah-roll {
+  pointer-events: none;
+}

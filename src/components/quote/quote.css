@@ -1,0 +1,156 @@
+/* Custom quote builder - basic layout, both themes */
+.cq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: clamp(24px, 3vw, 40px);
+  align-items: start;
+  padding-bottom: 80px;
+}
+.cq-main { display: grid; gap: clamp(36px, 5vw, 64px); min-width: 0; }
+.cq-sec { display: grid; gap: 16px; }
+.cq-sec-head { display: grid; gap: 8px; max-width: 52ch; }
+.cq-h {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ah-text);
+}
+.cq-help { margin: 0; color: var(--ah-dim); font-size: 14px; line-height: 1.5; }
+.cq-subh {
+  margin: 4px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ah-dim);
+  font-weight: 600;
+}
+.cq-mode {
+  display: inline-flex; gap: 4px; padding: 3px; border-radius: 8px;
+  background: color-mix(in srgb, var(--ah-text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ah-text) 12%, transparent);
+  width: fit-content;
+}
+.cq-mode-btn {
+  border: 0; background: transparent; color: var(--ah-dim);
+  padding: 7px 12px; border-radius: 6px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.cq-mode-btn.is-on { background: var(--ah-text); color: var(--ah-bg, #f6f1e8); }
+.cq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cq-chip {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 9px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--ah-text) 14%, transparent);
+  background: transparent; color: var(--ah-text); font: inherit; font-size: 13.5px; text-align: left;
+}
+.cq-chip.is-on {
+  background: var(--ah-text); color: var(--ah-bg, #f6f1e8); border-color: transparent;
+}
+.cq-chip.is-on .cq-badge { background: color-mix(in srgb, var(--ah-bg, #f6f1e8) 18%, transparent); color: inherit; }
+.cq-badges { display: inline-flex; gap: 4px; }
+.cq-badge {
+  font-style: normal; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ah-text) 8%, transparent); color: var(--ah-dim);
+}
+.cq-badge.is-price { color: color-mix(in srgb, #b45309 80%, var(--ah-text)); }
+.cq-badge.is-time { color: color-mix(in srgb, #1d4ed8 70%, var(--ah-text)); }
+.cq-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.cq-type {
+  display: grid; gap: 8px; text-align: left; padding: 14px;
+  border-radius: 14px; cursor: pointer; font: inherit; color: var(--ah-text);
+  border: 1px solid color-mix(in srgb, var(--ah-text) 12%, transparent);
+  background: transparent; min-height: 120px;
+}
+.cq-type strong { font-size: 15px; }
+.cq-type > span { font-size: 12.5px; color: var(--ah-dim); line-height: 1.4; }
+.cq-type.is-on { border-color: var(--ah-text); background: color-mix(in srgb, var(--ah-text) 4%, transparent); }
+.cq-essentials, .cq-egroup, .cq-addons, .cq-ideas { display: grid; gap: 10px; }
+.cq-seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.cq-seg-btn {
+  border: 1px solid color-mix(in srgb, var(--ah-text) 14%, transparent);
+  background: transparent; color: var(--ah-text); padding: 7px 11px; border-radius: 8px;
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.cq-seg-btn.is-on { background: var(--ah-text); color: var(--ah-bg, #f6f1e8); border-color: transparent; }
+.cq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.cq-span2 { grid-column: 1 / -1; }
+.cq-field { display: grid; gap: 6px; min-width: 0; }
+.cq-input {
+  width: 100%; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--ah-text) 14%, transparent);
+  background: color-mix(in srgb, var(--ah-bg, #f6f1e8) 85%, transparent);
+  color: var(--ah-text); border-radius: 10px; padding: 11px 12px; font: inherit; font-size: 15px;
+}
+.cq-textarea { resize: vertical; min-height: 88px; }
+.cq-input:focus { outline: 2px solid color-mix(in srgb, var(--ah-text) 30%, transparent); outline-offset: 1px; }
+.cq-err { color: #b91c1c; margin: 0; font-size: 14px; }
+
+.cq-sum {
+  position: sticky; top: 88px;
+  display: grid; gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ah-text) 12%, transparent);
+  background: color-mix(in srgb, var(--ah-bg, #f6f1e8) 92%, transparent);
+}
+.cq-sum-total {
+  font-size: clamp(26px, 2.8vw, 36px);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--ah-text);
+}
+.cq-sum-disclaimer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ah-dim);
+}
+.cq-sum-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cq-sum-list li, .cq-sum-lines > div {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 13px; color: var(--ah-text);
+}
+.cq-sum-list span:last-child, .cq-sum-lines span:last-child { color: var(--ah-dim); text-align: right; }
+.cq-sum-lines {
+  display: grid; gap: 6px; padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--ah-text) 10%, transparent);
+}
+.cq-sum-ctas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.cq-sum-ctas .ah-btn { justify-content: center; text-align: center; width: 100%; box-sizing: border-box; }
+.cq-done { display: grid; gap: 14px; max-width: 560px; padding: 32px 0 64px; }
+.cq-ref {
+  font-size: 13px; padding: 2px 6px; border-radius: 6px;
+  background: color-mix(in srgb, var(--ah-text) 8%, transparent);
+}
+.cq-page {
+  position: relative;
+  padding: clamp(28px, 4vw, 56px) clamp(16px, 4vw, 40px) 40px;
+  max-width: 1200px; margin: 0 auto;
+}
+.cq-page-head { display: grid; gap: 10px; max-width: 54ch; margin-bottom: clamp(24px, 3vw, 40px); }
+
+@media (max-width: 959px) {
+  .cq { grid-template-columns: 1fr; }
+  .cq-sum { position: sticky; bottom: 10px; top: auto; order: 2; z-index: 20; }
+  .cq-main { order: 1; }
+  .cq-grid { grid-template-columns: 1fr; }
+  .cq-types { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .cq-types { grid-template-columns: 1fr; }
+  .cq-sum-ctas { grid-template-columns: 1fr; }
+}

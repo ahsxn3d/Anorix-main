@@ -562,7 +562,7 @@ export const HeroHologramCanvas: React.FC = () => {
     <div
       ref={containerRef}
       id="hero-quantum-hologram-vessel"
-      className="relative w-full max-w-[380px] sm:max-w-[420px] aspect-square flex flex-col items-center justify-center select-none"
+      className="relative w-full max-w-[380px] sm:max-w-[420px] aspect-square flex flex-col items-center justify-center select-none overflow-visible"
     >
       {/* 
         PRECISE CIRCULAR PROJECTION VESSEL
@@ -578,7 +578,7 @@ export const HeroHologramCanvas: React.FC = () => {
 
       <div className="absolute top-3.5 right-4 z-20 text-emerald-400/90 text-[10px] font-mono tracking-widest flex items-center gap-1.5 pointer-events-none">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        <span ref={telemetryRef}>60 FPS // 99.4%</span>
+        <span ref={telemetryRef}>60 FPS budget</span>
       </div>
 
       <div className="absolute bottom-12 left-4 z-20 text-slate-400/70 text-[9px] font-mono pointer-events-none hidden sm:block">

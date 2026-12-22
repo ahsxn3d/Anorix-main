@@ -1,308 +1,388 @@
 'use client';
-
-import React from 'react';
-import { useRouter } from 'next/navigation';
-
-import { Mail, MapPin, Sparkles, Send, Terminal, Shield, Award, Cpu } from 'lucide-react';
-import { motion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Page, AboutContent, ProofMetricCard } from '../types';
-import { ButterButton } from '../components/ButterButton';
-import { ScrollReveal } from '../components/ScrollReveal';
-import { GsapPlayfulText } from '../components/GsapPlayfulText';
-import { AboutStatsMatrix } from '../components/AboutStatsMatrix';
-import { sound } from '../utils/audio';
+import { Btn, Split, Kicker } from '../components/v6/r3/ui';
+import { tilt, untilt, useScrollProgress } from '../components/v6/r3/Home';
+import { PixelBand } from '../components/home5/PixelBand';
+import { ScrollPhaseRail, ABOUT_PHASES } from '../components/site/ScrollPhaseRail';
+import { LOGOS } from '../data/logos';
+import { sfx } from '../lib/sfx';
+import '../components/home5/home5.css';
 
-interface AboutPageProps {
-  setCurrentPage?: (page: Page) => void;
-  aboutContent?: AboutContent;
-  proofMetrics?: ProofMetricCard[];
-  name?: string;
-  artistName?: string;
-  title?: string;
-  tagline?: string;
-  executiveBio?: string;
-  bio?: string;
-  avatarUrl?: string;
-  locationTimezone?: string;
-  availabilityStatus?: string;
-  contactEmail?: string;
-  skills?: string[];
-  techSkills?: string[];
-  isSignedIn?: boolean;
-  setIsSignedIn?: (val: boolean) => void;
-  openAuthModal?: () => void;
-}
+/* Only facts Ahsan has confirmed: Muhammad Ahsan Javed (Ahsan), 16. No stats, clients, awards or years. */
+interface AboutPageProps { setCurrentPage?: (page: Page) => void; aboutContent?: AboutContent; proofMetrics?: ProofMetricCard[]; contactEmail?: string; portfolioUrl?: string; isSignedIn?: boolean; setIsSignedIn?: (v: boolean) => void; openAuthModal?: () => void }
 
-export const AboutPage: React.FC<AboutPageProps> = ({
-  setCurrentPage: propSetCurrentPage,
-  aboutContent,
-  name,
-  artistName,
-  title,
-  tagline,
-  executiveBio,
-  bio,
-  avatarUrl,
-  locationTimezone,
-  availabilityStatus,
-  contactEmail,
-  skills,
-  techSkills,
-}) => {
-  const router = useRouter();
+const STATEMENT = "I'm Ahsan, a sixteen year old designer and developer. I design and build websites with motion and 3D for people who want a site that feels like theirs, loads fast and is easy to run after launch.";
+const DOING = [
+  { n: '01', cat: 'Interface & Direction', t: 'Design', d: 'Layouts, typography, and motion systems worked out in Figma before a single line of code is written.', k: ['Figma', 'Type systems', 'Motion direction'], a: 'design' },
+  { n: '02', cat: 'Front-end Engineering', t: 'Build', d: 'Fast, responsive front-ends in React and Next.js with clean, maintainable code you own outright.', k: ['React', 'Next.js', 'TypeScript'], a: 'code' },
+  { n: '03', cat: 'Interactive WebGL', t: '3D & motion', d: 'Blender scenes, shaders, and scroll choreography tuned to stay silky smooth on normal laptops.', k: ['Blender', 'Three.js', 'GSAP'], a: 'cube' },
+  { n: '04', cat: 'Ship & Support', t: 'Launch', d: 'Deploy on Vercel, wire SEO & analytics properly, hand over keys, and stay on for early tweaks.', k: ['Vercel', 'SEO', 'Analytics'], a: 'launch' },
+];
+const PROCESS = [
+  ['Talk', 'A short call or chat about what the site needs to do and who it is for.'],
+  ['Scope + quote', 'Pages, features and a timeline in writing, with one fixed price.'],
+  ['Design', 'The key screens in Figma first, so we agree on the look before building.'],
+  ['Build', 'Code, motion and content, shared as a live preview link while it grows.'],
+  ['Launch', 'Go live, hand over the code and accounts, and fix early issues.'],
+];
 
-  const navigateTo = (page: Page) => {
-    sound.playPageSwitch();
-    if (propSetCurrentPage) {
-      propSetCurrentPage(page);
-    } else {
-      router.push(page === 'home' ? '/' : `/${page}`);
-    }
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  const setCurrentPage = navigateTo;
-
-  const finalName = name || artistName || aboutContent?.name || aboutContent?.artistName || aboutContent?.profileName || 'Ahsan';
-  const finalTitle = title || tagline || aboutContent?.title || aboutContent?.tagline || aboutContent?.role || 'Solo Creative Developer & 3D Artist';
-  const finalBio = executiveBio || bio || aboutContent?.executiveBio || aboutContent?.bio || 'I design and engineer bespoke web experiences, interactive 3D WebGL environments, and production-ready Next.js interfaces directly for founders and modern brands. Operating as an independent developer, I provide end-to-end craft—from shaders and 3D assets to clean, scalable full-stack code with zero agency overhead or middlemen.';
-  const finalEmail = contactEmail || aboutContent?.contactEmail || 'ahsxn3d@gmail.com';
-  const finalLocation = locationTimezone || aboutContent?.locationTimezone || aboutContent?.location || 'Remote / Global (UTC+5)';
-  const finalAvailability = availabilityStatus || aboutContent?.availabilityStatus || aboutContent?.availability || 'Available for Hire';
-  const finalHandle = aboutContent?.handle || '@Ahsanwebdesign';
-
-  const defaultSkills = [
-    'Next.js 15',
-    'React 19',
-    'Tailwind CSS',
-    'Prisma ORM',
-    'Three.js',
-    'GSAP',
-    'Blender',
-    'Maya',
-    'Houdini',
-    'Unreal Engine 5',
-    'TypeScript',
-    'WebGL / GLSL',
-  ];
-  const finalSkills = skills || techSkills || aboutContent?.techSkills || defaultSkills;
-
-  return (
-    <div className="space-y-10 sm:space-y-12 pb-16">
-      
-      {/* STEP 1: TOP IDENTITY STRIP CARD (SCROLL REVEAL) */}
-      <ScrollReveal direction="down" delay={0.05} distance={20}>
-        <div className="relative z-10 isolate p-3.5 sm:p-6 bg-[#131422]/90 backdrop-blur-2xl rounded-xl sm:rounded-3xl border border-purple-500/30 shadow-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="relative shrink-0">
-              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#8B00EE] via-[#5B009D] to-[#0A0B14] flex items-center justify-center text-white font-black text-sm sm:text-lg shadow-md border border-purple-400/40">
-                {finalName.slice(0, 2).toUpperCase()}
-              </div>
-              <span className="absolute -bottom-0.5 -right-0.5 sm:-bottom-1 sm:-right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#A855F7] border-2 border-[#0A0B14] shadow-[0_0_8px_#A855F7]" />
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-sm sm:text-base text-white truncate">{finalName}</h3>
-                <span className="px-2 py-0.5 bg-[#8B00EE]/20 border border-[#8B00EE]/40 text-[#C084FC] text-[9px] sm:text-[10px] font-mono font-extrabold uppercase rounded-full shrink-0">
-                  {finalTitle}
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-300 font-medium truncate">
-                {finalEmail} • {finalLocation} • {finalHandle}
-              </p>
-            </div>
-          </div>
-
-          {/* Direct Contact Button */}
-          <ButterButton
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setCurrentPage('contact');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            icon={<Mail className="w-3.5 h-3.5" />}
-            iconPosition="left"
-            className="uppercase tracking-wider w-full sm:w-auto text-center justify-center"
-          >
-            Contact Studio
-          </ButterButton>
-        </div>
-      </ScrollReveal>
-
-      {/* STEP 2: MAIN DUAL COLUMN LAYOUT WITH STAGGERED SCROLL REVEALS */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-start">
-        
-        {/* LEFT COLUMN: Profile Info (8 cols) */}
-        <div className="lg:col-span-8 space-y-4 sm:space-y-8">
-          
-          <ScrollReveal direction="up" delay={0.1} distance={20}>
-            <div className="space-y-2 sm:space-y-3">
-              {/* Pill Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#8B00EE]/20 border border-[#8B00EE]/40 rounded-full text-[11px] sm:text-xs font-extrabold text-[#C084FC]">
-                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C084FC] animate-pulse" />
-                <span>Executive Profile // {finalTitle}</span>
-              </div>
-
-              {/* Huge Bold Name H1 with Letter-by-Letter 3D Kinetic Roll & Jump */}
-              <GsapPlayfulText
-                as="h1"
-                text={finalName.toUpperCase()}
-                highlightWords={[finalName.toUpperCase()]}
-                gradientTheme="pure-purple"
-                className="font-display text-3xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-none uppercase"
-                staggerDelay={0.035}
-                initialDelay={0.1}
-              />
-
-              {/* Subtitle Line with GSAP Letter Wave */}
-              <GsapPlayfulText
-                as="p"
-                text={`${finalTitle} • ${finalLocation} • ${finalHandle}`}
-                highlightWords={['Digital Artist', 'Frontend Developer', finalHandle]}
-                gradientTheme="purple-cyan"
-                className="text-xs sm:text-base font-bold text-[#C084FC] tracking-wide"
-                staggerDelay={0.015}
-                initialDelay={0.18}
-              />
-            </div>
-          </ScrollReveal>
-
-          {/* BIO & EXECUTIVE SUMMARY CARD */}
-          <ScrollReveal direction="up" delay={0.16} distance={20}>
-            <div className="relative z-10 isolate p-4 sm:p-8 bg-[#131422]/90 backdrop-blur-2xl rounded-xl sm:rounded-3xl border border-purple-400/50 shadow-[0_4px_25px_rgba(0,0,0,0.7),0_0_20px_rgba(139,0,238,0.2)] space-y-3 sm:space-y-4 hover:border-purple-400/80 transition-all duration-300">
-              <div className="flex items-center gap-2">
-                <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C084FC]" />
-                <h2 className="font-display text-base sm:text-xl font-black text-white uppercase tracking-wider">
-                  Bio & Executive Summary
-                </h2>
-              </div>
-              <div className="border-l-2 sm:border-l-3 border-[#A855F7] pl-3 sm:pl-4 py-0.5 sm:py-1">
-                <GsapPlayfulText
-                  as="p"
-                  text={finalBio}
-                  highlightWords={[
-                    'digital artist',
-                    'frontend developer',
-                    '3D aesthetics',
-                    'hyper-scalable',
-                    'creative artistic expression',
-                    'bulletproof engineering',
-                    'high-performance',
-                  ]}
-                  gradientTheme="purple-cyan"
-                  className="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium"
-                  staggerDelay={0.01}
-                  initialDelay={0.25}
-                />
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* INTERACTIVE ANIMATED STATS & TELEMETRY MATRIX */}
-          <ScrollReveal direction="up" delay={0.22} distance={20}>
-            <AboutStatsMatrix setCurrentPage={setCurrentPage} />
-          </ScrollReveal>
-
-          {/* TECHNICAL STACK & SPECIALIZATIONS */}
-          <ScrollReveal direction="up" delay={0.28} distance={20}>
-            <div className="relative z-10 isolate p-4 sm:p-8 bg-[#131422]/90 backdrop-blur-2xl rounded-xl sm:rounded-3xl border border-purple-400/50 shadow-[0_4px_25px_rgba(0,0,0,0.7),0_0_20px_rgba(139,0,238,0.2)] space-y-3 sm:space-y-4 hover:border-purple-400/80 transition-all duration-300">
-              <div className="flex items-center gap-2">
-                <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C084FC]" />
-                <h2 className="font-display text-sm sm:text-lg font-black text-white uppercase tracking-wider">
-                  Technical Stack & Specializations
-                </h2>
-              </div>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {finalSkills.map((skill, idx) => (
-                  <span
-                    key={idx}
-                    className="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-[#8B00EE]/20 text-[#C084FC] border border-purple-400/40 text-[11px] sm:text-xs font-mono font-bold rounded-lg sm:rounded-xl transition-all shadow-[0_0_8px_rgba(139,0,238,0.25)] hover:scale-105 hover:bg-[#8B00EE]/35"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* INQUIRE CTA BUTTON */}
-          <ScrollReveal direction="up" delay={0.34} distance={20}>
-            <div>
-              <ButterButton
-                variant="primary"
-                size="md"
-                onClick={() => {
-                  setCurrentPage('contact');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                id="inquire-collaboration-btn"
-                icon={<Send className="w-4 h-4" />}
-                iconPosition="left"
-                className="w-full sm:w-auto uppercase tracking-widest shadow-[0_0_25px_rgba(139,0,238,0.4)] text-center justify-center"
-              >
-                Inquire for Collaboration
-              </ButterButton>
-            </div>
-          </ScrollReveal>
-
-        </div>
-
-        {/* RIGHT SIDE STICKY CARD (4 cols) */}
-        <div className="lg:col-span-4 sticky top-28 space-y-4 sm:space-y-6">
-          <ScrollReveal direction="left" delay={0.18} distance={20}>
-            <div className="relative z-10 isolate p-4 sm:p-7 bg-[#131422]/90 backdrop-blur-2xl rounded-xl sm:rounded-3xl border border-purple-500/30 shadow-2xl text-center space-y-4 sm:space-y-6 hover:border-purple-400/60 transition-all duration-300">
-              
-              {/* Profile Photo */}
-              <div className="w-16 h-16 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#8B00EE] via-[#5B009D] to-[#0A0B14] flex items-center justify-center text-white font-black text-xl sm:text-3xl shadow-xl mx-auto border-2 border-purple-400/40">
-                {finalName.slice(0, 2).toUpperCase()}
-              </div>
-
-              <div className="space-y-0.5 sm:space-y-1">
-                <GsapPlayfulText
-                  as="h3"
-                  text={finalName}
-                  highlightWords={[finalName]}
-                  gradientTheme="pure-purple"
-                  className="font-display text-lg sm:text-xl font-black text-white"
-                  staggerDelay={0.03}
-                  initialDelay={0.2}
-                />
-                <p className="text-[11px] sm:text-xs font-mono font-bold text-[#C084FC] uppercase tracking-wider">
-                  {finalTitle}
-                </p>
-              </div>
-
-              {/* Clean Stacked Info List */}
-              <div className="space-y-2.5 sm:space-y-3 pt-2.5 sm:pt-3 border-t border-purple-500/20 text-left text-xs text-slate-300">
-                <div className="flex items-center gap-2.5">
-                  <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C084FC] shrink-0" />
-                  <span className="font-mono font-semibold text-white truncate">{finalEmail}</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C084FC] shrink-0" />
-                  <span className="font-semibold text-white">{finalLocation}</span>
-                </div>
-                <div className="flex items-center justify-between pt-2.5 sm:pt-3 border-t border-purple-500/20">
-                  <span className="text-[10px] sm:text-[11px] font-mono font-bold text-slate-400 uppercase">Availability</span>
-                  
-                  {/* Green "Available for Hire" Badge */}
-                  <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] sm:text-[10px] font-mono font-extrabold rounded-full flex items-center gap-1.5 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>{finalAvailability}</span>
-                  </span>
-                </div>
-              </div>
-
-            </div>
-          </ScrollReveal>
-        </div>
-
+/* Rich live micro-UI animations for the "What I do" dark viewports (pass-r5) */
+const Anim: React.FC<{ a: string }> = ({ a }) => {
+  if (a === 'design') return (
+    <div className="r4-an ax-an-web" aria-hidden="true">
+      <div className="ax-an-winbar">
+        <i /><i /><i />
+        <span className="ax-an-url">anorix.dev</span>
+        <span className="ax-an-gauge">
+          <svg viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="14" className="ax-an-g-bg" />
+            <circle cx="18" cy="18" r="14" className="ax-an-g-fg" />
+          </svg>
+          <b>100</b>
+        </span>
       </div>
-
+      <div className="ax-an-hero">
+        <span className="ax-an-h-pill" />
+        <span className="ax-an-h-line" />
+        <span className="ax-an-h-sub" />
+      </div>
+      <div className="ax-an-strip">
+        <div className="ax-an-strip-track">
+          <span /><span /><span /><span /><span /><span />
+        </div>
+      </div>
+    </div>
+  );
+  if (a === 'code') return (
+    <div className="r4-an ax-an-dash" aria-hidden="true">
+      <div className="ax-an-d-top">
+        <span className="ax-an-d-pill is-on">Overview</span>
+        <span className="ax-an-d-pill">Orders</span>
+        <span className="ax-an-d-live"><i />Live</span>
+      </div>
+      <svg className="ax-an-spark" viewBox="0 0 180 42" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ax-sp-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#44c5ab" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#44c5ab" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path className="ax-an-spark-area" d="M0 36 L26 30 L52 33 L82 20 L114 22 L144 10 L180 5 L180 42 L0 42 Z" fill="url(#ax-sp-fill)" />
+        <path className="ax-an-spark-line" d="M0 36 L26 30 L52 33 L82 20 L114 22 L144 10 L180 5" />
+      </svg>
+      <div className="ax-an-rows">
+        <div className="ax-an-row ax-an-row--1"><span>Queued</span><i /></div>
+        <div className="ax-an-row ax-an-row--2"><span>Building</span><i /></div>
+        <div className="ax-an-row ax-an-row--3"><span>Live</span><i /></div>
+      </div>
+    </div>
+  );
+  if (a === 'cube') return (
+    <div className="r4-an ax-an-3d" aria-hidden="true">
+      <div className="ax-an-grid-floor" />
+      <div className="ax-an-orbit">
+        <span className="ax-an-orb" />
+        <span className="ax-an-ring" />
+      </div>
+      <div className="ax-an-tiltcard">
+        <span />
+        <i />
+      </div>
+      <span className="ax-an-cursor" />
+    </div>
+  );
+  return (
+    <div className="r4-an ax-an-pipe" aria-hidden="true">
+      <div className="ax-an-pipe-track">
+        <span className="ax-an-pipe-line"><i className="ax-an-pulse" /></span>
+        <div className="ax-an-node ax-an-node--1"><b>Auth</b></div>
+        <div className="ax-an-node ax-an-node--2"><b>Checkout</b></div>
+        <div className="ax-an-node ax-an-node--3"><b>Paid ✓</b></div>
+      </div>
+      <div className="ax-an-invoice">
+        <span className="ax-an-inv-lines"><i /><i /></span>
+        <span className="ax-an-paid-stamp">PAID</span>
+      </div>
     </div>
   );
 };
+
+/* 15. sticky statement: words sharpen from blur/dim as you scroll */
+const Statement: React.FC = () => {
+  const ref = useRef<HTMLElement>(null);
+  useScrollProgress(ref, 0.15, 0.85);
+  const words = STATEMENT.split(' ');
+  return (
+    <section ref={ref} className="r4-say" aria-label="About me">
+      <div className="r4-say-pin">
+        <div className="r3-wrap">
+          <p className="r4-say-k"><span>02</span><i />In short</p>
+          <p className="r4-say-t">
+            {words.map((w, i) => <span key={i} style={{ ['--w' as string]: (i / words.length).toFixed(3) }} className={/Ahsan|hand,|motion|3D,|theirs,/.test(w) ? 'is-hi' : ''}>{w} </span>)}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* 19. pinned timeline: SVG S-curve measured directly from live DOM bubble centers, rendered strictly underneath (z-index: 0) */
+const Timeline: React.FC = () => {
+  const ref = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [n, setN] = useState(0);
+  const [curve, setCurve] = useState<{ w: number; h: number; d: string }>({
+    w: 120,
+    h: 600,
+    d: 'M 32 60 C 32 120, 92 120, 92 180 C 92 240, 32 240, 32 300 C 32 360, 92 360, 92 420 C 92 480, 32 480, 32 540',
+  });
+  const prevRef = useRef(0);
+
+  const cb = React.useCallback((p: number) => {
+    const clamped = Math.max(0, Math.min(1, p));
+    const next = clamped <= 0.02 ? 1 : Math.min(PROCESS.length, Math.floor(clamped * (PROCESS.length - 0.15) + 1));
+    if (next > prevRef.current && next > 1) {
+      sfx('step-pop');
+    }
+    prevRef.current = next;
+    setN(next);
+  }, []);
+  useScrollProgress(ref, 0, 1, cb);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const lb = list.getBoundingClientRect();
+      if (lb.height < 20) return;
+      const dots = Array.from(list.querySelectorAll<HTMLElement>('.r4-tl-dot'));
+      if (dots.length < 2) return;
+      const pts = dots.map((dot) => {
+        const db = dot.getBoundingClientRect();
+        return {
+          x: Math.round((db.left - lb.left + db.width / 2) * 10) / 10,
+          y: Math.round((db.top - lb.top + db.height / 2) * 10) / 10,
+        };
+      });
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const midY = Math.round(((a.y + b.y) / 2) * 10) / 10;
+        d += ` C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
+      }
+      setCurve({ w: Math.max(120, Math.round(lb.width)), h: Math.round(lb.height), d });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    window.addEventListener('resize', measure);
+    const t = window.setTimeout(measure, 300);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <section ref={ref} className="r4-tl" aria-label="Process">
+      <div className="r4-tl-pin">
+        <div className="r3-wrap r4-tl-in">
+          <div className="r4-tl-side">
+            <Kicker n="04">Process</Kicker>
+            <h2 className="r3-h2">How a project <em>runs.</em></h2>
+            <p className="r3-lead">Five steps, the same every time, so you always know what happens next.</p>
+            <p className="r4-tl-count"><b>{String(Math.max(1, n)).padStart(2, '0')}</b><span>/ {String(PROCESS.length).padStart(2, '0')}</span></p>
+          </div>
+          <ol ref={listRef} className="r4-tl-list r4-tl-list--curved">
+            <svg
+              className="r4-tl-curve"
+              viewBox={`0 0 ${curve.w} ${curve.h}`}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="ax-tl-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ff6b4c" />
+                  <stop offset="55%" stopColor="#ffb38a" />
+                  <stop offset="100%" stopColor="#44c5ab" />
+                </linearGradient>
+              </defs>
+              <path className="r4-tl-curve-bg" fill="none" d={curve.d} />
+              <path className="r4-tl-curve-fg" fill="none" pathLength={100} d={curve.d} />
+            </svg>
+            {PROCESS.map(([t, d], i) => (
+              <li
+                key={t}
+                className={i % 2 === 0 ? 'is-in-node' : 'is-out-node'}
+                data-on={i < n ? '1' : undefined}
+                data-cur={i === n - 1 ? '1' : undefined}
+              >
+                <span className="r4-tl-dot">{String(i + 1).padStart(2, '0')}</span>
+                <div className="r4-tl-card"><h3>{t}</h3><p>{d}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* 16. continuous flow: each section rises/settles into place as it enters */
+function useFlow(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const secs = Array.from(el.querySelectorAll<HTMLElement>('[data-flow]'));
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      for (const s of secs) {
+        const t = s.getBoundingClientRect().top;
+        const e = Math.min(1, Math.max(0, (vh - t) / (vh * 0.7)));
+        s.style.setProperty('--e', (e * e * (3 - 2 * e)).toFixed(3));
+      }
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(run); };
+    run();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, [root]);
+}
+
+export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, contactEmail, portfolioUrl }) => {
+  const email = contactEmail || aboutContent?.contactEmail || 'ahsxn3d@gmail.com';
+  const portfolio = (portfolioUrl || '').trim();
+  const root = useRef<HTMLDivElement>(null);
+  useFlow(root);
+
+  return (
+    <div ref={root} className="ah-page v6-page r3-page r3-about">
+      <ScrollPhaseRail phases={ABOUT_PHASES} label="About sections" />
+      <section className="r3-phero r3-about-hero">
+        <div className="ah-glow" aria-hidden="true" />
+        <div className="r3-wrap r3-about-hero-in">
+          <div>
+            <p className="r3-kicker"><span>01</span><i />About</p>
+            <h1 className="r3-d1 r3-anim"><Split text="Hi, I'm" /> <Split text="Ahsan." accent={['Ahsan.']} start={7} /></h1>
+            <p className="r3-about-big" data-r>I design and build websites with motion and 3D for people who want their site to feel like theirs.</p>
+            <dl className="r3-facts" data-r>
+              <div><dt>Name</dt><dd>Muhammad Ahsan Javed</dd></div>
+              <div><dt>Goes by</dt><dd>Ahsan</dd></div>
+              <div><dt>Age</dt><dd>16</dd></div>
+              <div><dt>Based in</dt><dd>Remote, worldwide</dd></div>
+              {portfolio ? (
+                <div><dt>Portfolio</dt><dd><a href={portfolio} target="_blank" rel="noopener noreferrer">ahsan.dev</a></dd></div>
+              ) : null}
+            </dl>
+          </div>
+          <figure className="r3-photo" data-r>
+            <div className="r3-photo-frame">
+              <span className="r3-photo-ph" aria-hidden="true">A</span>
+              <span className="r3-photo-label">Photo placeholder · portrait of Ahsan coming soon</span>
+            </div>
+            <figcaption>Ahsan</figcaption>
+          </figure>
+        </div>
+      </section>
+
+
+      <Statement />
+
+      <PixelBand dir="in" />
+      <section className="r3-sec r3-light r4-doing ax-doing-editorial" data-flow>
+        <div className="r3-wrap">
+          <div className="ax-doing-head">
+            <div>
+              <Kicker n="03" light>What I do</Kicker>
+              <h2 className="r3-h2" data-r>Every step, <em>one conversation</em>.</h2>
+            </div>
+            <p className="ax-doing-sub">
+              Design, engineering, 3D motion, and launch handled by the same person — zero agency handoff lag.
+            </p>
+          </div>
+          <div className="ax-doing-grid">
+            {DOING.map((c, i) => (
+              <div key={c.n} className="r4-cell" data-r style={{ ['--i' as string]: i }}>
+                <article className="ax-doing-card r4-card" onPointerMove={tilt} onPointerLeave={untilt}>
+                  <span className="r4-sweep" aria-hidden="true" />
+                  <div className="ax-doing-top">
+                    <span className="ax-doing-num">{c.n}</span>
+                    <span className="ax-doing-cat">{c.cat}</span>
+                    <span className="ax-doing-arr" aria-hidden="true">↗</span>
+                  </div>
+                  <div className="ax-doing-body">
+                    <div className="ax-doing-copy">
+                      <h3>{c.t}</h3>
+                      <p>{c.d}</p>
+                    </div>
+                    <div className="ax-doing-stage">
+                      <Anim a={c.a} />
+                    </div>
+                  </div>
+                  <div className="ax-doing-foot">
+                    <ul className="ax-doing-tags">
+                      {c.k.map((k) => <li key={k}>{k}</li>)}
+                    </ul>
+                  </div>
+                </article>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <PixelBand dir="out" />
+
+      <Timeline />
+
+      <PixelBand dir="in" />
+      <section className="r3-sec r3-light r4-logos-sec" data-flow>
+        <div className="r3-wrap">
+          <Kicker n="05" light>Tools</Kicker>
+          <h2 className="r3-h2" data-r>What I build <em>with.</em></h2>
+          <ul className="r4-logos">
+            {LOGOS.map((l, i) => {
+              const glow = l.hex.toLowerCase() === '#000000' || l.hex.toLowerCase() === '#0e1128' ? '#ff6b4c' : l.hex;
+              return (
+                <li key={l.name} className="r4-cell" data-r style={{ ['--i' as string]: i % 4 }}>
+                  <div className="r4-logo" onPointerMove={tilt} onPointerLeave={untilt} style={{ ['--brand' as string]: l.hex, ['--glow' as string]: glow }}>
+                    <span className="r4-sweep" aria-hidden="true" />
+                    <span className="r4-logo-glow" aria-hidden="true" />
+                    <svg viewBox="0 0 24 24" role="img" aria-label={`${l.name} logo`}><path d={l.path} /></svg>
+                    <b>{l.name}</b><small>{l.role}</small>
+                  </div>
+                </li>
+              );
+            })}
+            <li className="r4-cell" data-r style={{ ['--i' as string]: 3 }}>
+              <div className="r4-logo r4-logo--more" onPointerMove={tilt} onPointerLeave={untilt} style={{ ['--glow' as string]: '#ff6b4c', ['--brand' as string]: '#ff6b4c' }}>
+                <span className="r4-sweep" aria-hidden="true" /><span className="r4-logo-glow" aria-hidden="true" />
+                <b>And more</b><small>Lenis, React Three Fiber, Node.js</small>
+              </div>
+            </li>
+          </ul>
+          <p className="r4-logos-note">Logos are trademarks of their owners, shown to list the tools I use.</p>
+        </div>
+      </section>
+      <PixelBand dir="out" />
+
+      <section className="r3-endcta" data-flow>
+        <div className="r3-wrap r3-endcta-in">
+          <h2 className="r3-h2">Want to work <em>together?</em></h2>
+          <div className="r3-endcta-acts">
+            <Btn href="/contact" label="Start a project" variant="solid" size="lg" arrow cursor="Go" />
+            <Btn href={`mailto:${email}`} label={email} variant="ghost" size="lg" />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default AboutPage;
+

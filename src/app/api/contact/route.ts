@@ -1,74 +1,170 @@
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { z } from 'zod';
+import authDb from '@/lib/auth-db';
+import { rateLimit, clientIp } from '@/lib/rate-limit';
+import { saveLocalInquiry } from '@/lib/local-inquiry';
+import { currentCustomer } from '@/auth';
+import { assertAnorixDevDb } from '@/lib/quote-requests';
+import { signThankYouAccess } from '@/lib/thank-you-access';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+const ContactSchema = z.object({
+  name: z.string().trim().max(120).optional().nullable(),
+  email: z.string().trim().email().max(200),
+  company: z.string().trim().max(160).optional().nullable(),
+  projectType: z.string().trim().max(80).optional().nullable(),
+  budget: z.string().trim().max(80).optional().nullable(),
+  timeline: z.string().trim().max(80).optional().nullable(),
+  message: z.string().trim().min(1).max(4000),
+  sourcePage: z.string().trim().max(300).optional().nullable(),
+  thanksFrom: z.enum(['brief', 'contact']).optional(),
+});
+
+function realDatabaseUrl() {
+  const url = process.env.DATABASE_URL || '';
+  return Boolean(url) && !url.includes('username:password');
+}
+
+/** Optional Resend send. No SDK and no key required to run the site. */
+async function sendResend(input: {
+  name: string;
+  email: string;
+  projectType: string;
+  budget: string;
+  timeline: string;
+  message: string;
+  sourcePage: string | null;
+}) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const to = process.env.CONTACT_INBOX || 'ahsxn3d@gmail.com';
+  const from = process.env.RESEND_FROM || 'Anorix <onboarding@resend.dev>';
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from,
+      to: [to],
+      reply_to: input.email,
+      subject: `Anorix brief${input.name && input.name !== 'Anonymous' ? ` from ${input.name}` : ''}`,
+      text: [
+        `Name: ${input.name}`,
+        `Email: ${input.email}`,
+        `Type: ${input.projectType}`,
+        `Budget: ${input.budget}`,
+        `Timeline: ${input.timeline}`,
+        `Source: ${input.sourcePage || '—'}`,
+        '',
+        input.message,
+      ].join('\n'),
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}`);
+  return true;
+}
+
+/** Public list of contact submissions is closed. Dashboard reads via its own Prisma. */
+export async function GET() {
+  return NextResponse.json({ error: 'Method not allowed' }, { status: 405 });
+}
+
 export async function POST(req: NextRequest) {
+  const rl = rateLimit(`contact:${clientIp(req)}`, 5, 60_000);
+  if (!rl.ok) {
+    return NextResponse.json(
+      { success: false, error: 'Too many requests. Try again shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
+  let body: unknown;
   try {
-    const body = await req.json();
-    const { name, email, company, projectType, budget, timeline, message } = body;
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ success: false, error: 'Invalid request' }, { status: 400 });
+  }
 
-    if (!email || !message) {
-      return NextResponse.json(
-        { success: false, error: 'Email and message are required fields' },
-        { status: 400 }
-      );
-    }
+  const parsed = ContactSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { success: false, error: parsed.error.issues[0]?.message || 'Invalid contact form' },
+      { status: 400 }
+    );
+  }
+  const d = parsed.data;
+  // When signed in, store the session email so the brief can be listed
+  // on /account without a customerId column (none exists; no migration).
+  const me = await currentCustomer();
 
-    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('username:password')) {
-      const submission = await prisma.contactSubmission.create({
+  const payload = {
+    name: d.name || me?.name || 'Anonymous',
+    email: me?.email || d.email,
+    company: d.company || '',
+    projectType: d.projectType || 'General Inquiry',
+    budget: d.budget || 'Undisclosed',
+    timeline: d.timeline || 'Standard',
+    message: d.message,
+    sourcePage: d.sourcePage || null,
+  };
+
+  const errors: string[] = [];
+  let saved = false;
+  let createdId = '';
+  const hasDb = realDatabaseUrl();
+  // Vercel / next start: a local file write is ephemeral and must not count as delivery.
+  const ephemeralFs = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+
+  try {
+    saveLocalInquiry(payload);
+    if (!ephemeralFs) saved = true;
+  } catch (error) {
+    errors.push(`file:${(error as Error).message}`);
+  }
+
+  if (hasDb) {
+    try {
+      assertAnorixDevDb();
+      const row = await authDb.contactSubmission.create({
         data: {
-          name: name || 'Anonymous',
-          email,
-          company: company || '',
-          projectType: projectType || 'General Inquiry',
-          budget: budget || 'Undisclosed',
-          timeline: timeline || 'Standard',
-          message,
+          name: payload.name,
+          email: payload.email,
+          company: payload.company,
+          projectType: payload.projectType,
+          budget: payload.budget,
+          timeline: payload.timeline,
+          message: payload.message,
+          sourcePage: payload.sourcePage,
           status: 'UNREAD',
         },
       });
-      return NextResponse.json({ success: true, data: submission });
+      createdId = row.id;
+      saved = true;
+    } catch (error) {
+      errors.push(`db:${(error as Error).message}`);
     }
-
-    // Fallback response when DB credentials are still placeholders
-    return NextResponse.json({
-      success: true,
-      data: {
-        id: `sub-${Date.now()}`,
-        name: name || 'Anonymous',
-        email,
-        company: company || '',
-        projectType: projectType || 'General Inquiry',
-        budget: budget || 'Undisclosed',
-        timeline: timeline || 'Standard',
-        message,
-        status: 'UNREAD',
-        createdAt: new Date().toISOString(),
-      },
-    });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || 'Internal Server Error' },
-      { status: 500 }
-    );
+  } else if (!process.env.RESEND_API_KEY) {
+    console.error('[contact POST] DATABASE_URL is missing or a placeholder and RESEND_API_KEY is not set. Briefs will be dropped unless a local file write succeeded.');
   }
-}
 
-export async function GET() {
   try {
-    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('username:password')) {
-      const submissions = await prisma.contactSubmission.findMany({
-        orderBy: { createdAt: 'desc' },
-      });
-      return NextResponse.json(submissions);
-    }
-    return NextResponse.json([]);
-  } catch (error: any) {
-    console.warn('[Prisma Contact Submissions Fetch Fallback]', error);
-    return NextResponse.json([]);
+    if (await sendResend(payload)) saved = true;
+  } catch (error) {
+    errors.push(`resend:${(error as Error).message}`);
   }
+
+  if (!saved) {
+    console.error('[contact POST] brief was not stored or emailed; refusing to drop it silently', {
+      hasDb,
+      hasResendKey: Boolean(process.env.RESEND_API_KEY),
+      ephemeralFs,
+      errors,
+    });
+    return NextResponse.json({ success: false, error: 'Could not send message' }, { status: 500 });
+  }
+  if (errors.length) console.warn('[contact POST] partial persist', errors);
+  const thanksFrom = d.thanksFrom === 'brief' ? 'brief' : 'contact';
+  const token = createdId ? signThankYouAccess({ from: thanksFrom, id: createdId }) : null;
+  return NextResponse.json({ success: true, id: createdId || undefined, token: token || undefined });
 }
-
-

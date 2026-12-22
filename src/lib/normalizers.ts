@@ -72,7 +72,7 @@ export function normalizeDeploymentProduct(raw: any): DeploymentProduct {
     liveUrl: raw.liveUrl || raw.demoUrl || '#',
     githubUrl: raw.githubUrl || raw.sourceUrl || undefined,
     sourceUrl: raw.githubUrl || raw.sourceUrl || undefined,
-    rating: typeof raw.rating === 'number' ? raw.rating : 5.0,
+    rating: typeof raw.rating === 'number' ? raw.rating : undefined,
     usersCount: raw.usersCount || undefined,
     viewsCount: raw.viewsCount || undefined,
     tags,
@@ -102,19 +102,19 @@ export function normalizeHeroContent(raw: any): HeroContent {
   if (!raw) {
     return {
       id: 'hero-singleton',
-      headlineLine1: 'CYBERNETiC CRAFT',
-      headlineLine2: 'DiGiTAL REALMS',
-      headlineLine3: 'ENGiNEERED.',
-      badgeText: '[ SOLO CREATIVE DEVELOPER & 3D ARTIST ]',
-      bioSubtext: 'I design and build high-performance 3D websites, WebGL shaders, and bespoke Next.js interfaces for founders who want to stand out.',
+      headlineLine1: 'Sites that feel',
+      headlineLine2: 'alive',
+      headlineLine3: 'for founders.',
+      badgeText: 'ANORIX — SOLO DEV FOR PRODUCT SITES',
+      bioSubtext: 'Anorix builds Next.js sites with motion and 3D for founders who want a sharp site on a fixed price.',
     };
   }
 
-  const badgeText = raw.badgeText || raw.superTitle || raw.topBadgeText || '[ SOLO CREATIVE DEVELOPER & 3D ARTIST ]';
-  const headlineLine1 = raw.mainHeading || raw.mainTitle || raw.headlineLine1 || 'CYBERNETiC CRAFT';
-  const headlineLine2 = raw.headlineLine2 || 'DiGiTAL REALMS';
-  const headlineLine3 = raw.headlineLine3 || (raw.highlightedWord ? `${raw.highlightedWord}.` : 'ENGiNEERED.');
-  const bioSubtext = raw.subheading || raw.subtitle || raw.bioSubtext || 'I design and build high-performance 3D websites, WebGL shaders, and bespoke Next.js interfaces for founders who want to stand out.';
+  const badgeText = raw.badgeText || raw.superTitle || raw.topBadgeText || 'ANORIX — SOLO DEV FOR PRODUCT SITES';
+  const headlineLine1 = raw.mainHeading || raw.mainTitle || raw.headlineLine1 || 'Sites that feel';
+  const headlineLine2 = raw.headlineLine2 || 'alive';
+  const headlineLine3 = raw.headlineLine3 || (raw.highlightedWord ? `${raw.highlightedWord}.` : 'for founders.');
+  const bioSubtext = raw.subheading || raw.subtitle || raw.bioSubtext || 'Anorix builds Next.js sites with motion and 3D for founders who want a sharp site on a fixed price.';
 
 
   const primaryCtaLabel = raw.primaryCtaLabel || raw.primaryCtaText || 'START A PROJECT ↗';
@@ -125,9 +125,9 @@ export function normalizeHeroContent(raw: any): HeroContent {
   const secondaryCtaText = raw.secondaryCtaText || secondaryCtaLabel;
   const secondaryCtaRoute = raw.secondaryCtaRoute || raw.secondaryCtaUrl || 'deployments';
 
-  const telemetryStatus = raw.telemetryStatus || 'ONLINE';
-  const telemetryLatency = raw.telemetryLatency || '4ms';
-  const telemetryUptime = raw.telemetryUptime || '99.98%';
+  const telemetryStatus = raw.telemetryStatus || '';
+  const telemetryLatency = raw.telemetryLatency || '';
+  const telemetryUptime = raw.telemetryUptime || '';
 
   return {
     id: raw.id || 'hero-singleton',
@@ -139,7 +139,7 @@ export function normalizeHeroContent(raw: any): HeroContent {
     headlineLine3,
     mainHeading: headlineLine1,
     mainTitle: headlineLine1,
-    highlightedWord: raw.highlightedWord || 'CRAFT',
+    highlightedWord: raw.highlightedWord || '',
     highlightWords: Array.isArray(raw.highlightWords) && raw.highlightWords.length > 0 ? raw.highlightWords : ['high-performance', '3D websites', 'WebGL shaders', 'bespoke Next.js interfaces', 'founders', 'stand out'],
 
     subheading: bioSubtext,
@@ -153,7 +153,7 @@ export function normalizeHeroContent(raw: any): HeroContent {
     secondaryCtaText,
     secondaryCtaRoute,
     secondaryCtaUrl: secondaryCtaRoute,
-    pricingNoticeText: raw.pricingNoticeText || 'Custom builds starting at $500 - $1,000 // Fast turnaround',
+    pricingNoticeText: raw.pricingNoticeText || 'Custom builds starting at $500 - $1,000',
     telemetryStatus,
     telemetryLatency,
     telemetryUptime,
@@ -230,7 +230,7 @@ export function normalizeAboutContent(raw: any): AboutContent {
       role: 'Solo Creative Developer & 3D Artist',
       executiveBio: 'I design and engineer bespoke web experiences, interactive 3D WebGL environments, and production-ready Next.js interfaces directly for founders.',
       contactEmail: 'ahsxn3d@gmail.com',
-      availabilityStatus: 'Available for Hire',
+      availabilityStatus: 'Open to projects',
       techSkills: ['Next.js 15', 'React 19', 'Tailwind CSS v4', 'Three.js', 'GSAP 3', 'TypeScript', 'WebGL / GLSL'],
     };
   }
@@ -241,7 +241,7 @@ export function normalizeAboutContent(raw: any): AboutContent {
   const role = raw.role || raw.title || 'Lead Creative Technologist & Full-Stack Architect';
   const tagline = raw.tagline || 'Solo Creative Developer & 3D Artist';
   const handle = raw.handle || 'ahsxn.3d';
-  const avatarUrl = raw.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
+  const avatarUrl = raw.avatarUrl || '';
 
   let techSkills = ['Next.js 15', 'React 19', 'Tailwind CSS v4', 'Prisma ORM', 'Three.js', 'GSAP 3', 'Blender PBR', 'Maya', 'Houdini', 'Unreal Engine 5', 'TypeScript', 'WebGL / GLSL'];
 
@@ -263,11 +263,11 @@ export function normalizeAboutContent(raw: any): AboutContent {
     avatarUrl,
     location: raw.location || 'Global Remote // Earth Grid',
     locationTimezone: raw.locationTimezone || 'UTC / EST Active',
-    availability: raw.availability || raw.availabilityStatus || 'LIMITED SLOTS AVAILABLE',
-    availabilityStatus: raw.availabilityStatus || raw.availability || 'LIMITED SLOTS AVAILABLE',
-    yearsActive: raw.yearsActive || '7+ Years',
-    deploymentsDelivered: raw.deploymentsDelivered || '48+',
-    clientSatisfaction: raw.clientSatisfaction || '99.8%',
+    availability: raw.availability || raw.availabilityStatus || 'Open to projects',
+    availabilityStatus: raw.availabilityStatus || raw.availability || 'Open to projects',
+    yearsActive: raw.yearsActive || '',
+    deploymentsDelivered: raw.deploymentsDelivered || '',
+    clientSatisfaction: raw.clientSatisfaction || '',
     techSkills,
     contactEmail: raw.contactEmail || 'hello@anorent.com',
   };
@@ -396,16 +396,16 @@ export function normalizeSiteConfig(raw: any): NormalizedSiteConfig {
     brandName: raw?.brandName || raw?.brandLogoText || 'ANORIX',
     brandLogoText: raw?.brandLogoText || raw?.brandName || 'ANORIX',
     brandTagline: raw?.brandTagline || 'Digital Artist & Creative Technologist Studio',
-    liveBadgeStatus: raw?.liveBadgeStatus || '99.98% LIVE',
-    pingLatency: raw?.pingLatency || '24ms',
-    escrowCoverage: raw?.escrowCoverage || '100% ESCROW-PROTECTED',
-    contactEmail: raw?.contactEmail || 'hello@anorix.com',
-    telegramHandle: raw?.telegramHandle || '@anorix',
-    discordHandle: raw?.discordHandle || 'anorix#0001',
+    liveBadgeStatus: raw?.liveBadgeStatus || 'Studio',
+    pingLatency: raw?.pingLatency || '',
+    escrowCoverage: raw?.escrowCoverage || '',
+    contactEmail: raw?.contactEmail || '',
+    telegramHandle: raw?.telegramHandle || '',
+    discordHandle: raw?.discordHandle || '',
     githubUrl: raw?.githubUrl || 'https://github.com/anorix',
     twitterUrl: raw?.twitterUrl || 'https://twitter.com/anorix',
     socialChannels,
-    metaTitle: raw?.metaTitle || 'ANORIX — Cybernetic Web Experiences & 3D Architect',
+    metaTitle: raw?.metaTitle || 'Anorix | Custom websites for founders',
     metaDescription: raw?.metaDescription || 'Bespoke Next.js web applications, real-time WebGL shaders, and high-performance frontend engineering.',
   };
 }
@@ -418,18 +418,18 @@ export function normalizeFaqHeaderConfig(raw: any): FaqHeaderConfig {
     id: raw?.id || 'faq-header-singleton',
     badgeText: raw?.badgeText || '[ CLEAR ANSWERS // ZERO AMBIGUITY ]',
     pageTitle: raw?.pageTitle || 'FREQUENTLY ASKED QUESTIONS',
-    pageSubtitle: raw?.pageSubtitle || 'Straight talk on pricing, escrow milestones, WebGL performance, and production handoff.',
-    searchPlaceholder: raw?.searchPlaceholder || 'Search escrow, stack, timelines, pricing...',
-    supportEmail: raw?.supportEmail || 'hello@anorent.com',
-    telemetry1Title: raw?.telemetry1Title || 'ESCROW PROTECTED',
-    telemetry1Sub: raw?.telemetry1Sub || '100% Milestone-gated',
-    telemetry2Title: raw?.telemetry2Title || 'PERFORMANCE SLA',
-    telemetry2Sub: raw?.telemetry2Sub || '60 FPS WebGL Target',
-    telemetry3Title: raw?.telemetry3Title || 'IP TRANSFERRED',
-    telemetry3Sub: raw?.telemetry3Sub || 'Full Commercial License',
-    telemetry4Title: raw?.telemetry4Title || 'RESPONSE TIME',
-    telemetry4Sub: raw?.telemetry4Sub || '< 4h Direct Comm',
-    categories: Array.isArray(raw?.categories) ? raw.categories : ['ALL', 'PRICING & ESCROW', 'TECH & SHADERS', 'DELIVERY TIMELINE', 'SUPPORT & SLA'],
+    pageSubtitle: raw?.pageSubtitle || 'Straight answers on pricing, timelines, tech and handoff.',
+    searchPlaceholder: raw?.searchPlaceholder || 'Search pricing, stack, timelines...',
+    supportEmail: raw?.supportEmail || '',
+    telemetry1Title: raw?.telemetry1Title || 'FIXED QUOTE',
+    telemetry1Sub: raw?.telemetry1Sub || 'Agreed before work starts',
+    telemetry2Title: raw?.telemetry2Title || 'MOBILE FIRST',
+    telemetry2Sub: raw?.telemetry2Sub || 'Tested on real phones',
+    telemetry3Title: raw?.telemetry3Title || 'YOU OWN IT',
+    telemetry3Sub: raw?.telemetry3Sub || 'Code and assets handed over',
+    telemetry4Title: raw?.telemetry4Title || 'CONTACT',
+    telemetry4Sub: raw?.telemetry4Sub || 'Direct with the builder',
+    categories: Array.isArray(raw?.categories) ? raw.categories : ['ALL', 'PRICING', 'TECH', 'TIMELINE', 'SUPPORT'],
   };
 }
 

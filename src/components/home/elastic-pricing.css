@@ -1,0 +1,56 @@
+/* Pricing - clean elastic-hover cards */
+.ah-elastic-pricing .px-cards { margin-top: 8px; }
+.ah-elastic-pricing .px-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 220px;
+  transform-origin: center bottom;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ah-elastic-pricing .px-card:hover {
+    transform: translate3d(0, -6px, 0) scale(1.015);
+    border-color: rgba(68, 197, 171, 0.4);
+    background: rgba(var(--ah-fg-rgb, 255, 253, 226), 0.045);
+  }
+}
+.px-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(var(--ah-fg-rgb, 255, 253, 226), 0.45);
+}
+.px-card-title {
+  margin: 4px 0 0;
+  font-family: var(--ah-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  letter-spacing: -0.03em;
+}
+.px-card-price {
+  margin: 0;
+  font-size: 15px;
+  color: var(--hs-muted, rgba(255, 253, 226, 0.58));
+}
+.px-card-price strong {
+  color: var(--ah-cream, #fffde2);
+  font-weight: 600;
+  font-size: 1.15em;
+}
+.px-card-pitch {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--hs-muted, rgba(255, 253, 226, 0.58));
+  max-width: 28ch;
+}
+.px-card-cta { margin-top: auto; justify-self: start; }
+.px-book-row {
+  margin: clamp(20px, 3vh, 32px) 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--hs-muted, rgba(255, 253, 226, 0.58));
+}

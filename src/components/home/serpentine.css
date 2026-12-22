@@ -1,0 +1,30 @@
+﻿/* Serpentine S-Curve Breather */
+.ah-serpentine {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 22vh, 220px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: transparent;
+  border-block: 1px solid rgba(255, 253, 226, 0.08);
+}
+
+.serp-svg {
+  width: 120%;
+  max-width: none;
+  height: 100%;
+  overflow: visible;
+}
+
+.serp-svg-text {
+  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-size: clamp(34px, 4.5vw, 56px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  fill: var(--ah-cream, #fffde2);
+  opacity: 0.88;
+}

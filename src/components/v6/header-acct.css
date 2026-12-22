@@ -1,0 +1,26 @@
+/* header account: signed in = avatar button (same height, glass, shadow and focus as Menu); signed out = "Sign in" pill (the Contact pill) */
+.v6h-acct {
+  position: relative; width: 48px; height: 48px; flex: none; display: inline-grid; place-items: center; border-radius: 999px; overflow: hidden;
+  background: rgba(20, 26, 44, .78); color: var(--ah-cream); text-decoration: none;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  transition: transform .5s var(--h5-spring, ease), background-color .35s, color .35s;
+}
+.v6h-acct:hover { background: rgba(32, 40, 66, .92); }
+.v6h-acct:active { transform: scale(.97); }
+.v6h-acct svg { width: 20px; height: 20px; }
+.v6h-acct-i { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--ah-cream); color: #070b14; font: 600 13px/1 var(--mh-font); text-transform: uppercase; }
+.v6h-acct-i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v6h-acct:focus-visible { outline: 2px solid var(--ah-coral); outline-offset: 3px; }
+.v6h-acct:focus:not(:focus-visible) { outline: none; }
+@media (max-width: 599px) { .v6h-acct { width: 44px; height: 44px; } }
+/* phones: the extra button only fits if Menu goes icon-only (burger kept, label stays in aria-label) */
+@media (max-width: 430px) {
+  .v6h-right .v6h-menu { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .v6h-right .v6h-menu-txt { display: none; }
+}
+/* phones: Sign in pill sits beside Contact, so both pills tighten a little */
+@media (max-width: 430px) {
+  .v6h-right { gap: 6px; }
+  .v6h-right .v6h-pill { padding: 0 12px; gap: 7px; }
+}
+@media (max-width: 374px) { .v6h-right .v6h-pill .v6h-dot { display: none; } }

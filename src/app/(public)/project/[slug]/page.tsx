@@ -1,27 +1,38 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { getDeploymentBySlug, getDeploymentsData } from '@/lib/data';
-import { ProjectDetailPage } from '@/views/ProjectDetailPage';
+import type { Demo } from '@/data/demos';
+import type { DeploymentProduct } from '@/types';
+import { getProjectBySlug, getPublishedProjects, seoMetadata } from '@/lib/cms';
+import { DemoDetailPage } from '@/views/DemoDetailPage';
+
+function productToDemo(product: DeploymentProduct): Demo {
+  return {
+    slug: product.slug,
+    name: product.title,
+    url: product.liveUrl || product.demoUrl || '',
+    desc: product.shortDescription,
+    stack: product.techStack || [],
+    image: product.coverImageUrl || product.thumbnailUrl,
+    kind: product.category === 'Concept' ? 'concept' : product.category === 'Demo' ? 'reference' : 'concept',
+  };
+}
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export default async function PublicProjectDetailRoute({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await getDeploymentBySlug(slug);
-
-  if (!product) {
-    notFound();
-  }
-
-  return (
-    <ProjectDetailPage
-      product={product}
-    />
-  );
+  return seoMetadata(`/project/${slug}`);
 }
 
+export default async function PublicProjectDetailRoute({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = await getProjectBySlug(slug);
+  if (!product) notFound();
+  const published = await getPublishedProjects();
+  const index = published.findIndex((item) => item.slug === slug);
+  const nextProduct = index >= 0 && published.length > 1
+    ? published[(index + 1) % published.length]
+    : undefined;
+  return <DemoDetailPage demo={productToDemo(product)} next={nextProduct ? productToDemo(nextProduct) : undefined} />;
+}

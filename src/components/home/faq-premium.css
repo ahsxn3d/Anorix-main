@@ -1,0 +1,80 @@
+/* FAQ - breathing room in shared system */
+.ah-faq-premium.hs-section {
+  padding-block: clamp(72px, 11vh, 128px);
+}
+.ah-faq-premium .faq-all-link {
+  margin-top: 8px;
+}
+.ah-faq-premium .faq-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hs-rule, rgba(255, 253, 226, 0.14));
+}
+.ah-faq-premium .faq-item {
+  border-bottom: 1px solid var(--hs-rule, rgba(255, 253, 226, 0.14));
+}
+.ah-faq-premium .faq-h { margin: 0; font: inherit; }
+.ah-faq-premium .faq-trigger {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 22px 2px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--ah-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+.ah-faq-premium .faq-n {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(var(--ah-fg-rgb, 255, 253, 226), 0.4);
+  font-weight: 500;
+}
+.ah-faq-premium .faq-plus {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ah-faq-premium .faq-plus i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 1.5px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  opacity: 0.55;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.ah-faq-premium .faq-plus i:last-child {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.ah-faq-premium .faq-plus.is-open i:last-child {
+  transform: translate(-50%, -50%) rotate(0deg);
+  opacity: 0;
+}
+.ah-faq-premium .faq-panel {
+  overflow: hidden;
+}
+.ah-faq-premium .faq-answer {
+  padding: 0 2px 22px;
+  padding-left: calc(16px + 1em);
+  max-width: 48ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--hs-muted, rgba(255, 253, 226, 0.58));
+}
+@media (max-width: 900px) {
+  .ah-faq-premium .faq-answer { padding-left: 2px; }
+}

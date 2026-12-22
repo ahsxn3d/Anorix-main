@@ -1,0 +1,36 @@
+/* Layout-shaped thank-you loading skeleton. Public page, not the account shell. */
+.ty-skel { min-width: 0; }
+.ty-skel-hero { display: grid; gap: 16px; align-content: start; padding-top: 12px; }
+.ty-skel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.ty-skel-bone {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 253, 226, .08);
+}
+.ty-skel-bone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 253, 226, .16), transparent);
+  transform: translateX(-100%);
+  animation: ty-skel-shimmer 1.35s ease-in-out infinite;
+}
+@keyframes ty-skel-shimmer { 100% { transform: translateX(100%); } }
+.ty-skel-kicker { width: 88px; height: 10px; border-radius: 999px; }
+.ty-skel-title { width: min(420px, 90%); height: 48px; border-radius: 14px; }
+.ty-skel-lede { width: min(520px, 95%); height: 16px; }
+.ty-skel-btn { width: 160px; height: 52px; border-radius: 999px; }
+.ty-skel-card { margin-top: 8px; padding: 28px 24px; display: grid; gap: 12px; }
+.ty-skel-line { width: 70%; height: 14px; }
+.ty-skel-wide { width: 90%; }
+.ty-skel-faq { display: grid; gap: 8px; margin-top: 8px; }
+.ty-skel-faq-row { height: 56px; width: 100%; border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .ty-skel-bone::after { animation: none; display: none; }
+}
+html[data-theme="cream"] .ty-skel-bone { background: rgba(7, 11, 20, .08); }
+html[data-theme="cream"] .ty-skel-bone::after {
+  background: linear-gradient(90deg, transparent, rgba(7, 11, 20, .1), transparent);
+}

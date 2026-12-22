@@ -451,7 +451,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
                       <span>TELEMETRY STREAM</span>
                     </div>
                     <p className="text-[11px] text-slate-400">
-                      Incoming request verification passed. Latency stable at 14ms across 12 distributed edge POPs.
+                      Incoming request verification passed. Request path looks healthy.
                     </p>
                   </div>
                 </div>

@@ -1,0 +1,133 @@
+/* Frosted-glass Anorix custom right-click menu matching the site's exact glass UI */
+.ah-ctx-menu {
+  position: fixed;
+  z-index: 9999;
+  width: 248px;
+  padding: 8px;
+  border-radius: 18px;
+  isolation: isolate;
+  overflow: hidden;
+  background: rgba(8, 12, 23, 0.86);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(255, 253, 226, 0.14);
+  box-shadow:
+    0 28px 64px -20px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 253, 226, 0.16);
+  color: #fffde2;
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  animation: ah-ctx-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ah-ctx-menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes ah-ctx-in {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ah-ctx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 253, 226, 0.52);
+}
+
+.ah-ctx-badge {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 107, 76, 0.88);
+}
+
+.ah-ctx-toast {
+  color: #44c5ab;
+  letter-spacing: 0.04em;
+}
+
+.ah-ctx-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ah-ctx-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 253, 226, 0.90);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ah-ctx-item:hover:not(:disabled) {
+  background: rgba(255, 253, 226, 0.09);
+  color: #fffde2;
+}
+
+.ah-ctx-item:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.ah-ctx-key {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 253, 226, 0.42);
+  font-variant-numeric: tabular-nums;
+}
+
+.ah-ctx-item:hover:not(:disabled) .ah-ctx-key {
+  color: #ff8e75;
+}
+
+.ah-ctx-divider {
+  height: 1px;
+  margin: 6px 8px;
+  background: rgba(255, 253, 226, 0.09);
+}
+
+.ah-ctx-quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.ah-ctx-quick a {
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 253, 226, 0.72);
+  text-decoration: none;
+  background: rgba(255, 253, 226, 0.04);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ah-ctx-quick a:hover {
+  background: rgba(255, 107, 76, 0.18);
+  color: #fffde2;
+}

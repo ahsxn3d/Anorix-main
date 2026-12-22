@@ -1,53 +1,67 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/navigation';
-import { motion, useScroll, useSpring } from 'motion/react';
-import { Navbar } from './Navbar';
+import dynamic from 'next/dynamic';
+import { usePathname, useRouter } from 'next/navigation';
+import { MenuHeader } from './v6/MenuHeader';
+import { StatusBanner } from './site/StatusBanner';
 import { Footer } from './Footer';
 import { SmoothScroll } from './SmoothScroll';
-import { FogPlanes } from './FogPlanes';
+import { RevealObserver } from './site/RevealObserver';
+import { CursorChip } from './site/CursorChip';
+import { Intro } from './v6/Intro';
+import { ContextMenu } from './site/ContextMenu';
+import { SiteCursor } from './v6/SiteCursor';
+import { CursorFx } from './v6/CursorFx';
+import { SfxLayer } from './v6/SfxLayer';
+import { softNavigate } from './site/navigate';
+import { interTight, instrumentSerif } from './site/fonts';
 import { Page } from '../types';
+import type { PublicConfig } from '@/lib/cms-types';
+import { NEX_ENABLED } from '@/config/flags';
+import './site/site.css';
+import './site/roll.css';
+import './site/motion.css';
+import './site/platform.css';
+import './site/theme.css';
+import './v6/v6.css';
+import './v6/r3.css';
+import './v6/r4.css';
+import './site/responsive.css';
 
-export const PublicShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+// live 3D orb: homepage hero only, loaded after first paint so it never blocks the intro
+const HeroOrb = dynamic(() => import('./morph/HeroOrb').then((m) => m.HeroOrb), { ssr: false });
+// Nex, the glass orb buddy + site tour: client only, loaded after first paint
+const OrbBuddy = dynamic(() => import('./orb/OrbBuddy').then((m) => m.OrbBuddy), { ssr: false });
+
+export const PublicShell: React.FC<{ children: React.ReactNode; site?: PublicConfig }> = ({ children, site }) => {
   const router = useRouter();
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  const path = usePathname() || '/';
 
   const go = (page: Page) => {
-    router.push(page === 'home' ? '/' : `/${page}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    softNavigate(page === 'home' ? '/' : `/${page}`, (h) => router.push(h));
   };
 
   return (
-    <SmoothScroll>
-      <div className="relative min-h-screen bg-black text-[#f4f4f4] flex flex-col selection:bg-white selection:text-black">
-        <FogPlanes />
-        <div className="lux-grain" aria-hidden="true" />
-
-        <motion.div
-          className="fixed top-0 left-0 right-0 h-px bg-white origin-left z-[200] pointer-events-none"
-          style={{ scaleX }}
-        />
-
-        <Navbar />
-
-        <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-14 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {children}
-          </motion.div>
-        </main>
-
-        <Footer setCurrentPage={go} />
+    <SmoothScroll disabled={path.startsWith('/account')}>
+      <div className={`ah-site ${interTight.variable} ${instrumentSerif.variable}`}>
+        <div className="ah-grain" aria-hidden="true" />
+        <div className="ah-ambient" aria-hidden="true"><i /><i /><b /></div>
+        <StatusBanner />
+        {path.startsWith('/account') ? null : <MenuHeader site={site} />}
+        <main className="ah-main">{children}</main>
+        <Footer setCurrentPage={go} site={site} />
+        <RevealObserver />
+        <CursorChip />
+        <SiteCursor />
+        <CursorFx />
+        <SfxLayer />
+        <ContextMenu />
+        {path === '/' ? <HeroOrb /> : null}
+        {NEX_ENABLED ? <OrbBuddy /> : null}
+        <Intro />
       </div>
     </SmoothScroll>
   );
 };
+

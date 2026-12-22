@@ -1,0 +1,373 @@
+/* Architectural sculpted organic portal windows powered by the real Wand WebGL liquid gradient shader */
+.r3-hero > .ax-portal-stage,
+.ah-hero > .ax-portal-stage,
+.ax-portal-stage {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+  pointer-events: none;
+  overflow: hidden;
+  --ax-px: 0px;
+  --ax-py: 0px;
+}
+
+.ax-orb-portal {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.ax-orb-portal.is-ready {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ax-orb-portal--main {
+  z-index: 1;
+}
+.ax-orb-portal--main.is-ready {
+  opacity: 0.96;
+  transform: translate3d(calc(var(--ax-px) * -0.45), calc(var(--ax-py) * -0.45), 0);
+}
+
+.ax-orb-portal--medium {
+  z-index: 3;
+  pointer-events: auto;
+}
+.ax-orb-portal--medium.is-ready {
+  opacity: 0.98;
+  transform: translate3d(calc(var(--ax-px) * 0.65), calc(var(--ax-py) * 0.65), 0);
+}
+
+.ax-orb-portal--small {
+  z-index: 0;
+}
+.ax-orb-portal--small.is-ready {
+  opacity: 0.84;
+  transform: translate3d(calc(var(--ax-px) * 1.0), calc(var(--ax-py) * 1.0), 0);
+}
+
+.ax-orb-portal-float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.ax-orb-portal-float--main {
+  animation: ax-pfloat-main 16s ease-in-out infinite alternate;
+}
+.ax-orb-portal-float--medium {
+  animation: ax-pfloat-med 13s ease-in-out infinite alternate;
+}
+.ax-orb-portal-float--small {
+  animation: ax-pfloat-sm 11s ease-in-out infinite alternate;
+}
+.ax-orb-portal-float--auth {
+  animation: ax-pfloat-main 18s ease-in-out infinite alternate;
+}
+
+@keyframes ax-pfloat-main {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(5px, -8px, 0); }
+}
+@keyframes ax-pfloat-med {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-6px, 7px, 0); }
+}
+@keyframes ax-pfloat-sm {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(4px, 6px, 0); }
+}
+
+.ax-portal-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Clipped real Wand WebGL liquid shader container */
+.ax-portal-shader-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #070b14;
+}
+
+.ax-portal-wand-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.ax-portal-wand-canvas[data-on="1"] {
+  opacity: 1;
+}
+
+/* Subtle editorial fine grain over the WebGL liquid surface */
+.ax-portal-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.ax-orb-portal-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Overlay container for interactive medium frame ambient sound player */
+.ax-orb-portal-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ax-portal-player {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 999px;
+  background: rgba(7, 11, 20, 0.56);
+  border: 1px solid rgba(244, 241, 230, 0.22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #f4f1e6;
+  max-width: calc(100% - 16px);
+}
+
+.ax-portal-play-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 230, 0.28);
+  background: rgba(244, 241, 230, 0.12);
+  color: #f4f1e6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.ax-portal-play-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ax-portal-play-btn:hover,
+.ax-portal-player.is-playing .ax-portal-play-btn {
+  background: #ff6b4c;
+  border-color: #ff6b4c;
+  color: #070b14;
+}
+
+.ax-portal-track {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ax-portal-track-title {
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f4f1e6;
+  white-space: nowrap;
+}
+
+.ax-portal-track-sub {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 230, 0.68);
+  white-space: nowrap;
+}
+
+.ax-portal-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 16px;
+  padding-left: 2px;
+}
+
+.ax-portal-eq i {
+  display: block;
+  width: 2.5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(244, 241, 230, 0.55);
+  transition: height 0.2s ease, background-color 0.25s ease;
+}
+
+.ax-portal-player.is-playing .ax-portal-eq i {
+  background: #44c5ab;
+  animation: ax-eq-bar 0.72s ease-in-out infinite alternate;
+}
+
+.ax-portal-player.is-playing .ax-portal-eq i:nth-child(1) { animation-delay: 0ms; }
+.ax-portal-player.is-playing .ax-portal-eq i:nth-child(2) { animation-delay: 140ms; }
+.ax-portal-player.is-playing .ax-portal-eq i:nth-child(3) { animation-delay: 280ms; }
+.ax-portal-player.is-playing .ax-portal-eq i:nth-child(4) { animation-delay: 90ms; }
+.ax-portal-player.is-playing .ax-portal-eq i:nth-child(5) { animation-delay: 220ms; }
+
+@keyframes ax-eq-bar {
+  0% { height: 4px; opacity: 0.6; }
+  100% { height: 15px; opacity: 1; }
+}
+
+/* Keep hero typography razor sharp over the companion frame edge */
+.r3-hero .r3-hero-in {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.r3-hero .r3-hero-in a,
+.r3-hero .r3-hero-in button,
+.r3-hero .r3-hero-ctas,
+.r3-hero .r3-hero-badge,
+.r3-hero .r3-hero-h1,
+.r3-hero .r3-hero-sub,
+.r3-hero .r3-hero-trust {
+  pointer-events: auto;
+}
+.r3-hero .r3-hero-h1 {
+  text-shadow: none;
+}
+.r3-hero.is-in .r3-hero-h1 .r3-c {
+  overflow: visible;
+}
+.r3-hero .r3-hero-sub {
+  text-shadow: 0 2px 16px rgba(7, 11, 20, 0.65);
+}
+
+/* Centered full-middle sculpted organic frame behind /sign-in & /sign-up */
+.ax-auth-portal-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ax-orb-portal--auth {
+  position: relative !important;
+  width: min(88vw, 760px);
+  height: min(86vh, 780px);
+  opacity: 0.96;
+  transform: scale(1);
+}
+
+@media (max-width: 1023px) {
+  .ax-orb-portal--main.is-ready { opacity: 0.85; }
+  .ax-orb-portal--medium.is-ready { opacity: 0.94; }
+  .ax-orb-portal--small.is-ready { opacity: 0.60; }
+  .ax-orb-portal--auth {
+    width: min(96vw, 520px);
+    height: min(78vh, 580px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-orb-portal-float,
+  .ax-portal-player.is-playing .ax-portal-eq i {
+    animation: none !important;
+  }
+}
+
+
+/* Hero art direction: warm atmospheric depth behind the centre copy so the composition feels alive */
+.r3-hero > .ax-hero-depth {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1 !important;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 40% at 50% 50%, rgba(255, 122, 84, 0.10), rgba(255, 122, 84, 0.03) 55%, rgba(255, 122, 84, 0) 78%),
+    radial-gradient(ellipse 60% 52% at 50% 54%, rgba(7, 11, 20, 0.34), rgba(7, 11, 20, 0.12) 60%, rgba(7, 11, 20, 0) 82%);
+}
+
+/* CTA clarity: crisp cream primary; secondary "See the work" keeps its original clear-glass outline */
+.r3-hero .r3-hero-ctas .r3-btn--cream {
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 253, 226, 0.35);
+}
+
+.r3-hero .r3-hero-trust {
+  color: rgba(255, 253, 226, 0.82);
+  text-shadow: 0 2px 14px rgba(7, 11, 20, 0.8);
+}
+
+/* Small companion frame behind the "s" of "Sites": softer so the headline pops */
+.ax-orb-portal--small.is-ready {
+  opacity: 0.78;
+}
+
+/* Hero primary CTA (22 Dec precision fix): crisp cream at rest with dark ink, coral wipe on hover.
+   Beats the Glass-theme clear-glass rule in r4.css via higher specificity. */
+html body .r3-hero .r3-hero-ctas .r3-btn.r3-btn--cream,
+html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-hero .r3-hero-ctas .r3-btn.r3-btn--cream {
+  --b-bg: #fffde2;
+  --b-fg: #070b14;
+  --b-bd: #fffde2;
+  --b-fill: #ff6b4c;
+  --b-hfg: #070b14;
+  background: #fffde2;
+  color: #070b14;
+}
+
+/* Liquid-glass scroll-stretching bridge between Hero cloud and right cloud rail */
+.ax-cloud-bridge {
+  position: absolute;
+  height: 76px;
+  transform-origin: 100% 50%;
+  transform: translate3d(0, calc(-50% + var(--ax-bridge-p, 0) * 34px), 0) scaleX(calc(1 + var(--ax-bridge-p, 0) * 0.36)) scaleY(calc(1 - var(--ax-bridge-p, 0) * 0.58));
+  opacity: calc(1 - var(--ax-bridge-p, 0) * 1.15);
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(0.4px) drop-shadow(0 0 18px rgba(80, 170, 255, 0.24));
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  transition: opacity 120ms linear;
+}
+.ax-cloud-bridge-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+@media (max-width: 1120px) {
+  .ax-cloud-bridge { display: none; }
+}

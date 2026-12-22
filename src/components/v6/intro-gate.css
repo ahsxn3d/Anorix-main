@@ -1,0 +1,205 @@
+/* Intro sound gate: "Enter with sound" / "Enter quietly" under the wordmark */
+.v6i-gate {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px;
+  margin-top: clamp(10px, 3vh, 28px);
+  opacity: 0; transform: translate3d(0, 14px, 0); pointer-events: none;
+  transition: opacity .5s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+.v6i-gate.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.v6i-enter {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 22px; border-radius: 999px;
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif); font-size: calc(15px * var(--ah-k, 1)); font-weight: 600; letter-spacing: -.01em;
+  color: #0b1430; background: rgba(11, 20, 48, .07);
+  transition: background .25s, transform .25s cubic-bezier(.22, 1, .36, 1);
+}
+.v6i-enter:hover { background: rgba(11, 20, 48, .13); transform: translateY(-1px); }
+.v6i-enter.is-main { background: #0b1430; color: #fffde2; }
+.v6i-enter.is-main:hover { background: #18224a; }
+.v6i-enter:focus-visible { outline: 2px solid var(--r3-coral, #ff6b4c); outline-offset: 3px; }
+.v6i-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.v6i-eq i { width: 3px; border-radius: 2px; background: var(--r3-coral, #ff6b4c); animation: v6i-eq 1s ease-in-out infinite; }
+.v6i-eq i:nth-child(1) { height: 40%; } .v6i-eq i:nth-child(2) { height: 90%; animation-delay: .15s; }
+.v6i-eq i:nth-child(3) { height: 60%; animation-delay: .3s; } .v6i-eq i:nth-child(4) { height: 80%; animation-delay: .45s; }
+.v6i-hint { flex-basis: 100%; margin: 4px 0 0; text-align: center; font-size: calc(14px * var(--ah-k, 1)); color: rgba(11, 20, 48, 0.7); }
+.v6i-hello { pointer-events: none; }
+.v6i-gate { position: relative; z-index: 2; }
+@keyframes v6i-eq { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .v6i-gate { transition: none; } .v6i-eq i { animation: none; } }
+/* the intro stacks children in one grid cell; hang the gate below the wordmark instead */
+.v6i .v6i-mid > .v6i-gate { position: absolute; top: 100%; left: 0; right: 0; margin-top: clamp(18px, 4vh, 40px); }
+
+
+
+/* Soft exit after the sound choice: the loader fades, a small on-brand orb scales (~700ms, ease-out). */
+.v6i-exit-orb {
+  position: fixed; left: 50%; top: 50%; z-index: 25; width: 88px; height: 88px; margin: -44px 0 0 -44px;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 253, 226, .85), transparent 42%),
+    radial-gradient(circle at 70% 78%, var(--ah-coral, #ff6b4c), transparent 58%),
+    var(--ah-midnight, #051236);
+  box-shadow: 0 10px 28px rgba(5, 18, 54, .35);
+}
+.v6i.v6i-soft.is-out { pointer-events: none; }
+.v6i.v6i-soft.is-out,
+.v6i.v6i-soft.is-out .v6i-a,
+.v6i.v6i-soft.is-out .v6i-b,
+.v6i.v6i-soft.is-out .v6i-c,
+.v6i.v6i-soft.is-out .v6i-mid,
+.v6i.v6i-soft.is-out .v6i-foot,
+.v6i.v6i-soft.is-out .v6i-gate {
+  transform: none !important;
+  border-radius: 0 !important;
+  transition: none !important;
+}
+.v6i.v6i-soft.is-out .v6i-mid,
+.v6i.v6i-soft.is-out .v6i-foot,
+.v6i.v6i-soft.is-out .v6i-gate,
+.v6i.v6i-soft.is-out .v6i-hello,
+.v6i.v6i-soft.is-out .v6i-word b {
+  opacity: 1 !important;
+}
+.v6i.v6i-soft.is-out { animation: v6i-soft-fade .7s cubic-bezier(.22, 1, .36, 1) both; }
+.v6i.v6i-soft.is-out .v6i-exit-orb { animation: v6i-orb-scale .7s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes v6i-soft-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes v6i-orb-scale {
+  0% { opacity: 0; transform: scale(.72); }
+  35% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v6i.v6i-soft.is-out { animation-duration: .28s; }
+  .v6i.v6i-soft.is-out .v6i-exit-orb { animation: none; opacity: 0; }
+}
+
+
+/* Dec 18 button fix: loading screen "With sound" / "Quietly" use the exact glass of
+   "Continue with Google" / "Continue with GitHub" on sign-in and sign-up (.ax-soc):
+   white 8% glass, blur(8px), 1px white 18% inner edge plus a 1px white 22% top highlight,
+   cream text, cream wipe-fill with ink text on hover. Scoped to .ah-intro-root only.
+   The site-wide rule that turns off backdrop blur inside .ah-site is overridden for these two buttons only.
+   The "How do you want to enter?" label pill stays without an outline. Buttons stay still. */
+html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost,
+html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost:hover,
+html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost:active {
+  --b-bg: rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .22);
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+
+
+/* Brisk multilingual greeting intro -> lands on Welcome -> reveals enter gate (pass-r5) */
+.ax-greet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ax-greet-root.is-draining {
+  opacity: 0;
+  pointer-events: none;
+}
+.ax-greet-bg {
+  position: absolute;
+  inset: 0;
+}
+.ax-greet-stage {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 960px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(22px, 3.6vh, 38px);
+  padding: 24px;
+}
+.ax-greet-slot {
+  min-height: clamp(92px, 14vh, 152px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ax-greet-word {
+  display: inline-block;
+  font-family: var(--ah-display, 'Inter Tight', system-ui, sans-serif);
+  font-size: clamp(48px, 8vw, 114px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  background: linear-gradient(100deg, #fffde2 0%, #ffe6d2 55%, #ff8568 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ax-greet-word.is-fast {
+  animation: ax-greet-pop 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ax-greet-word.is-welcome {
+  animation: ax-greet-welcome 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ax-greet-lang {
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(255, 253, 226, 0.42);
+  text-transform: uppercase;
+}
+@keyframes ax-greet-pop {
+  0% { opacity: 0.25; transform: translate3d(0, 8px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ax-greet-welcome {
+  0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); filter: blur(5px); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+.ax-greet-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  pointer-events: none;
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ax-greet-gate.is-on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+.ax-greet-prompt {
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: rgba(255, 253, 226, 0.9);
+  background: rgba(255, 253, 226, 0.06);
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+.ax-greet-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ax-greet-btn {
+  border-radius: 999px !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-greet-word { animation: none !important; }
+}

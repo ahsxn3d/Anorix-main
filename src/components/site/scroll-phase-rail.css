@@ -1,0 +1,301 @@
+/* Borderless right-aligned vertical phase rail with mini curvy SVG S-path + scroll-linked progress stroke */
+.ax-phase-rail {
+  position: fixed;
+  right: clamp(16px, 2vw, 30px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 420;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+.ax-phase-track-wrap {
+  position: relative;
+  width: 132px;
+}
+
+.ax-phase-curve {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 26px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ax-phase-curve-bg {
+  stroke: rgba(255, 253, 226, 0.16);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+.ax-phase-curve-fg {
+  stroke: url(#ax-rail-grad);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(255, 107, 76, 0.55));
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.ax-phase-item {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  padding-right: calc(var(--dot-shift, 8px) - 4px);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: rgba(255, 253, 226, 0.44);
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 10px rgba(7, 11, 20, 0.78);
+  transition: color 0.28s ease, opacity 0.28s ease;
+}
+
+.ax-phase-item:hover {
+  color: rgba(255, 253, 226, 0.92);
+}
+
+.ax-phase-item.is-passed {
+  color: rgba(255, 253, 226, 0.68);
+}
+
+.ax-phase-item.is-active {
+  color: #fffde2;
+  font-weight: 600;
+}
+
+.ax-phase-label {
+  white-space: nowrap;
+  opacity: 0.76;
+  transition: opacity 0.25s ease;
+}
+
+.ax-phase-item:hover .ax-phase-label,
+.ax-phase-item.is-active .ax-phase-label {
+  opacity: 1;
+}
+
+.ax-phase-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 253, 226, 0.48);
+  background: #070b14;
+  box-sizing: border-box;
+  flex: none;
+  transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+
+.ax-phase-item.is-passed .ax-phase-dot {
+  border-color: rgba(255, 160, 128, 0.78);
+  background: rgba(255, 107, 76, 0.35);
+}
+
+.ax-phase-item:hover .ax-phase-dot {
+  border-color: rgba(255, 253, 226, 0.95);
+}
+
+.ax-phase-item.is-active .ax-phase-dot {
+  background: #ff6b4c;
+  border-color: #ff6b4c;
+  box-shadow: 0 0 0 4px rgba(255, 107, 76, 0.24), 0 0 12px rgba(255, 107, 76, 0.7);
+  transform: scale(1.18);
+}
+
+/* Automatic contrast adaptation over cream / light sections */
+.ax-phase-rail.is-on-light .ax-phase-curve-bg {
+  stroke: rgba(7, 11, 20, 0.16);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item {
+  color: rgba(7, 11, 20, 0.48);
+  text-shadow: 0 1px 10px rgba(255, 253, 226, 0.9);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item.is-passed {
+  color: rgba(7, 11, 20, 0.72);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item:hover {
+  color: rgba(7, 11, 20, 0.9);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item.is-active {
+  color: #070b14;
+}
+
+.ax-phase-rail.is-on-light .ax-phase-dot {
+  border-color: rgba(7, 11, 20, 0.42);
+  background: #f4f1e6;
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item.is-passed .ax-phase-dot {
+  border-color: #ff6b4c;
+  background: rgba(255, 107, 76, 0.28);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item.is-active .ax-phase-dot {
+  background: #ff6b4c;
+  border-color: #ff6b4c;
+}
+
+@media (max-width: 1180px) {
+  .ax-phase-rail {
+    display: none;
+  }
+}
+
+
+/* Sculpted organic scalloped frosted-glass backplate, flush to the right viewport edge */
+.ax-phase-rail {
+  right: 0;
+  padding-right: 22px;
+}
+
+.ax-phase-plate {
+  position: absolute;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 40% at 100% 0%, rgba(255, 107, 76, 0.16), rgba(255, 107, 76, 0) 70%),
+    linear-gradient(180deg, rgba(10, 15, 27, 0.74), rgba(7, 11, 20, 0.72));
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.ax-phase-plate-rim {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ax-phase-plate-rim-glow {
+  stroke: rgba(255, 107, 76, 0.22);
+  stroke-width: 3;
+  filter: blur(2.5px);
+  opacity: 0.7;
+}
+
+.ax-phase-plate-rim-line {
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ax-phase-track-wrap {
+  z-index: 2;
+}
+
+/* Labels always sit on the dark glass plate: keep cream ink on dark AND cream sections */
+.ax-phase-rail.is-on-light .ax-phase-curve-bg {
+  stroke: rgba(255, 253, 226, 0.2);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item {
+  color: rgba(255, 253, 226, 0.62);
+  text-shadow: 0 1px 10px rgba(7, 11, 20, 0.7);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item.is-passed {
+  color: rgba(255, 253, 226, 0.8);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item:hover,
+.ax-phase-rail.is-on-light .ax-phase-item.is-active {
+  color: #fffde2;
+}
+
+.ax-phase-rail.is-on-light .ax-phase-dot {
+  border-color: rgba(255, 253, 226, 0.52);
+  background: #070b14;
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item.is-passed .ax-phase-dot {
+  border-color: rgba(255, 160, 128, 0.78);
+  background: rgba(255, 107, 76, 0.35);
+}
+
+.ax-phase-rail.is-on-light .ax-phase-item.is-active .ax-phase-dot {
+  background: #ff6b4c;
+  border-color: #ff6b4c;
+}
+
+/* Slim rail (22 Dec precision fix): 100px backplate, compact 10px labels, 6px label-dot gap, flush right */
+.ax-phase-rail {
+  right: 0;
+  padding-right: 12px;
+}
+.ax-phase-track-wrap {
+  width: 86px;
+}
+.ax-phase-item {
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.015em;
+}
+.ax-phase-dot {
+  width: 7px;
+  height: 7px;
+}
+
+/* Wand liquid backplate (22 Dec Ahsan clarification): same AuthSmoke shader as the Hero frames + dark readability scrim */
+.ax-phase-plate {
+  overflow: hidden;
+  background: #070b14;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ax-phase-plate-smoke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ax-phase-plate-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 11, 20, 0.30);
+  pointer-events: none;
+}
+.ax-phase-plate-rim-glow {
+  stroke: rgba(166, 226, 255, 0.28);
+  stroke-width: 3.5;
+  filter: blur(2.5px);
+  opacity: 0.8;
+}
+.ax-phase-plate-rim-line {
+  stroke-width: 1.1;
+}
+.ax-phase-rail .ax-phase-item {
+  text-shadow: 0 1px 8px rgba(7, 11, 20, 0.9), 0 0 2px rgba(7, 11, 20, 0.7);
+}
+
+/* Puffy cloud rail: track stays inside the cloud */
+.ax-phase-track-wrap {
+  width: 90px;
+}
+
+/* Keep puffy cloud rail 100% round and un-squished on pages with fewer sections (3-4 phases) */
+.ax-phase-plate {
+  top: 50% !important;
+  bottom: auto !important;
+  height: 320px !important;
+  transform: translateY(-50%) !important;
+}
+
+.ax-phase-plate-rim, .ax-phase-plate-rim-glow, .ax-phase-plate-rim-line { display: none !important; }

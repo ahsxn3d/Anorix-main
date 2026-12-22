@@ -1,0 +1,82 @@
+/* Single infinite editorial marquee directly under the homepage hero — NO pills, logos + mixed sans/italic serif */
+.ax-hmq {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 24px 0 26px;
+  background: var(--r3-ink, #070b14);
+  border-top: 1px solid rgba(255, 253, 226, 0.06);
+  border-bottom: 1px solid rgba(255, 253, 226, 0.06);
+  overflow: hidden;
+}
+.ax-hmq-fade {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+@keyframes ax-hmq-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.ax-hmq-track {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: max-content;
+  will-change: transform;
+  animation: ax-hmq-scroll 38s linear infinite;
+}
+.ax-hmq:hover .ax-hmq-track {
+  animation-play-state: paused;
+}
+.ax-hmq-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255, 253, 226, 0.72);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.28s ease;
+}
+.ax-hmq-item.is-sans {
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: clamp(16px, 1.45vw, 20px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.ax-hmq-item.is-serif {
+  font-family: var(--r3-serif, 'Instrument Serif', Georgia, serif);
+  font-style: italic;
+  font-size: clamp(21px, 1.9vw, 27px);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  color: rgba(255, 253, 226, 0.84);
+}
+.ax-hmq-ico {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: rgba(255, 107, 76, 0.78);
+  transition: color 0.28s ease;
+}
+.ax-hmq-item:hover {
+  color: #fffde2;
+  transform: none;
+}
+.ax-hmq-item:hover .ax-hmq-ico {
+  color: #ff6b4c;
+}
+.ax-hmq-sep {
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: 13px;
+  color: rgba(255, 253, 226, 0.20);
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-hmq-track { animation: none; }
+}

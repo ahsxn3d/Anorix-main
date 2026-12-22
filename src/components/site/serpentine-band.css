@@ -1,0 +1,50 @@
+﻿.ah-serp {
+  position: relative;
+  width: 100%;
+  padding-block: clamp(18px, 2.4vw, 32px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.ah-serp-svg {
+  display: block;
+  width: 100%;
+  height: clamp(72px, 10vw, 120px);
+}
+.ah-serp-text {
+  fill: var(--ah-cream, #fffde2);
+  font-family: var(--ah-serif-f), var(--ah-display), Georgia, serif;
+  font-size: 42px;
+  letter-spacing: 0.02em;
+  opacity: 0.88;
+}
+.ah-serp-cta .ah-serp-text {
+  font-size: 56px;
+  opacity: 0.92;
+  fill: var(--ah-cream, #fffde2);
+}
+.ah-serp-fallback {
+  display: none;
+  margin: 0;
+  text-align: center;
+  font-family: var(--ah-serif-f), Georgia, serif;
+  font-size: clamp(22px, 4vw, 36px);
+  color: var(--ah-cream, #fffde2);
+  letter-spacing: -0.01em;
+}
+.ah-serp.is-static .ah-serp-svg,
+.ah-serp.is-marquee .ah-serp-svg { display: none; }
+.ah-serp.is-static .ah-serp-fallback,
+.ah-serp.is-marquee .ah-serp-fallback { display: block; }
+.ah-serp.is-marquee .ah-serp-fallback {
+  white-space: nowrap;
+  animation: ah-serp-marquee 28s linear infinite;
+  width: max-content;
+  padding-inline: 1rem;
+}
+@keyframes ah-serp-marquee {
+  from { transform: translate3d(0,0,0); }
+  to { transform: translate3d(-50%,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-serp.is-marquee .ah-serp-fallback { animation: none; }
+}

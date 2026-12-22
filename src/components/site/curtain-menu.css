@@ -1,0 +1,236 @@
+/* Anorix curtain menu - own code, inspired by Vault curtain behaviour. <1024 only. */
+
+.ah-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: none;
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (max-width: 1023.98px) {
+  .ah-curtain { display: block; }
+}
+.ah-curtain.is-live {
+  visibility: visible;
+}
+.ah-curtain.is-open {
+  pointer-events: auto;
+}
+
+.ah-curtain-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: clip-path;
+  clip-path: inset(0 0 100% 0);
+}
+.ah-curtain-layer--a {
+  background: var(--ah-midnight, #070b14);
+  z-index: 1;
+}
+.ah-curtain-layer--b {
+  background: color-mix(in srgb, var(--ah-midnight, #070b14) 82%, var(--ah-teal, #44c5ab) 18%);
+  z-index: 2;
+}
+.ah-curtain-layer--c {
+  background: color-mix(in srgb, var(--ah-midnight, #070b14) 88%, var(--ah-coral, #ff6b4a) 12%);
+  z-index: 3;
+}
+
+.ah-curtain-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  padding: 88px var(--ah-pad, 20px) 28px;
+  overflow: hidden;
+  color: var(--ah-cream, #f4efe6);
+}
+
+.ah-curtain-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  opacity: 0;
+}
+.ah-curtain-brand {
+  font-family: var(--ah-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+}
+.ah-curtain-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--ah-fg-rgb, 244 239 230), 0.22);
+  background: transparent;
+  color: var(--ah-cream, #f4efe6);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+.ah-curtain-close:focus-visible {
+  outline: 2px solid var(--ah-coral, #ff6b4a);
+  outline-offset: 3px;
+}
+
+.ah-curtain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.ah-curtain-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.ah-curtain-item + .ah-curtain-item,
+.ah-curtain-group + .ah-curtain-item,
+.ah-curtain-item + .ah-curtain-group,
+.ah-curtain-group + .ah-curtain-group {
+  margin-top: 2px;
+}
+
+.ah-curtain-label {
+  display: block;
+  overflow: hidden;
+  line-height: 1.05;
+  padding-right: 28px;
+}
+.ah-curtain-reveal {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  transform: translateY(118%);
+  will-change: transform;
+  font-family: var(--ah-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(40px, 11vw, 72px);
+  letter-spacing: -0.045em;
+  color: rgba(var(--ah-fg-rgb, 244 239 230), 0.42);
+  transition: color 0.28s ease;
+}
+.ah-curtain-item:hover .ah-curtain-reveal,
+.ah-curtain-item:focus-visible .ah-curtain-reveal,
+.ah-curtain-item.is-active .ah-curtain-reveal,
+.ah-curtain-group-btn:hover .ah-curtain-reveal,
+.ah-curtain-group-btn:focus-visible .ah-curtain-reveal {
+  color: var(--ah-cream, #f4efe6);
+}
+.ah-curtain-item:focus-visible,
+.ah-curtain-group-btn:focus-visible {
+  outline: none;
+}
+.ah-curtain-item:focus-visible .ah-curtain-label,
+.ah-curtain-group-btn:focus-visible .ah-curtain-label {
+  outline: 2px solid var(--ah-coral, #ff6b4a);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.ah-curtain-idx {
+  font-family: var(--ah-serif-f), var(--ah-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.32em;
+  color: var(--ah-coral, #ff6b4a);
+  letter-spacing: 0;
+  min-width: 1.6em;
+}
+.ah-curtain-name {
+  display: inline-block;
+}
+
+.ah-curtain-group-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.ah-curtain-plus {
+  margin-left: auto;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.35em;
+  opacity: 0.5;
+  font-style: normal;
+}
+
+.ah-curtain-sub {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 10px 1.9em;
+  display: none;
+}
+.ah-curtain-group.is-open .ah-curtain-sub { display: block; }
+.ah-curtain-sub button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+  color: rgba(var(--ah-fg-rgb, 244 239 230), 0.62);
+  font-size: 16px;
+  cursor: pointer;
+  font-family: var(--ah-display), system-ui, sans-serif;
+}
+.ah-curtain-sub button:hover,
+.ah-curtain-sub button:focus-visible {
+  color: var(--ah-cream, #f4efe6);
+}
+.ah-curtain-sub button:focus-visible {
+  outline: 2px solid var(--ah-coral, #ff6b4a);
+  outline-offset: 2px;
+}
+
+.ah-curtain-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 20px;
+  opacity: 0;
+  font-family: var(--ah-serif-f), Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  color: rgba(var(--ah-fg-rgb, 244 239 230), 0.45);
+}
+
+html.ah-curtain-locked,
+html.ah-curtain-locked body {
+  overflow: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-curtain-layer,
+  .ah-curtain-reveal,
+  .ah-curtain-chrome,
+  .ah-curtain-foot {
+    transition: none !important;
+  }
+}
+
+/* Burger visible through tablet; mega from 1024 */
+@media (min-width: 1024px) {
+  .ah-burger { display: none !important; }
+}

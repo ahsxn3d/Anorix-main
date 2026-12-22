@@ -1,0 +1,156 @@
+/* Single centered dark-gradient Custom scope card (shared by / and /pricing) */
+.ax-custom-wrap {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 20px;
+}
+.ax-custom-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: clamp(32px, 4.5vw, 52px) clamp(22px, 4vw, 48px);
+  background:
+    radial-gradient(65% 85% at 50% 0%, rgba(255, 107, 76, 0.16), transparent 65%),
+    radial-gradient(50% 70% at 85% 100%, rgba(68, 197, 171, 0.10), transparent 65%),
+    linear-gradient(155deg, #10172b 0%, #090e1c 55%, #070b14 100%);
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  box-shadow: 0 28px 70px -36px rgba(7, 11, 20, 0.72);
+  color: #fffde2;
+  text-align: center;
+}
+.ax-custom-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 226, 0.06);
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff8e75;
+  margin-bottom: 14px;
+}
+.ax-custom-title {
+  margin: 0 auto 10px;
+  max-width: 24ch;
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #fffde2;
+}
+.ax-custom-title em {
+  font-family: var(--r3-serif, 'Instrument Serif', Georgia, serif);
+  font-style: italic;
+  font-weight: 400;
+  color: #ff8e75;
+}
+.ax-custom-sub {
+  margin: 0 auto 24px;
+  max-width: 52ch;
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: clamp(14.5px, 1.3vw, 16px);
+  line-height: 1.55;
+  color: rgba(255, 253, 226, 0.74);
+}
+.ax-custom-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 580px;
+  margin: 0 auto;
+}
+/* Lock border-radius identically across all states so focusing NEVER makes corners less round */
+.ax-custom-input,
+.ax-custom-input:hover,
+.ax-custom-input:focus,
+.ax-custom-input:focus-visible,
+.ax-custom-input:active {
+  width: 100%;
+  height: 54px;
+  padding: 0 20px;
+  border-radius: 16px !important;
+  outline: none !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ax-custom-input {
+  border: 1px solid rgba(255, 253, 226, 0.20);
+  background: rgba(255, 253, 226, 0.06);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  color: #fffde2;
+  font-family: var(--r3-sans, 'Inter Tight', system-ui, sans-serif);
+  font-size: 15px;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, 0.12);
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.ax-custom-input::placeholder {
+  color: rgba(255, 253, 226, 0.44);
+}
+.ax-custom-input:focus,
+.ax-custom-input:focus-visible {
+  border-color: rgba(255, 107, 76, 0.72);
+  background: rgba(255, 253, 226, 0.095);
+  box-shadow: 0 0 0 3px rgba(255, 107, 76, 0.20), inset 0 1px 0 rgba(255, 253, 226, 0.18);
+}
+.ax-custom-cta {
+  display: flex;
+  justify-content: center;
+}
+/* Explicit high-specificity dark-surface glass CTA so .r3-light NEVER turns it black-on-black */
+html .ax-custom-card .ax-custom-cta .r3-btn,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn,
+html body .ax-custom-card .ax-custom-cta .r3-btn {
+  --b-bg: rgba(255, 253, 226, 0.07);
+  --b-fg: #fffde2;
+  --b-bd: rgba(255, 253, 226, 0.34);
+  --b-fill: #ff6b4c;
+  --b-hfg: #070b14;
+  background: rgba(255, 253, 226, 0.07) !important;
+  color: #fffde2 !important;
+  border: 1px solid rgba(255, 253, 226, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, 0.14), 0 10px 26px -14px rgba(0, 0, 0, 0.65) !important;
+  transform: none !important;
+}
+html .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-fill,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-fill {
+  background: #ff6b4c !important;
+}
+html .ax-custom-card .ax-custom-cta .r3-btn:hover,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn:hover,
+html body .ax-custom-card .ax-custom-cta .r3-btn:hover {
+  color: #070b14 !important;
+  border-color: #ff6b4c !important;
+  transform: none !important;
+}
+@media (max-width: 640px) {
+  .ax-custom-card { padding: 28px 18px; border-radius: 22px; }
+  .ax-custom-input { text-align: left; font-size: 14px; }
+  .ax-custom-cta, .ax-custom-cta .r3-btn { width: 100%; }
+}
+
+/* Ensure inner rolled label spans & arrow inherit crisp cream at rest and dark ink on coral hover */
+html .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-lbl,
+html .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-lbl > span,
+html .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-ico,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-lbl,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-lbl > span,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn .r3-btn-ico {
+  color: #fffde2 !important;
+}
+html .ax-custom-card .ax-custom-cta .r3-btn:hover .r3-btn-lbl,
+html .ax-custom-card .ax-custom-cta .r3-btn:hover .r3-btn-lbl > span,
+html .ax-custom-card .ax-custom-cta .r3-btn:hover .r3-btn-ico,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn:hover .r3-btn-lbl,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn:hover .r3-btn-lbl > span,
+html .r3-light .ax-custom-card .ax-custom-cta .r3-btn:hover .r3-btn-ico {
+  color: #070b14 !important;
+}

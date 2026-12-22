@@ -142,6 +142,8 @@ export default function App({ initialPage = 'home', initialSlug }: AppProps = {}
                   onSelectProduct={handleSelectProduct}
                   products={products}
                   reviews={reviews}
+                  tiers={[]}
+                  faqs={[]}
                   heroContent={heroContent}
                   isLoaded={isAppLoaded}
                 />

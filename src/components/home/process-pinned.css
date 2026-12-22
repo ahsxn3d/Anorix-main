@@ -1,0 +1,32 @@
+/* Process steps - shared card language */
+.ah-process .pp-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pp-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 0;
+}
+.pp-card-n {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(68, 197, 171, 0.85);
+}
+.pp-card-title {
+  margin: 0;
+  font-family: var(--ah-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.pp-card-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hs-muted, rgba(255, 253, 226, 0.58));
+}

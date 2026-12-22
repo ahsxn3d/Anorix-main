@@ -1,0 +1,7 @@
+.ah-ripple { isolation: isolate; }
+.ah-case-media .ah-ripple,
+.ah-work-zoom .ah-ripple { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ah-ripple-canvas { z-index: 2; mix-blend-mode: normal; }
+/* Keep underlying image visible as fallback / calm state */
+.ah-case-media .ah-ripple img,
+.ah-work-zoom .ah-ripple img { position: relative; z-index: 1; }
