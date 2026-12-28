@@ -3,7 +3,6 @@ import type { PublicConfig } from '@/lib/cms-types';
 /**
  * Menu header + 3-column Abhay Rohit curtain-slide full-screen editorial Menu:
  * - Fixed non-shifting header bar (Logo left, Contact + Menu right)
- * - Hovering Menu opens the fixed, non-shifting frosted-glass quick mega-menu below the header
  * - Clicking Menu slides down the opaque warm-cream (#fffde2) 3-column editorial curtain from the top edge
  *   and slides straight back up on × Close (curtain lift)
  */
@@ -84,7 +83,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
   const path = usePathname() || '/';
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [activeProject, setActiveProject] = useState(0);
   const [hoveredNav, setHoveredNav] = useState(-1);
@@ -92,18 +90,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const megaTimer = useRef<number>(0);
   const { bind: bindPreview, portal: previewPortal } = useCursorTiltPreview();
-
-  const openMega = () => {
-    if (open) return;
-    window.clearTimeout(megaTimer.current);
-    setMegaOpen(true);
-  };
-  const closeMegaSoon = () => {
-    window.clearTimeout(megaTimer.current);
-    megaTimer.current = window.setTimeout(() => setMegaOpen(false), 160);
-  };
 
   useEffect(() => {
     let last = window.scrollY;
@@ -116,7 +103,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
         if (Math.abs(y - last) > 6) {
           const hide = y > last && y > 120;
           setHidden(hide);
-          if (hide) setMegaOpen(false);
           last = y;
         }
       });
@@ -131,7 +117,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
   useEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('v6-menu-open', open);
-    if (open) setMegaOpen(false);
     try {
       if (open) lenisInstance?.stop?.();
       else lenisInstance?.start?.();
@@ -166,13 +151,11 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
 
   useEffect(() => {
     setOpen(false);
-    setMegaOpen(false);
     setHoveredNav(-1);
   }, [path]);
 
   useEffect(
     () => () => {
-      window.clearTimeout(megaTimer.current);
       document.documentElement.classList.remove('v6-menu-open');
     },
     []
@@ -180,7 +163,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
 
   const go = (href: string) => {
     if (open) setOpen(false);
-    setMegaOpen(false);
     if (href === path) return;
     softNavigate(href, (h) => router.push(h));
   };
@@ -241,10 +223,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
               aria-expanded={open}
               aria-controls="v6-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
-              onMouseEnter={openMega}
-              onMouseLeave={closeMegaSoon}
               onClick={() => {
-                setMegaOpen(false);
                 setOpen((o) => !o);
               }}
             >
@@ -257,48 +236,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
                 <i />
               </span>
             </button>
-          </div>
-        </div>
-
-        {/* Fixed, non-shifting frosted hover mega-menu below the header */}
-        <div
-          className={`v6h-mega ${megaOpen && !open ? 'is-open' : ''}`}
-          aria-hidden={!megaOpen || open}
-          onMouseEnter={openMega}
-          onMouseLeave={closeMegaSoon}
-        >
-          <div className="v6h-mega-head">
-            <span className="v6h-mega-eyebrow">Quick navigation</span>
-            <span className="v6h-mega-hint">Click Menu for full view</span>
-          </div>
-          <ul className="v6h-mega-list">
-            {LINKS.map((l, i) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className={`v6h-mega-link ${isHere(path, l.href) ? 'is-here' : ''}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    go(l.href);
-                  }}
-                >
-                  <span className="v6h-mega-num">0{i + 1}</span>
-                  <span className="v6h-mega-meta">
-                    <b>{l.label}</b>
-                    <small>{l.note}</small>
-                  </span>
-                  <span className="v6h-mega-arr" aria-hidden="true">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="v6h-mega-foot">
-            <span className="v6h-mega-status">
-              <i aria-hidden="true" />
-              Available for new builds
-            </span>
           </div>
         </div>
       </header>
@@ -354,6 +291,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
                     href={l.href}
                     tabIndex={open ? 0 : -1}
                     className={`ax-curtain-link ${active ? 'is-here' : ''} ${hot ? 'is-hot' : ''}`}
+                    aria-label={l.label}
                     aria-current={active ? 'page' : undefined}
                     onMouseEnter={(e) => {
                       setHoveredNav(i);

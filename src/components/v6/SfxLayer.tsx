@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { sfx, sfxEnabled } from '@/lib/sfx';
 import { unlockSiteAudio } from '@/lib/synth-sfx';
 
-const HOVER = '.r3-btn, .v6h-menu, .v6h-cta, .v6m-link, .v6h-mega-link, .ax-co-tier, .ax-co-chip, .ax-co-method, .ax-co-country-pill, .ax-phase-item, .r4-chip, button[type="button"], button[type="submit"]';
+const HOVER = '.r3-btn, .v6h-menu, .v6h-cta, .v6m-link, .ax-co-tier, .ax-co-chip, .ax-co-method, .ax-co-country-pill, .ax-phase-item, .r4-chip, button[type="button"], button[type="submit"]';
 const CARD = '.r3-bc, .r3-plan, .r3-addon-list li, .ah-work, .r4-next-card, .r3-doing-card, .r4-logo';
 
 export function SfxLayer() {

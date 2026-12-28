@@ -1,7 +1,6 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
 import './scroll-phase-rail.css';
-import { AuthSmoke } from './AuthSmoke';
 
 export interface ScrollPhaseItem {
   id: string;
@@ -83,7 +82,7 @@ const CLOUD_PUFFS: [number, number, number][] = [
 const CLOUD_MAX_LEFT = 0.295000;
 
 function buildPlatePath(count: number, rowH: number): { fill: string; edge: string; w: number; h: number; topPad: number } {
-  const W = 110;
+  const W = 156;
   const pad = 2;
   const topPad = 50;
   const botPad = 56;
@@ -271,8 +270,6 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
           WebkitClipPath: `path('${plate.fill}')`,
         } as React.CSSProperties}
       >
-        {/* Exact Hero Wand WebGL liquid gradient inside the slim organic plate */}
-        <AuthSmoke className="ax-portal-wand-canvas ax-phase-plate-smoke" interactive={false} fitContainer pauseOffscreen hueShift={0} coralBoost={0.72} brightness={1.04} timeOffset={20} zoom={0.82} />
         <span className="ax-phase-plate-scrim" aria-hidden="true" />
       </div>
       <svg
@@ -286,10 +283,9 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
       >
         <defs>
           <linearGradient id={`ax-plate-rim-${plateUid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(166, 226, 255, 0.55)" />
-            <stop offset="40%" stopColor="rgba(68, 197, 171, 0.34)" />
-            <stop offset="72%" stopColor="rgba(255, 107, 76, 0.36)" />
-            <stop offset="100%" stopColor="rgba(244, 241, 230, 0.34)" />
+            <stop offset="0%" stopColor="rgba(255, 253, 226, 0.42)" />
+            <stop offset="55%" stopColor="rgba(255, 107, 76, 0.46)" />
+            <stop offset="100%" stopColor="rgba(255, 253, 226, 0.28)" />
           </linearGradient>
         </defs>
         <path className="ax-phase-plate-rim-glow" d={plate.edge} />
@@ -308,7 +304,7 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
             <linearGradient id="ax-rail-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ff6b4c" />
               <stop offset="55%" stopColor="#ffb38a" />
-              <stop offset="100%" stopColor="#44c5ab" />
+              <stop offset="100%" stopColor="#fffde2" />
             </linearGradient>
           </defs>
           <path className="ax-phase-curve-bg" d={curve.d} />

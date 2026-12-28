@@ -1,17 +1,14 @@
 'use client';
 import type { PublicConfig } from '@/lib/cms-types';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Wordmark } from './site/Logo';
 import { usePathname, useRouter } from 'next/navigation';
 import { softNavigate } from './site/navigate';
-import { scrollHooks } from './SmoothScroll';
 import { RollLabel } from './site/RollLabel';
-import { MailLink } from './site/MailLink';
-import { useCursorTiltPreview, type TiltPreviewData } from './site/CursorTiltPreview';
+import { MailLink, mailParts } from './site/MailLink';
 import { Page } from '../types';
-import './site/footer-belt.css';
+import { STUDIO_DEMOS } from '@/data/studio-demos';
 import './site/footer-dusk.css';
 
 interface FooterProps {
@@ -33,72 +30,41 @@ const LEGAL = [
   { href: '/faq', label: 'FAQ' },
 ];
 
-const SOCIAL_PREVIEW: Record<string, TiltPreviewData> = {
-  X: { handle: '@Ahsanwebdesign', badge: 'X / Twitter', title: 'Ahsan on X', subtitle: 'Build logs, UI motion studies & design drops.', accent: '#ff6b4c', glow: 'rgba(255,107,76,0.34)' },
-  Dribbble: { handle: 'dribbble.com/ahsxn_dev', badge: 'Shots', title: 'Dribbble Portfolio', subtitle: 'Interactive concepts, glass UI & 3D studies.', accent: '#ea4c89', glow: 'rgba(234,76,137,0.32)' },
-  Fiverr: { handle: 'fiverr.com/ahsxn_dev', badge: 'Packages', title: 'Fiverr Studio', subtitle: 'Fixed-scope website & front-end gigs.', accent: '#44c5ab', glow: 'rgba(68,197,171,0.32)' },
-  WhatsApp: { handle: 'Direct chat', badge: 'Fast reply', title: 'Message on WhatsApp', subtitle: 'Quick scope check directly with Ahsan.', accent: '#44c5ab', glow: 'rgba(68,197,171,0.30)' },
-};
+function CopyEmailPill({ email }: { email?: string | null }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    const { user, domain } = mailParts(email);
+    const address = `${user}@${domain}`;
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      const field = document.createElement('textarea');
+      field.value = address;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.left = '-9999px';
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand('copy');
+      field.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <button type="button" className="ax-copy-mail" onClick={copy} aria-live="polite">
+      <span className="ax-copy-mail-fill" aria-hidden="true" />
+      <span className="ax-copy-mail-label">{copied ? 'Copied' : 'Copy email'}</span>
+    </button>
+  );
+}
 
 export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCurrentPage, site }) => {
   const router = useRouter();
   const [hasMounted, setHasMounted] = useState(false);
   const [time, setTime] = useState<Date | null>(null);
-  const mark = useRef<HTMLSpanElement>(null);
   const path = usePathname();
-  const { bind: bindPreview, portal: previewPortal } = useCursorTiltPreview();
-
-  useEffect(() => {
-    const el = mark.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.classList.add('is-in');
-      return;
-    }
-    el.classList.add('is-reset');
-    el.classList.remove('is-in');
-    let raf = 0;
-    let playing = false;
-    const play = () => {
-      if (el.classList.contains('is-in') || playing) return;
-      playing = true;
-      el.classList.remove('is-reset');
-      raf = requestAnimationFrame(() => {
-        raf = requestAnimationFrame(() => {
-          el.classList.add('is-in');
-          playing = false;
-        });
-      });
-    };
-    const reset = () => {
-      if (!el.classList.contains('is-in') && el.classList.contains('is-reset') && !playing) return;
-      cancelAnimationFrame(raf);
-      playing = false;
-      el.classList.add('is-reset');
-      el.classList.remove('is-in');
-    };
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.intersectionRatio >= 0.25) play();
-        else if (!e.isIntersecting) reset();
-      },
-      { threshold: [0, 0.25] }
-    );
-    io.observe(el);
-    const onScroll = () => {
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight || 0;
-      if (r.top < vh * 0.85 && r.bottom > Math.min(80, vh * 0.08)) play();
-      else if (r.bottom < 0 || r.top > vh) reset();
-    };
-    scrollHooks.add(onScroll);
-    raf = requestAnimationFrame(onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      scrollHooks.delete(onScroll);
-    };
-  }, [path]);
 
   useEffect(() => {
     setHasMounted(true);
@@ -128,115 +94,112 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
 
   const NavBtn = ({ href, label }: { href: string; label: string }) => (
     <li>
-      <Link href={href} aria-label={label} onClick={(e) => { e.preventDefault(); go(href); }}>
+      <Link href={href} aria-label={label} aria-current={path === href ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go(href); }}>
         <RollLabel text={label} />
       </Link>
     </li>
   );
 
-  const previewFor = (label: string, url: string): TiltPreviewData =>
-    SOCIAL_PREVIEW[label] || {
-      handle: url.replace(/^https?:\/\//, '').slice(0, 28),
-      badge: 'External',
-      title: label,
-      subtitle: 'Open link in a new tab',
-      accent: '#ff6b4c',
-      glow: 'rgba(255,107,76,0.3)',
-    };
+  const socials = (site?.socialLinks?.length
+    ? site.socialLinks
+    : [
+        { label: 'Fiverr', url: 'https://www.fiverr.com/ahsxn_dev' },
+        { label: 'Dribbble', url: 'https://dribbble.com/ahsxn_dev' },
+        { label: 'X', url: 'https://x.com/Ahsanwebdesign' },
+      ]
+  ).filter((l) => !/^(email|whatsapp)$/i.test(l.label));
 
   return (
     <footer className="ah-footer">
       <div className="ah-footer-stars" aria-hidden="true" />
-      <div className="ah-footer-engrave" aria-hidden="true" />
-      <div className="ah-footer-film" aria-hidden="true" />
-      <div className="ah-glow ah-glow-low ah-glow-warm" aria-hidden="true" />
+      <svg className="ah-footer-film" aria-hidden="true">
+        <filter id="ax-footer-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#ax-footer-grain)" />
+      </svg>
+      <div className="ah-footer-horizon" aria-hidden="true" />
+
       <div className="ah-footer-grid">
         <div className="ah-footer-lede">
-          <p className="ah-label" style={{ marginBottom: 20 }}>Anorix</p>
+          <p className="ah-label">Anorix</p>
           <p className="ah-footer-quote">
             Custom websites for founders, <em>designed and coded</em> by one developer.
           </p>
-          <p className="ah-label" style={{ marginTop: 28, color: 'var(--ah-faint)' }}>
-            © 2026 Anorix. All rights reserved.
-          </p>
         </div>
 
         <div className="ah-footer-col">
-          <p className="ah-label" style={{ marginBottom: 18 }}>Pages</p>
+          <p className="ah-label">Navigation</p>
           <ul>
             {PAGES.map((l) => <NavBtn key={l.href} {...l} />)}
           </ul>
-        </div>
-
-        <div className="ah-footer-col">
-          <p className="ah-label" style={{ marginBottom: 18 }}>Legal</p>
-          <ul>
+          <ul className="ah-footer-legal">
             {LEGAL.map((l) => <NavBtn key={l.href} {...l} />)}
           </ul>
         </div>
 
         <div className="ah-footer-col">
-          <p className="ah-label" style={{ marginBottom: 18 }}>Channels</p>
+          <p className="ah-label">Live demos</p>
+          <ul>
+            {STUDIO_DEMOS.map((demo) => (
+              <li key={demo.slug}>
+                <Link href={demo.href} aria-label={demo.title} onClick={(e) => { e.preventDefault(); go(demo.href); }}>
+                  <RollLabel text={demo.title} />
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/work" aria-label="All work" onClick={(e) => { e.preventDefault(); go('/work'); }}>
+                <RollLabel text="All work" />
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div className="ah-footer-col">
+          <p className="ah-label">Direct contact</p>
+          <CopyEmailPill email={site?.contactEmail} />
           <ul>
             <li>
-              <MailLink aria-label="Email">
-                <RollLabel text="Email" />
-              </MailLink>
+              <MailLink aria-label="Email" showAddress />
             </li>
             {site?.whatsApp ? (
               <li>
-                <a href={site.whatsApp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" {...bindPreview(previewFor('WhatsApp', site.whatsApp))}><RollLabel text="WhatsApp" /></a>
+                <a href={site.whatsApp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                  <RollLabel text="WhatsApp" />
+                </a>
               </li>
             ) : null}
-            {(site?.socialLinks?.length
-              ? site.socialLinks
-              : [
-                  { label: 'Fiverr', url: 'https://www.fiverr.com/ahsxn_dev' },
-                  { label: 'Dribbble', url: 'https://dribbble.com/ahsxn_dev' },
-                  { label: 'X', url: 'https://x.com/Ahsanwebdesign' },
-                ]
-            ).filter((l) => !/^(email|whatsapp)$/i.test(l.label)).map((l) => (
+            {socials.map((l) => (
               <li key={l.label}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label} {...bindPreview(previewFor(l.label, l.url))}><RollLabel text={l.label} /></a>
+                <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label}>
+                  <RollLabel text={l.label} />
+                </a>
               </li>
             ))}
-            {(site?.otherSites || []).filter((l) => !/^\s*ustad(\s*ji)?\s*$/i.test(l.label)).map((l) => (
-              <li key={l.label}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label} {...bindPreview(previewFor(l.label, l.url))}><RollLabel text={l.label} /></a>
-              </li>
-            ))}
-            {site?.portfolioUrl ? (
-              <li>
-                <a href={site.portfolioUrl} target="_blank" rel="noopener noreferrer" aria-label="ahsan.dev" {...bindPreview(previewFor('ahsan.dev', site.portfolioUrl))}><RollLabel text="ahsan.dev" /></a>
-              </li>
-            ) : null}
           </ul>
         </div>
 
         <div className="ah-footer-col is-time">
-          <p className="ah-label" style={{ marginBottom: 18 }}>Local time</p>
+          <p className="ah-label">Studio clock</p>
           <p suppressHydrationWarning className="ah-footer-time" aria-hidden={!formattedTime}>
             {formattedTime ? formattedTime : <span className="ah-footer-time-hold" aria-hidden="true">&nbsp;</span>}
           </p>
-          <p suppressHydrationWarning className="ah-dim" style={{ marginTop: 10, fontSize: 14 }}>
+          <p className="ah-footer-zone">Asia/Karachi</p>
+          <p suppressHydrationWarning className="ah-dim">
             {formattedDate}
           </p>
         </div>
       </div>
 
-      <div className="ax-footer-stage"><span ref={mark} className="ah-footer-mark" aria-hidden="true">
-          <Wordmark />
-        </span>
-      </div>
+      <p className="ah-footer-word" aria-hidden="true">ANORIX</p>
 
       <div className="ah-footer-base ah-label">
         <span>Designed and built by Ahsan</span>
+        <span>© 2026 Anorix</span>
         <span>Remote worldwide</span>
       </div>
-      <div className="ax-trust-row" style={{ maxWidth: 1240, margin: '24px auto 0', padding: '18px clamp(16px,3vw,40px) 8px', borderTop: '1px solid rgba(255,253,226,.08)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '10px 24px', fontSize: 12.5, color: 'rgba(255,253,226,.58)' }}><span>Fixed quote before you pay</span><span>You own the code &amp; accounts</span><span>Direct line to the developer</span><span>International cards · Payoneer · Wise · Pakistan local options</span></div>
-      {previewPortal}
     </footer>
   );
 };
-
-

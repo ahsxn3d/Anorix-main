@@ -14,7 +14,7 @@
   color: #0b1430; background: rgba(11, 20, 48, .07);
   transition: background .25s, transform .25s cubic-bezier(.22, 1, .36, 1);
 }
-.v6i-enter:hover { background: rgba(11, 20, 48, .13); transform: translateY(-1px); }
+.v6i-enter:hover { background: rgba(11, 20, 48, .13); transform: none; }
 .v6i-enter.is-main { background: #0b1430; color: #fffde2; }
 .v6i-enter.is-main:hover { background: #18224a; }
 .v6i-enter:focus-visible { outline: 2px solid var(--r3-coral, #ff6b4c); outline-offset: 3px; }

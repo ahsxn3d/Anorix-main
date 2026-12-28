@@ -58,6 +58,7 @@ export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroC
     <div ref={root} className="ah-home r3-home">
       <ScrollPhaseRail phases={HOME_PHASES} label="Homepage sections" />
       <Hero line1={line1} line2={line2} sub={sub} hero={hero} />
+      <ScrollLineReel />
       <HeroMarquee />
       <Services items={services} />
       {hasPlatforms ? (
@@ -67,7 +68,6 @@ export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroC
           <PixelBand dir="out" />
         </>
       ) : null}
-      <ScrollLineReel />
       <WorkRow items={products || []} total={products?.length || 0} />
       <PixelBand dir="in" />
       <Plans tiers={tiers} />

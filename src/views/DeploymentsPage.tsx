@@ -9,7 +9,6 @@ import { Btn, Split } from '../components/v6/r3/ui';
 import { PixelBand } from '../components/home5/PixelBand';
 import { ScrollPhaseRail, WORK_PHASES } from '../components/site/ScrollPhaseRail';
 import { sound } from '../utils/audio';
-import { ScrollLineReel } from '../components/site/ScrollLineReel';
 import { workHref } from '../data/studio-demos';
 import '../components/home5/home5.css';
 
@@ -49,7 +48,6 @@ export const DeploymentsPage: React.FC<DeploymentsPageProps> = ({ products, onSe
         </div>
       </section>
 
-      <ScrollLineReel />
       <Showcase items={products} onOpen={open} />
 
       <PixelBand dir="in" />

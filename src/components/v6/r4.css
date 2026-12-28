@@ -33,7 +33,7 @@ html.v6-cursor-down[data-cur="label"] .v6-cur-bubble { transform: scale(1.85); }
 .ah-site .r3-btn { border: 0; box-shadow: 0 10px 28px -14px rgba(0, 0, 0, .55); }
 .ah-site .r3-btn-fill { inset: 0; }
 @media (hover: hover) {
-  .ah-site .r3-btn:hover { border-color: transparent; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6); transform: translateY(-2px); }
+  .ah-site .r3-btn:hover { border-color: transparent; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6); transform: none; }
 }
 .ah-site .r3-btn:focus-visible { outline: 2px solid var(--r3-coral); outline-offset: 3px; }
 /* solid: coral; on dark sections it fills cream (never black on navy), on light sections it fills ink */
@@ -130,7 +130,7 @@ html.ah-intro-pending::before { background: #f4f1e6 !important; }
 .r3-rotw.is-on { opacity: 1; transform: none; }
 .r3-rot { position: relative; display: inline-block; vertical-align: baseline; overflow: visible; padding-bottom: .16em; transition: width .35s cubic-bezier(.65, 0, .35, 1); }
 .r3-rot-mask { position: relative; display: grid; grid-template-columns: 100%; overflow: hidden; padding: .08em .28em .14em; margin: -.08em -.28em -.14em; }
-.r3-rot-w { grid-area: 1 / 1; justify-self: start; white-space: nowrap; font-family: var(--r3-sans); font-style: inherit; font-weight: inherit; letter-spacing: inherit; color: var(--r3-coral); opacity: 0; transform: translate3d(0, 112%, 0); pointer-events: none; }
+.r3-rot-w { grid-area: 1 / 1; justify-self: start; white-space: nowrap; font-family: var(--r3-serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; color: var(--r3-coral); opacity: 0; transform: translate3d(0, 112%, 0); pointer-events: none; }
 .r3-rot-w.is-in { opacity: 1; transform: none; transition: transform .35s cubic-bezier(.65, 0, .35, 1), opacity 0s linear; }
 .r3-rot-w.is-out { opacity: 0; transform: translate3d(0, -112%, 0); transition: transform .35s cubic-bezier(.65, 0, .35, 1), opacity .2s linear; }
 .r3-rot-track { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(3px, .07em, 7px); border-radius: 99px; background: rgba(255, 253, 226, .18); overflow: hidden; }
@@ -798,8 +798,8 @@ html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="
   --b-bg: var(--r3-btn-glass-bg);
   --b-fg: var(--r3-cream);
   --b-bd: var(--r3-btn-glass-bd);
-  --b-fill: var(--r3-ink);
-  --b-hfg: var(--r3-cream);
+  --b-fill: #ff6b4c;
+  --b-hfg: #070b14;
 }
 html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-btn--line-ink {
   --b-bg: var(--r3-btn-glass-bg-paper);
@@ -1784,7 +1784,7 @@ html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 18px !important;
-  margin: 0 !important;
+  margin: clamp(30px, 4vw, 48px) 0 0 !important;
   padding: 0 !important;
   list-style: none !important;
 }
@@ -3347,8 +3347,8 @@ html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="
   --b-bg: var(--r3-btn-glass-bg);
   --b-fg: var(--r3-cream);
   --b-bd: var(--r3-btn-glass-bd);
-  --b-fill: var(--r3-ink);
-  --b-hfg: var(--r3-cream);
+  --b-fill: #ff6b4c;
+  --b-hfg: #070b14;
 }
 html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-btn--line-ink {
   --b-bg: var(--r3-btn-glass-bg-paper);
@@ -3410,7 +3410,85 @@ html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="
   --b-fg: #fffde2 !important;
   --b-bd: rgba(255, 253, 226, 0.34) !important;
   --b-fill: #ff6b4c !important;
-  --b-hfg: #fffde2 !important;
+  --b-hfg: #070b14 !important;
   color: #fffde2 !important;
   border-color: rgba(255, 253, 226, 0.34) !important;
+}
+@media (hover: hover) {
+  html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-light .r3-plan.is-feature .r3-btn:hover,
+  html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-paper .r3-plan.is-feature .r3-btn:hover,
+  html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-plan.is-feature .r3-btn:hover,
+  .r3-plan.is-feature .r3-btn:hover,
+  .ax-care-plan.is-feature .ax-care-btn:hover,
+  .r3-plan.is-feature .ax-care-btn:hover,
+  .ax-care-plan.r3-plan--pop .ax-care-btn:hover,
+  .ax-care-plan.r3-plan--pro .ax-care-btn:hover,
+  .ax-care-plan--rec .ax-care-btn:hover,
+  .ax-care-plan.is-rec .ax-care-btn:hover,
+  .r3-plan--pop .ax-care-btn:hover {
+    color: #070b14 !important;
+  }
+}
+
+/* About process: one aligned column, one card surface, no sideways overflow on the current step. */
+.r4-tl-list.r4-tl-list--curved > li,
+.r4-tl-list.r4-tl-list--curved > li.is-in-node,
+.r4-tl-list.r4-tl-list--curved > li.is-out-node {
+  padding: 12px 0 12px 78px !important;
+  background: transparent !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+.r4-tl-list.r4-tl-list--curved > li .r4-tl-dot,
+.r4-tl-list.r4-tl-list--curved > li.is-in-node .r4-tl-dot,
+.r4-tl-list.r4-tl-list--curved > li.is-out-node .r4-tl-dot {
+  left: 28px !important;
+}
+.r4-tl-list.r4-tl-list--curved > li .r4-tl-card,
+.r4-tl-list.r4-tl-list--curved > li[data-cur="1"] .r4-tl-card {
+  transform: none !important;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.r4-tl-list.r4-tl-list--curved .r4-tl-curve {
+  width: 56px !important;
+  left: 0 !important;
+}
+@media (max-width: 720px) {
+  .r4-tl-list.r4-tl-list--curved > li,
+  .r4-tl-list.r4-tl-list--curved > li.is-in-node,
+  .r4-tl-list.r4-tl-list--curved > li.is-out-node {
+    padding: 10px 0 10px 56px !important;
+  }
+  .r4-tl-list.r4-tl-list--curved > li .r4-tl-dot,
+  .r4-tl-list.r4-tl-list--curved > li.is-in-node .r4-tl-dot,
+  .r4-tl-list.r4-tl-list--curved > li.is-out-node .r4-tl-dot {
+    left: 20px !important;
+  }
+}
+
+/* Dark outlined pills stay pills, and hover never lifts or scales the control. */
+.ah-site .r3-btn,
+.ah-site .r3-btn:hover {
+  border-radius: 999px;
+  transform: none;
+}
+
+/* Ink pills on cream sections stay dark with cream type, then wipe coral with dark type. */
+html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-light .r3-btn--ink,
+html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-paper .r3-btn--ink {
+  --b-bg: #070b14;
+  --b-fg: #fffde2;
+  --b-bd: #070b14;
+  --b-fill: #ff6b4c;
+  --b-hfg: #070b14;
+  color: #fffde2;
+  background: #070b14;
+}
+@media (hover: hover) {
+  html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-light .r3-btn--ink:hover,
+  html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-paper .r3-btn--ink:hover {
+    color: #070b14;
+  }
 }

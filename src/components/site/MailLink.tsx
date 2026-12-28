@@ -14,6 +14,10 @@ function splitEmail(email?: string | null) {
   return { user: FALLBACK_USER, domain: FALLBACK_DOMAIN };
 }
 
+function addressLabel(user: string, domain: string) {
+  return `${user} [at] ${domain.replace('.', ' [dot] ')}`;
+}
+
 /** Assemble mailto: on the client so the raw address is not sitting in static HTML. */
 export const MailLink: React.FC<{
   email?: string | null;
@@ -28,12 +32,14 @@ export const MailLink: React.FC<{
   const [href, setHref] = useState<string | undefined>(undefined);
   const mailto = () => `mailto:${user}@${domain}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
   const reveal = () => setHref(mailto());
+  const label = showAddress ? addressLabel(user, domain) : 'Email';
+  const asButton = Boolean(className?.split(/\s+/).includes('r3-btn'));
 
   return (
     <a
       href={href || '#email'}
       className={className}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel || (asButton ? label : undefined)}
       tabIndex={tabIndex}
       onMouseEnter={reveal}
       onFocus={reveal}
@@ -44,7 +50,15 @@ export const MailLink: React.FC<{
         }
       }}
     >
-      {children ?? (showAddress ? (
+      {children ?? (asButton ? (
+        <>
+          <span className="r3-btn-fill" aria-hidden="true" />
+          <span className="r3-btn-lbl">
+            <span>{label}</span>
+            <span aria-hidden="true">{label}</span>
+          </span>
+        </>
+      ) : showAddress ? (
         <span>
           {user}
           <span aria-hidden="true"> [at] </span>

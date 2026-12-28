@@ -13,7 +13,7 @@ type Common = { label: string; variant?: Variant; arrow?: boolean; className?: s
 const Inner: React.FC<{ label: string; arrow?: boolean }> = ({ label, arrow }) => (
   <>
     <span className="r3-btn-fill" aria-hidden="true" />
-    <span className="r3-btn-lbl" aria-hidden="true"><span>{label}</span><span aria-hidden="true" data-dup={label} /></span>
+    <span className="r3-btn-lbl"><span>{label}</span><span aria-hidden="true">{label}</span></span>
     {arrow ? (
       <span className="r3-btn-ico" aria-hidden="true">
         <svg viewBox="0 0 16 16"><path d="M3 13L13 3M13 3H5.5M13 3V10.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>

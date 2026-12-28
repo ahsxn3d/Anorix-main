@@ -23,30 +23,10 @@
   border-color: rgba(255, 253, 226, 0.12);
 }
 
-.r3-plan {
-  --r3-card-r: 28px;
-  --r3-card-pad: 22px;
-  border-radius: var(--r3-card-r);
-}
-.r3-plan .r3-btn {
-  border-radius: calc(var(--r3-card-r) - var(--r3-card-pad));
-}
-
 .r3-sc-view-k,
 .r3-seg-k {
   transition: transform 0.55s var(--r3-spring);
 }
-
-/* Zero-dead-zone bridge between the Menu trigger and the hover mega menu. */
-.v6h-mega::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -18px;
-  height: 18px;
-}
-.v6h-mega.is-open::before { pointer-events: auto; }
 
 .ah-grain {
   opacity: 0.045;
