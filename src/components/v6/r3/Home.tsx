@@ -17,6 +17,7 @@ import { Btn, Split, Kicker } from './ui';
 import { CustomScopeCard } from '../../site/CustomScopeCard';
 import { MailLink } from '../../site/MailLink';
 import { workHref } from '../../../data/studio-demos';
+import { HeroRibbon } from '../../site/HeroRibbon';
 
 const nav = (router: ReturnType<typeof useRouter>, href: string) => softNavigate(href, (h) => router.push(h));
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -149,6 +150,7 @@ export const Hero: React.FC<{ line1: string; line2: string; sub: string; hero?: 
     <section ref={root} className="ah-hero ah-bleed r3-hero" id="top" data-section="hero">
       <div className="ah-glow" aria-hidden="true" />
       <div className="ax-hero-depth" aria-hidden="true" />
+      <HeroRibbon tone="soft" />
       <div className="r3-hero-in">
         <p className="r3-hero-badge r3-hero-fade"><span className="r3-dot" aria-hidden="true" />{hero?.badge || "Solo developer · Websites, 3D & motion"}</p>
         <h1 className="r3-hero-h1" aria-label={`${line1} ${l2}.`}>

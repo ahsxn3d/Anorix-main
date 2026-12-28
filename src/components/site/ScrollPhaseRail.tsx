@@ -10,7 +10,7 @@ export interface ScrollPhaseItem {
 }
 
 export const HOME_PHASES: ScrollPhaseItem[] = [
-  { id: 'hero', num: '01', label: 'Hero', selector: '.r3-hero' },
+  { id: 'hero', num: '01', label: 'Hero', selector: '.r3-hero, .ax-studio-hero' },
   { id: 'services', num: '02', label: 'Services', selector: '#services' },
   { id: 'work', num: '03', label: 'Work', selector: '#work, .r3-work' },
   { id: 'pricing', num: '04', label: 'Pricing', selector: '#pricing, .r3-plans' },

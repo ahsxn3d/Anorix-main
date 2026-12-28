@@ -7,6 +7,13 @@
   .v6h-pill { padding: 0 12px; }
   .v6h-menu { padding: 0 10px 0 14px; gap: 8px; }
 }
+/* Very narrow windows: the wordmark yields so Contact and Menu stay fully on screen. */
+@media (max-width: 350px) {
+  .v6h-bar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .v6h-right { gap: 6px; }
+  .v6h-logo .ah-wm { display: none; }
+  .v6h-pill { padding: 0 11px; }
+}
 
 /* 2. Contact channels: wrap long emails/handles instead of cutting them with an ellipsis. */
 .r3-ct-chan a b { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
