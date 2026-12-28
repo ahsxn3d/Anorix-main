@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Page, AboutContent, ProofMetricCard } from '../types';
 import { Btn, Split, Kicker } from '../components/v6/r3/ui';
+import { MailLink } from '../components/site/MailLink';
 import { tilt, untilt, useScrollProgress } from '../components/v6/r3/Home';
 import { PixelBand } from '../components/home5/PixelBand';
 import { ScrollPhaseRail, ABOUT_PHASES } from '../components/site/ScrollPhaseRail';
@@ -12,17 +13,17 @@ import '../components/home5/home5.css';
 /* Only facts Ahsan has confirmed: Muhammad Ahsan Javed (Ahsan), 16. No stats, clients, awards or years. */
 interface AboutPageProps { setCurrentPage?: (page: Page) => void; aboutContent?: AboutContent; proofMetrics?: ProofMetricCard[]; contactEmail?: string; portfolioUrl?: string; isSignedIn?: boolean; setIsSignedIn?: (v: boolean) => void; openAuthModal?: () => void }
 
-const STATEMENT = "I'm Ahsan, a sixteen year old designer and developer. I design and build websites with motion and 3D for people who want a site that feels like theirs, loads fast and is easy to run after launch.";
+const STATEMENT = "I'm Ahsan, a designer and developer. I design and build websites with motion and 3D for people who want a site that feels like theirs, loads fast and is easy to run after launch.";
 const DOING = [
-  { n: '01', cat: 'Interface & Direction', t: 'Design', d: 'Layouts, typography, and motion systems worked out in Figma before a single line of code is written.', k: ['Figma', 'Type systems', 'Motion direction'], a: 'design' },
+  { n: '01', cat: 'Interface & Direction', t: 'Design', d: 'Layouts, typography, and motion systems worked out as custom UI in code before launch.', k: ['Custom UI in code', 'Type systems', 'Motion direction'], a: 'design' },
   { n: '02', cat: 'Front-end Engineering', t: 'Build', d: 'Fast, responsive front-ends in React and Next.js with clean, maintainable code you own outright.', k: ['React', 'Next.js', 'TypeScript'], a: 'code' },
-  { n: '03', cat: 'Interactive WebGL', t: '3D & motion', d: 'Blender scenes, shaders, and scroll choreography tuned to stay silky smooth on normal laptops.', k: ['Blender', 'Three.js', 'GSAP'], a: 'cube' },
+  { n: '03', cat: 'Interactive WebGL', t: '3D & motion', d: 'Three.js / R3F scenes, WebGL and GLSL shaders, and scroll choreography tuned to stay silky smooth on normal laptops.', k: ['Three.js / R3F', 'WebGL & GLSL shaders', 'GSAP'], a: 'cube' },
   { n: '04', cat: 'Ship & Support', t: 'Launch', d: 'Deploy on Vercel, wire SEO & analytics properly, hand over keys, and stay on for early tweaks.', k: ['Vercel', 'SEO', 'Analytics'], a: 'launch' },
 ];
 const PROCESS = [
   ['Talk', 'A short call or chat about what the site needs to do and who it is for.'],
   ['Scope + quote', 'Pages, features and a timeline in writing, with one fixed price.'],
-  ['Design', 'The key screens in Figma first, so we agree on the look before building.'],
+  ['Design', 'The key screens as custom UI in code, so we agree on the look before building.'],
   ['Build', 'Code, motion and content, shared as a live preview link while it grows.'],
   ['Launch', 'Go live, hand over the code and accounts, and fix early issues.'],
 ];
@@ -255,8 +256,7 @@ function useFlow(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, contactEmail, portfolioUrl }) => {
-  const email = contactEmail || aboutContent?.contactEmail || 'ahsxn3d@gmail.com';
+export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, portfolioUrl }) => {
   const portfolio = (portfolioUrl || '').trim();
   const root = useRef<HTMLDivElement>(null);
   useFlow(root);
@@ -346,7 +346,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, contactEmail
           <Kicker n="05" light>Tools</Kicker>
           <h2 className="r3-h2" data-r>What I build <em>with.</em></h2>
           <ul className="r4-logos">
-            {LOGOS.map((l, i) => {
+            {LOGOS.filter((l) => l.name !== 'Blender').map((l, i) => {
               const glow = l.hex.toLowerCase() === '#000000' || l.hex.toLowerCase() === '#0e1128' ? '#ff6b4c' : l.hex;
               return (
                 <li key={l.name} className="r4-cell" data-r style={{ ['--i' as string]: i % 4 }}>
@@ -376,7 +376,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, contactEmail
           <h2 className="r3-h2">Want to work <em>together?</em></h2>
           <div className="r3-endcta-acts">
             <Btn href="/contact" label="Start a project" variant="solid" size="lg" arrow cursor="Go" />
-            <Btn href={`mailto:${email}`} label={email} variant="ghost" size="lg" />
+            <MailLink className="r3-btn r3-edge r3-btn--ghost r3-btn--lg" showAddress aria-label="Email Ahsan" />
           </div>
         </div>
       </section>

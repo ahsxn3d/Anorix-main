@@ -48,7 +48,7 @@ export default function TermsPage() {
         {
           title: 'Contact',
           body: [
-            'Questions about these terms: ahsxn3d@gmail.com, or the contact form.',
+            'Questions about these terms: use the contact form.',
           ],
         },
       ]}

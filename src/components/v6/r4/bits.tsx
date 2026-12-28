@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { softNavigate } from '../../site/navigate';
 import { Btn } from '../r3/ui';
-
-const EMAIL = 'ahsxn3d@gmail.com';
+import { MailLink } from '../../site/MailLink';
 
 /** "Own budget" band under the packages: type a number, land on /contact with it prefilled. */
 export const BudgetBand: React.FC<{ light?: boolean }> = () => {
@@ -31,7 +30,7 @@ export const BudgetBand: React.FC<{ light?: boolean }> = () => {
           <input inputMode="numeric" value={v} onChange={(e) => setV(e.target.value)} placeholder="Budget in USD" aria-label="Your budget in US dollars" maxLength={9} />
           <Btn type="submit" label="Tell me" variant="solid" size="sm" arrow cursor="Go" />
         </label>
-        <p className="r4-budget-alt"><a href={`mailto:${EMAIL}?subject=${encodeURIComponent('Custom project budget')}`}>{EMAIL}</a><Link href="/contact?package=custom" onClick={(e) => { e.preventDefault(); softNavigate('/contact?package=custom', (h) => router.push(h)); }}>Open the contact form</Link></p>
+        <p className="r4-budget-alt"><MailLink showAddress subject="Custom project budget" /><Link href="/contact?package=custom" onClick={(e) => { e.preventDefault(); softNavigate('/contact?package=custom', (h) => router.push(h)); }}>Open the contact form</Link></p>
       </form>
     </div>
   );

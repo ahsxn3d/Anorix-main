@@ -74,14 +74,6 @@ export const DEMOS: Demo[] = [
     "image": "/studies/ysuriadesign-com.jpg"
   },
   {
-    "slug": "ysuriadesign-co",
-    "name": "Yogi Suria (alt)",
-    "url": "https://ysuriadesign.co",
-    "desc": "Alternate design-partner site with a different layout.",
-    "stack": [],
-    "image": "/studies/ysuriadesign-co.jpg"
-  },
-  {
     "slug": "rubenwalma-nl",
     "name": "Ruben Walma",
     "url": "https://rubenwalma.nl",

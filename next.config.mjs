@@ -8,9 +8,23 @@ const nextConfig = {
   reactStrictMode: false,
   env: { AUTH_BG_IMG: authImg('bg') },
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
-      { source: '/work', destination: '/deployments', permanent: false },
+      { source: '/deployments', destination: '/work', permanent: true },
       { source: '/ustad', destination: '/platforms/ustad-ji', permanent: false },
       { source: '/ustad-ji', destination: '/platforms/ustad-ji', permanent: false },
       { source: '/ustadji', destination: '/platforms/ustad-ji', permanent: false },
@@ -22,6 +36,7 @@ const nextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     minimumCacheTTL: 2678400,
     // Only for sandboxed QA machines whose DNS maps public hosts to 198.18.x (fake-IP proxy).
     // Never set in production; the default (false) keeps Next's SSRF guard on.

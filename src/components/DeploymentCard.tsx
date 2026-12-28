@@ -66,7 +66,7 @@ export default function DeploymentCard({ data }: DeploymentCardProps) {
 
           {/* Action CTA */}
           <CyberButton
-            href={data.liveUrl || '/deployments'}
+            href={data.liveUrl || '/work'}
             variant="purple"
             size="sm"
             className="!px-3 !py-1.5"

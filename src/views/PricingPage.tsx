@@ -12,9 +12,9 @@ import '../components/home5/home5.css';
 /** Pricing: honest starting prices, compare toggle, care plans right under packages, custom scope, and add-ons on crisp light surface. Checkout & brief live on /contact. */
 const EXTRA_META: Record<string, { scope: string; tag: string }> = {
   pages: { scope: 'Matched to your design system, responsive & animated.', tag: '1–2 days / page' },
-  render: { scope: 'Custom Blender / WebGL interactive hero or showcase.', tag: '4–6 days' },
+  render: { scope: 'Custom Three.js / R3F / WebGL and GLSL shader hero or showcase.', tag: '4–6 days' },
   cms: { scope: 'Edit copy, projects & blog posts without touching code.', tag: '3–4 days' },
-  auth: { scope: 'Client sign-in, protected dashboard & session flow.', tag: '3–5 days' },
+  auth: { scope: 'Accounts, a protected dashboard, and a session flow.', tag: '3–5 days' },
   pay: { scope: 'Stripe, regional rails, invoicing & webhook handoff.', tag: '3–4 days' },
   i18n: { scope: 'Full second-language routing, switcher & SEO tags.', tag: '2–3 days' },
   rush: { scope: 'Dedicated priority sprint when launch date is tight.', tag: 'Priority queue' },

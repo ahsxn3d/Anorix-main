@@ -187,6 +187,7 @@ export async function createDeployment(data: Partial<DeploymentProduct>): Promis
     revalidatePath('/', 'layout');
     revalidatePath('/');
     revalidatePath('/deployments');
+    revalidatePath('/work');
     revalidatePath('/admin/deployments');
 
     return { success: true, data: created };
@@ -230,6 +231,7 @@ export async function updateDeployment(id: string, data: Partial<DeploymentProdu
 
     revalidatePath('/');
     revalidatePath('/deployments');
+    revalidatePath('/work');
     revalidatePath('/admin/deployments');
     if (data.slug) revalidatePath(`/project/${data.slug}`);
 
@@ -253,6 +255,7 @@ export async function toggleDeploymentFeatured(id: string, isFeatured: boolean):
 
     revalidatePath('/');
     revalidatePath('/deployments');
+    revalidatePath('/work');
     revalidatePath('/admin/deployments');
     return { success: true };
   } catch (error: any) {
@@ -273,6 +276,7 @@ export async function deleteDeployment(id: string): Promise<ActionResponse> {
 
     revalidatePath('/');
     revalidatePath('/deployments');
+    revalidatePath('/work');
     revalidatePath('/admin/deployments');
     return { success: true };
   } catch (error: any) {

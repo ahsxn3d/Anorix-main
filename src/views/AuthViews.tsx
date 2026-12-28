@@ -82,7 +82,7 @@ const BtnFace: React.FC<{ label: string; icon?: React.ReactNode }> = ({ label, i
   <>
     <span className="r3-btn-fill" aria-hidden="true" />
     {icon}
-    <span className="r3-btn-lbl"><span>{label}</span><span aria-hidden="true">{label}</span></span>
+    <span className="r3-btn-lbl" aria-hidden="true"><span>{label}</span><span aria-hidden="true" data-dup={label} /></span>
   </>
 );
 

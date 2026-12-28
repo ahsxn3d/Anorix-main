@@ -431,6 +431,11 @@ body:has(.ah-site) ::selection {
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  min-height: 1em;
+}
+.ah-footer-time-hold {
+  display: inline-block;
+  min-width: 8ch;
 }
 @media (min-width: 900px) {
   /* Quote on its own row so Pages, Platforms, Resources, Channels and time can sit in one 12-col row. */

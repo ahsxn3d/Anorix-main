@@ -16,7 +16,7 @@ export default async function PublicAboutRoute() {
 
   return (
     <AboutPage
-      aboutContent={aboutContent}
+      aboutContent={aboutContent ? { ...aboutContent, contactEmail: '' } : aboutContent}
       proofMetrics={proofMetrics}
       portfolioUrl={site.portfolioUrl}
     />

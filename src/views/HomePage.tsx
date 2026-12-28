@@ -25,7 +25,7 @@ interface HomePageProps {
   setCurrentPage?: (page: Page) => void;
   onSelectProduct?: (product: DeploymentProduct) => void;
   products: DeploymentProduct[];
-  reviews: ReviewItem[];
+  reviews?: ReviewItem[];
   tiers: Tier[];
   faqs: FAQItem[];
   heroContent?: HeroContent;

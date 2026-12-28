@@ -23,9 +23,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://anorix.dev'),
   title: 'Anorix — Custom Websites & 3D',
   description:
-    'Anorix is the studio and parent system of Ahsan, a sixteen-year-old designer and developer. Custom websites with motion and 3D.',
+    'Anorix is the studio of Ahsan. Custom websites with motion and 3D.',
   keywords: [
     'Anorix',
     'Ahsan',
@@ -34,6 +35,15 @@ export const metadata: Metadata = {
     'Web design',
   ],
   authors: [{ name: 'Ahsan' }],
+  openGraph: {
+    title: 'Anorix — Custom Websites & 3D',
+    description: 'Anorix is the studio of Ahsan. Custom websites with motion and 3D.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Anorix — Custom Websites & 3D',
+    description: 'Anorix is the studio of Ahsan. Custom websites with motion and 3D.',
+  },
   // favicon.ico, icon.svg, apple-icon.png, opengraph-image.jpg and manifest come from app/ file conventions
 };
 

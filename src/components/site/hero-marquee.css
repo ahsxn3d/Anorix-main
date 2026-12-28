@@ -76,6 +76,7 @@
   font-size: 13px;
   color: rgba(255, 253, 226, 0.20);
   user-select: none;
+  padding: 0 0.45em;
 }
 @media (prefers-reduced-motion: reduce) {
   .ax-hmq-track { animation: none; }

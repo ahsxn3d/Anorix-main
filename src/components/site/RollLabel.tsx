@@ -83,7 +83,7 @@ export const RollLabel: React.FC<Props> = ({ text, className = '' }) => {
         <span className="ah-roll-unit" key={`${ch}-${i}`}>
           <span className="ah-roll-faces">
             <span className="ah-roll-face ah-roll-face--a">{ch === ' ' ? '\u00a0' : ch}</span>
-            <span className="ah-roll-face ah-roll-face--b">{ch === ' ' ? '\u00a0' : ch}</span>
+            <span className="ah-roll-face ah-roll-face--b" aria-hidden="true" data-ch={ch === ' ' ? '\u00a0' : ch} />
           </span>
         </span>
       ))}

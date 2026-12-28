@@ -8,6 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { softNavigate } from './site/navigate';
 import { scrollHooks } from './SmoothScroll';
 import { RollLabel } from './site/RollLabel';
+import { MailLink } from './site/MailLink';
 import { useCursorTiltPreview, type TiltPreviewData } from './site/CursorTiltPreview';
 import { Page } from '../types';
 import './site/footer-belt.css';
@@ -18,7 +19,7 @@ interface FooterProps {
 
 const PAGES = [
   { href: '/', label: 'Home' },
-  { href: '/deployments', label: 'Work' },
+  { href: '/work', label: 'Work' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
@@ -105,7 +106,7 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
     return () => clearInterval(timer);
   }, []);
 
-  const formattedTime = hasMounted && time ? time.toLocaleTimeString('en-US', { hour12: false, timeZone: 'Asia/Karachi' }) : '12:00:00';
+  const formattedTime = hasMounted && time ? time.toLocaleTimeString('en-US', { hour12: false, timeZone: 'Asia/Karachi' }) : '';
   const formattedDate = hasMounted && time
     ? time.toLocaleDateString('en-US', {
         timeZone: 'Asia/Karachi',
@@ -118,7 +119,7 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
 
   const go = (href: string) => {
     const page = href === '/' ? 'home' : href.replace(/^\//, '').split('/')[0];
-    if (page === 'home' || page === 'deployments' || page === 'about' || page === 'faq' || page === 'contact' || page === 'pricing') {
+    if (page === 'home' || page === 'work' || page === 'deployments' || page === 'about' || page === 'faq' || page === 'contact' || page === 'pricing') {
       setCurrentPage(page as Page);
     }
     softNavigate(href, (h) => router.push(h));
@@ -126,7 +127,7 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
 
   const NavBtn = ({ href, label }: { href: string; label: string }) => (
     <li>
-      <Link href={href} onClick={(e) => { e.preventDefault(); go(href); }}>
+      <Link href={href} aria-label={label} onClick={(e) => { e.preventDefault(); go(href); }}>
         <RollLabel text={label} />
       </Link>
     </li>
@@ -174,11 +175,13 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
           <p className="ah-label" style={{ marginBottom: 18 }}>Channels</p>
           <ul>
             <li>
-              <a href={`mailto:${site?.contactEmail || 'ahsxn3d@gmail.com'}`}><RollLabel text="Email" /></a>
+              <MailLink aria-label="Email">
+                <RollLabel text="Email" />
+              </MailLink>
             </li>
             {site?.whatsApp ? (
               <li>
-                <a href={site.whatsApp} target="_blank" rel="noopener noreferrer" {...bindPreview(previewFor('WhatsApp', site.whatsApp))}><RollLabel text="WhatsApp" /></a>
+                <a href={site.whatsApp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" {...bindPreview(previewFor('WhatsApp', site.whatsApp))}><RollLabel text="WhatsApp" /></a>
               </li>
             ) : null}
             {(site?.socialLinks?.length
@@ -190,17 +193,17 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
                 ]
             ).filter((l) => !/^(email|whatsapp)$/i.test(l.label)).map((l) => (
               <li key={l.label}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" {...bindPreview(previewFor(l.label, l.url))}><RollLabel text={l.label} /></a>
+                <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label} {...bindPreview(previewFor(l.label, l.url))}><RollLabel text={l.label} /></a>
               </li>
             ))}
             {(site?.otherSites || []).filter((l) => !/^\s*ustad(\s*ji)?\s*$/i.test(l.label)).map((l) => (
               <li key={l.label}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" {...bindPreview(previewFor(l.label, l.url))}><RollLabel text={l.label} /></a>
+                <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label} {...bindPreview(previewFor(l.label, l.url))}><RollLabel text={l.label} /></a>
               </li>
             ))}
             {site?.portfolioUrl ? (
               <li>
-                <a href={site.portfolioUrl} target="_blank" rel="noopener noreferrer" {...bindPreview(previewFor('ahsan.dev', site.portfolioUrl))}><RollLabel text="ahsan.dev" /></a>
+                <a href={site.portfolioUrl} target="_blank" rel="noopener noreferrer" aria-label="ahsan.dev" {...bindPreview(previewFor('ahsan.dev', site.portfolioUrl))}><RollLabel text="ahsan.dev" /></a>
               </li>
             ) : null}
           </ul>
@@ -208,8 +211,8 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
 
         <div className="ah-footer-col is-time">
           <p className="ah-label" style={{ marginBottom: 18 }}>Local time</p>
-          <p suppressHydrationWarning className="ah-footer-time">
-            {formattedTime}
+          <p suppressHydrationWarning className="ah-footer-time" aria-hidden={!formattedTime}>
+            {formattedTime ? formattedTime : <span className="ah-footer-time-hold" aria-hidden="true">&nbsp;</span>}
           </p>
           <p suppressHydrationWarning className="ah-dim" style={{ marginTop: 10, fontSize: 14 }}>
             {formattedDate}

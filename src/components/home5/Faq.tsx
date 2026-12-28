@@ -13,7 +13,7 @@ export const Faq: React.FC<{ faqs: FAQItem[]; onAll: () => void; onAsk: () => vo
     <section ref={root} className="h5-sec h5-faq h5-light" id="faq" aria-label="Questions">
       <div className="h5-wrap h5-faq-grid">
         <aside className="h5-faq-side">
-          <p className="h5-kicker" data-r><span>06</span><i />Questions</p>
+          <p className="h5-kicker" data-r><span>05</span><i />Questions</p>
           <h2 className="h5-title" data-r style={{ ['--i' as string]: 1 }}>Asked <em>before</em><br />every project.</h2>
           <div className="h5-faq-actions" data-r style={{ ['--i' as string]: 3 }}>
             <Btn label="Ask a question" variant="ink" arrow onClick={onAsk} />

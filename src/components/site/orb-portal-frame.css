@@ -338,7 +338,7 @@
 /* Hero primary CTA (22 Dec precision fix): crisp cream at rest with dark ink, coral wipe on hover.
    Beats the Glass-theme clear-glass rule in r4.css via higher specificity. */
 html body .r3-hero .r3-hero-ctas .r3-btn.r3-btn--cream,
-html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-hero .r3-hero-ctas .r3-btn.r3-btn--cream {
+html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .r3-hero .r3-hero-ctas .r3-btn.r3-btn--cream {
   --b-bg: #fffde2;
   --b-fg: #070b14;
   --b-bd: #fffde2;

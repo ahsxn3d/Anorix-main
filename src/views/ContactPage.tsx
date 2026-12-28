@@ -18,6 +18,7 @@ import { TIERS } from '../lib/pricing';
 import { PixelBand } from '../components/home5/PixelBand';
 import { CheckoutSection, type BriefCheckoutSync } from '../components/v6/r4/PricingExtras';
 import { ScrollPhaseRail, CONTACT_PHASES } from '../components/site/ScrollPhaseRail';
+import { MailLink, mailParts } from '../components/site/MailLink';
 import '../components/home5/home5.css';
 
 const BUDGETS = [
@@ -28,23 +29,18 @@ const BUDGETS = [
   { v: 'unsure', l: 'Not sure', s: "Let's talk" },
 ];
 
-const FALLBACK_EMAIL = 'ahsxn3d@gmail.com';
 type State = 'idle' | 'sending' | 'sent' | 'error';
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string | null; prefillEmail?: string | null; [key: string]: unknown }> = ({ site, prefillName, prefillEmail }) => {
   const router = useRouter();
-  const EMAIL = site?.contactEmail || FALLBACK_EMAIL;
-  const CHANNELS = [
-    { k: 'Email', v: EMAIL, href: `mailto:${EMAIL}` },
-    ...(site?.socialLinks?.length
-      ? site.socialLinks.map((l) => ({ k: l.label, v: l.label === 'X' ? '@Ahsanwebdesign' : l.label === 'Fiverr' ? 'ahsxn_dev' : l.label === 'Dribbble' ? 'ahsxn_dev' : l.url, href: l.url }))
-      : [
-          { k: 'Fiverr', v: 'ahsxn_dev', href: 'https://www.fiverr.com/ahsxn_dev' },
-          { k: 'Dribbble', v: 'ahsxn_dev', href: 'https://dribbble.com/ahsxn_dev' },
-          { k: 'X', v: '@Ahsanwebdesign', href: 'https://x.com/Ahsanwebdesign' },
-        ]),
-  ];
+  const CHANNELS = site?.socialLinks?.length
+    ? site.socialLinks.map((l) => ({ k: l.label, v: l.label === 'X' ? '@Ahsanwebdesign' : l.label === 'Fiverr' ? 'ahsxn_dev' : l.label === 'Dribbble' ? 'ahsxn_dev' : l.url, href: l.url }))
+    : [
+        { k: 'Fiverr', v: 'ahsxn_dev', href: 'https://www.fiverr.com/ahsxn_dev' },
+        { k: 'Dribbble', v: 'ahsxn_dev', href: 'https://dribbble.com/ahsxn_dev' },
+        { k: 'X', v: '@Ahsanwebdesign', href: 'https://x.com/Ahsanwebdesign' },
+      ];
 
   const [tab, setTab] = useState<'brief' | 'checkout'>('brief');
   const [name, setName] = useState(prefillName || '');
@@ -58,6 +54,7 @@ export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string |
   const [err, setErr] = useState('');
   const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);
+  const [website, setWebsite] = useState('');
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -108,6 +105,7 @@ export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string |
           message: [msg.trim(), note, brief.text ? `--- Brief ---\n${brief.text}` : ''].filter(Boolean).join('\n\n'),
           sourcePage: `${window.location.pathname}${window.location.search}`,
           thanksFrom: 'contact',
+          website,
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -200,11 +198,15 @@ export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string |
                   <div className="r3-sent">
                     <span>Sent</span>
                     <h2>Got it. I&apos;ll reply soon.</h2>
-                    <p>I read every brief personally and reply with a few questions or a fixed quote. If it&apos;s urgent, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+                    <p>I read every brief personally and reply with a few questions or a fixed quote. If it&apos;s urgent, email <MailLink showAddress />.</p>
                     <Btn href="/" label="Back to home" variant="cream" arrow />
                   </div>
                 ) : (
                   <form className="r3-form" onSubmit={submit} noValidate>
+                    <label className="ah-hp" aria-hidden="true">
+                      <span>Website</span>
+                      <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" />
+                    </label>
                     <div className="r3-ct-prog" aria-hidden="true">
                       <span style={{ width: `${Math.min(100, filled * 25)}%` }} />
                     </div>
@@ -262,6 +264,12 @@ export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string |
                   <p className="r3-kicker"><span>02</span><i />Direct channels</p>
                   <p className="r3-ct-side-p">Prefer a quick message instead of a form? Reach me directly anywhere below.</p>
                   <ul className="r3-ct-chan">
+                    <li>
+                      <MailLink>
+                        <span>Email</span><b>Write to Ahsan</b>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 12L12 2M12 2H4.5M12 2V9.5" stroke="currentColor" strokeWidth="1.4" /></svg>
+                      </MailLink>
+                    </li>
                     {CHANNELS.map((c) => (
                       <li key={c.k}>
                         <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
@@ -271,7 +279,7 @@ export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string |
                       </li>
                     ))}
                   </ul>
-                  <button type="button" className="r3-ct-copy" onClick={() => { navigator.clipboard?.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>
+                  <button type="button" className="r3-ct-copy" onClick={() => { const { user, domain } = mailParts(); navigator.clipboard?.writeText(`${user}@${domain}`); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>
                     <span>{copied ? 'Email copied' : 'Copy email'}</span>
                   </button>
                 </aside>

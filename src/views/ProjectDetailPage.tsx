@@ -45,7 +45,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
     if (onBack) {
       onBack();
     } else {
-      softNavigate('/deployments', (h) => router.push(h));
+      softNavigate('/work', (h) => router.push(h));
     }
   };
 
@@ -112,9 +112,9 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
       <div className="ah-pd-seq">
         <div className="ah-pd-sticky">
           <div className="ah-pd-media" data-r="media">
-            <Image src={product.thumbnailUrl} alt={product.title} width={1600} height={900} sizes="100vw" loading="eager" className="ah-pd-shot" />
+            <Image src={product.thumbnailUrl} alt={product.title} width={1600} height={900} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" loading="eager" className="ah-pd-shot" />
             {product.coverImageUrl && product.coverImageUrl !== product.thumbnailUrl ? (
-              <Image src={product.coverImageUrl} alt="" width={1600} height={900} sizes="100vw" className="ah-pd-shot ah-pd-shot-2" />
+              <Image src={product.coverImageUrl} alt="" width={1600} height={900} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="ah-pd-shot ah-pd-shot-2" />
             ) : null}
             <div className="ah-pd-overlay">
               <span className="ah-chip"><span className="ah-pill-dot" />LIVE 60FPS SHADER ENGINE</span>

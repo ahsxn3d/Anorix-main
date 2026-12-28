@@ -5,11 +5,11 @@ export interface Tier { id: TierId; name: string; from: number; weeks: string; p
 
 export const TIERS: Tier[] = [
   { id: 'standard', name: 'Standard', from: 1000, weeks: '2 to 3 weeks', pitch: 'A sharp, fast site that says one thing well.',
-    includes: ['Up to 5 pages', 'Custom design, no templates', 'Scroll motion with GSAP + Lenis', 'Responsive down to 360px', 'Basic SEO and analytics setup', '1 round of revisions per page'] },
+    includes: ['Up to 5 pages', 'Custom design, no templates', 'Scroll motion with GSAP + Lenis', 'Responsive down to 360px', 'Basic SEO and analytics setup', '1 round of revisions per page', '30 days of complimentary post-launch support'] },
   { id: 'pro', name: 'Pro', from: 3000, weeks: '4 to 6 weeks', pitch: 'A full web app with a CMS you can run yourself.',
-    includes: ['Everything in Standard', 'Up to 12 pages or app screens', 'CMS or admin dashboard', 'Auth, forms and database', 'One live 3D hero scene', '2 rounds of revisions'] },
+    includes: ['Everything in Standard', 'Up to 12 pages or app screens', 'CMS or admin dashboard', 'Auth, forms and database', 'One custom 3D hero scene', '2 rounds of revisions', '30 days of complimentary post-launch support'] },
   { id: 'premium', name: 'Premium', from: 7000, weeks: '8+ weeks', pitch: 'Live 3D, custom systems and launch support.',
-    includes: ['Everything in Pro', 'Live WebGL / R3F scenes', 'Payments, accounts and dashboards', 'Custom integrations and APIs', 'Performance pass to 60fps', '30 days of post-launch fixes'] },
+    includes: ['Everything in Pro', 'Live WebGL / R3F scenes', 'Payments, accounts and dashboards', 'Custom integrations and APIs', 'Performance pass to 60fps', '30 days of complimentary post-launch support'] },
 ];
 
 

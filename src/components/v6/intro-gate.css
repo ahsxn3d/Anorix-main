@@ -81,9 +81,9 @@
    cream text, cream wipe-fill with ink text on hover. Scoped to .ah-intro-root only.
    The site-wide rule that turns off backdrop blur inside .ah-site is overridden for these two buttons only.
    The "How do you want to enter?" label pill stays without an outline. Buttons stay still. */
-html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost,
-html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost:hover,
-html:not([data-theme="cream"]) body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost:active {
+html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost,
+html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost:hover,
+html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .ah-intro-root .r3-btn.r3-btn--ghost:active {
   --b-bg: rgba(255, 255, 255, .08);
   background: rgba(255, 255, 255, .08);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .22);

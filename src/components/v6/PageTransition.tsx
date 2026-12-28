@@ -21,6 +21,7 @@ const NAMES: [RegExp, string][] = [
   [/^\/platforms/, 'Platforms'],
   [/^\/blog\//, 'Note'],
   [/^\/blog/, 'Blog'],
+  [/^\/work/, 'Work'],
   [/^\/deployments/, 'Work'],
   [/^\/project\//, 'Project'],
   [/^\/about/, 'About'],
@@ -228,7 +229,7 @@ export const PageTransition: React.FC = () => {
     <div ref={root} className="v6t" aria-hidden="true">
       <div className="v6t-panel v6t-a" />
       <div className="v6t-panel v6t-b">
-        <span className="v6t-mask"><span className="v6t-label">Anorix</span></span>
+        <span className="v6t-mask"><span className="v6t-label" /></span>
       </div>
     </div>
   );

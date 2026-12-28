@@ -35,6 +35,7 @@
   transform: rotateX(90deg) translateZ(0.52em);
   transform-origin: center center;
 }
+.ah-roll-face--b::before { content: attr(data-ch); }
 .ah-roll-face--a {
   transform: translateZ(0.52em);
 }

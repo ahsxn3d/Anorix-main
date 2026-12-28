@@ -230,6 +230,7 @@ export const PAGES: PageLines[] = [
   { match: /^\/contact/, intro: 'p-contact' },
   { match: /^\/thank-you\/?$/, intro: 'p-thanks' },
   { match: /^\/book/, intro: 'p-book' },
+  { match: /^\/work/, intro: 't-work' },
   { match: /^\/deployments/, intro: 't-work' },
   { match: /^\/project\//, intro: 'hv-work' },
   { match: /^\/blog\/?$/, intro: 'hv-blog' },
@@ -415,7 +416,7 @@ export function noriTarget(el: Element): { key: string; node: HTMLElement } | nu
   if (node.matches('.v6h-pill') || /^contact\b/.test(txt)) return { key: 'contact', node };
   if (href === '/nori' || href === '/nex' || href.startsWith('/nex?')) return { key: 'nori', node };
   if (node.closest('form') && (node.getAttribute('type') === 'submit' || /^send/.test(txt))) return { key: 'send', node };
-  if (/see the work|view work|all work/.test(txt) || href.startsWith('/deployments') || href.startsWith('/project/')) return { key: 'work', node };
+  if (/see the work|view work|all work/.test(txt) || href.startsWith('/work') || href.startsWith('/deployments') || href.startsWith('/project/')) return { key: 'work', node };
   if (href.startsWith('/platforms/') || node.closest('#platforms')) return { key: 'product', node };
   if (href.startsWith('/pricing') || node.closest('#pricing')) return { key: 'pricing', node };
   if (href.startsWith('mailto:')) return { key: 'mail', node };

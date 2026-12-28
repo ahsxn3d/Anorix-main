@@ -13,7 +13,7 @@ type Common = { label: string; variant?: Variant; arrow?: boolean; className?: s
 const Inner: React.FC<{ label: string; arrow?: boolean }> = ({ label, arrow }) => (
   <>
     <span className="r3-btn-fill" aria-hidden="true" />
-    <span className="r3-btn-lbl"><span>{label}</span><span aria-hidden="true">{label}</span></span>
+    <span className="r3-btn-lbl" aria-hidden="true"><span>{label}</span><span aria-hidden="true" data-dup={label} /></span>
     {arrow ? (
       <span className="r3-btn-ico" aria-hidden="true">
         <svg viewBox="0 0 16 16"><path d="M3 13L13 3M13 3H5.5M13 3V10.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
@@ -29,11 +29,11 @@ export const Btn: React.FC<Common & ({ href: string; onClick?: never; type?: nev
   const { label, variant, arrow, className, size = 'md', cursor } = p;
   if (p.href) {
     const ext = /^https?:|^mailto:/.test(p.href);
-    if (ext) return <a href={p.href} className={cls(variant, size, className)} data-cursor={cursor} target={p.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"><Inner label={label} arrow={arrow} /></a>;
-    return <Link href={p.href} className={cls(variant, size, className)} data-cursor={cursor}><Inner label={label} arrow={arrow} /></Link>;
+    if (ext) return <a href={p.href} className={cls(variant, size, className)} data-cursor={cursor} aria-label={label} target={p.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"><Inner label={label} arrow={arrow} /></a>;
+    return <Link href={p.href} className={cls(variant, size, className)} data-cursor={cursor} aria-label={label}><Inner label={label} arrow={arrow} /></Link>;
   }
   return (
-    <button type={p.type || 'button'} className={cls(variant, size, className)} onClick={p.onClick} data-cursor={cursor} disabled={p.disabled}>
+    <button type={p.type || 'button'} className={cls(variant, size, className)} onClick={p.onClick} data-cursor={cursor} disabled={p.disabled} aria-label={label}>
       <Inner label={label} arrow={arrow} />
     </button>
   );

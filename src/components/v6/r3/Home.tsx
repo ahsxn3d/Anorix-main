@@ -13,10 +13,9 @@ import { loadGsap } from '../../site/gsap';
 import type { DeploymentProduct } from '../../../types';
 import { usd, type Tier } from '../../../lib/pricing';
 import type { HomeHero, ServiceItem } from '../../../lib/cms-types';
-import { MqRows } from '../r4/bits';
-import { Btn, Split, Kicker, Marquee } from './ui';
+import { Btn, Split, Kicker } from './ui';
 import { CustomScopeCard } from '../../site/CustomScopeCard';
-import { useCursorTiltPreview, type TiltPreviewData } from '../../site/CursorTiltPreview';
+import { MailLink } from '../../site/MailLink';
 
 const nav = (router: ReturnType<typeof useRouter>, href: string) => softNavigate(href, (h) => router.push(h));
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -97,7 +96,7 @@ export const RotWord: React.FC<{ words: string[]; start: boolean }> = ({ words, 
       <span ref={root} className="r3-rot" style={{ width: w }}>
         <span className="r3-rot-mask">
           {words.map((word, k) => (
-            <span key={word} ref={(n) => { refs.current[k] = n; }} className={`r3-rot-w ${k === st.i ? 'is-in' : ''} ${k === st.p ? 'is-out' : ''}`}>{word}</span>
+            <span key={word} ref={(n) => { refs.current[k] = n; }} className={`r3-rot-w ${k === st.i ? 'is-in' : ''} ${k === st.p ? 'is-out' : ''}`}>{word}{k < words.length - 1 ? ' ' : ''}</span>
           ))}
         </span>
         <span className="r3-rot-track" aria-hidden="true"><i ref={fill} className="r3-rot-fill" /></span>
@@ -152,7 +151,9 @@ export const Hero: React.FC<{ line1: string; line2: string; sub: string; hero?: 
       <div className="r3-hero-in">
         <p className="r3-hero-badge r3-hero-fade"><span className="r3-dot" aria-hidden="true" />{hero?.badge || "Solo developer · Websites, 3D & motion"}</p>
         <h1 className="r3-hero-h1" aria-label={`${line1} ${l2}.`}>
+          <span className="ah-sr-only">{`${line1} ${l2}.`}</span>
           <span className="r3-hero-l1" aria-hidden="true"><Split text={line1} /></span>
+          {' '}
           <span className="r3-hero-l2" aria-hidden="true"><RotWord words={words} start={rotOn} /></span>
         </h1>
         <p className="r3-hero-sub r3-hero-fade">{sub}</p>
@@ -175,24 +176,15 @@ export const Hero: React.FC<{ line1: string; line2: string; sub: string; hero?: 
 
 /* ============================ SERVICES ============================ */
 const SERVICES = [
-  { n: '01', t: 'Marketing sites', d: 'Landing pages and company sites with a clear story, sharp type and scroll motion that guides the eye.', g: ['Design in Figma', 'Next.js build', 'SEO basics', 'Analytics'] },
+  { n: '01', t: 'Marketing sites', d: 'Landing pages and company sites with a clear story, sharp type and scroll motion that guides the eye.', g: ['Custom UI in code', 'Next.js build', 'SEO basics', 'Analytics'] },
   { n: '02', t: 'Dashboards', d: 'Client areas, admin panels and internal tools: forms, auth and a database, built to be used every day.', g: ['Auth & roles', 'CMS / admin', 'Forms + DB', 'Clean UI states'] },
-  { n: '03', t: 'Interactive 3D', d: 'A live WebGL scene, product spin or motion piece that loads fast and holds 60fps on normal laptops.', g: ['Three.js / R3F', 'Blender assets', 'GSAP motion', 'Perf pass'] },
+  { n: '03', t: 'Interactive 3D', d: 'A live WebGL scene, product spin or motion piece that loads fast and holds 60fps on normal laptops.', g: ['Three.js / R3F', 'WebGL & GLSL shaders', 'GSAP motion', 'Perf pass'] },
   { n: '04', t: 'Productized niche sites', d: 'A fixed-price website package for one kind of business, with a clear scope and a set price.', g: ['Fixed price', 'One niche', 'Clear scope', 'Launch-ready pages'] },
-];
-
-const SVC_PREVIEWS = [
-  { handle: 'demo · marketing', badge: 'Live preview', title: 'Founder Launch Site', subtitle: 'Editorial hero, motion typography & conversion flow.', accent: '#ff6b4c', glow: 'rgba(255,107,76,0.34)', metrics: ['99 Lighthouse', '0.8s LCP', 'Custom motion'] },
-  { handle: 'demo · dashboards', badge: 'Web app', title: 'Client Portal & Billing', subtitle: 'Auth, order milestones, invoices & real-time status.', accent: '#44c5ab', glow: 'rgba(68,197,171,0.34)', metrics: ['Role auth', 'Live status', 'Clean tables'] },
-  { handle: 'demo · 3d scene', badge: '60fps WebGL', title: 'Interactive 3D Stage', subtitle: 'Custom Three.js scene with scroll-synced camera.', accent: '#38bdf8', glow: 'rgba(56,189,248,0.34)', metrics: ['60fps WebGL', 'Blender GLB', 'Scroll camera'] },
-  { handle: 'demo · niche', badge: 'Fixed scope', title: 'Productized Niche Site', subtitle: 'Turnkey architecture tailored for one industry.', accent: '#ff9b6a', glow: 'rgba(255,155,106,0.32)', metrics: ['Fixed quote', 'Fast ship', 'Ready to scale'] },
 ];
 
 export const Services: React.FC<{ items?: ServiceItem[] }> = ({ items }) => {
   const [on, setOn] = useState(0);
   const list = (items && items.length ? items : SERVICES).map((s, i) => ('t' in s ? s : { n: String(i + 1).padStart(2, '0'), t: s.title, d: s.description, g: s.points }));
-  const activePreview = SVC_PREVIEWS[on % SVC_PREVIEWS.length];
-  const activeItem = list[on] || list[0];
 
   return (
     <section className="r3-sec r3-svc" id="services" aria-label="What I do">
@@ -203,81 +195,33 @@ export const Services: React.FC<{ items?: ServiceItem[] }> = ({ items }) => {
           <p className="r3-lead" data-r>From the first sketch to launch day, and all the small details in between.</p>
         </div>
 
-        <div className="r3-svc-grid">
-          <div className="r3-svc-list" role="list">
-            {list.map((s, i) => (
-              <div
-                key={s.n}
-                role="listitem"
-                className="r3-svc-row"
-                data-on={on === i ? '1' : undefined}
-                data-r
-                style={{ ['--i' as string]: i }}
-                onMouseEnter={() => setOn(i)}
-                onFocus={() => setOn(i)}
-                onClick={() => setOn(i)}
-                tabIndex={0}
-              >
-                <span className="r3-svc-n">{s.n}</span>
-                <div className="r3-svc-content">
-                  <h3 className="r3-svc-t">{s.t}</h3>
-                  <div className="r3-svc-body">
-                    <div>
-                      <p>{s.d}</p>
-                      <ul>{s.g.map((g) => <li key={g}>{g}</li>)}</ul>
-                    </div>
-                  </div>
-                </div>
-                <span className="r3-svc-plus" aria-hidden="true" />
-              </div>
-            ))}
-          </div>
-
-          {/* Dedicated non-overlapping right-hand live preview showcase */}
-          <aside className="r3-svc-stage" aria-label="Selected capability preview">
+        <div className="r3-svc-list" role="list">
+          {list.map((s, i) => (
             <div
-              key={on}
-              className="r3-svc-preview"
-              style={{
-                ['--svc-accent' as string]: activePreview.accent,
-                ['--svc-glow' as string]: activePreview.glow,
-              }}
+              key={s.n}
+              role="listitem"
+              className="r3-svc-row"
+              data-on={on === i ? '1' : undefined}
+              data-r
+              style={{ ['--i' as string]: i }}
+              onMouseEnter={() => setOn(i)}
+              onFocus={() => setOn(i)}
+              onClick={() => setOn(i)}
+              tabIndex={0}
             >
-              <div className="r3-svc-preview-glow" aria-hidden="true" />
-              <div className="r3-svc-preview-top">
-                <span className="r3-svc-preview-handle">{activePreview.handle}</span>
-                <span className="r3-svc-preview-badge">{activePreview.badge}</span>
-              </div>
-
-              {/* Bespoke visual wireframe stage per capability */}
-              <div className={`r3-svc-mock r3-svc-mock--${on % 4}`} aria-hidden="true">
-                <div className="r3-svc-mock-bar">
-                  <i /><i /><i />
-                  <span />
-                </div>
-                <div className="r3-svc-mock-canvas">
-                  <span className="r3-svc-mock-pill" />
-                  <span className="r3-svc-mock-h" />
-                  <span className="r3-svc-mock-l" />
-                  <div className="r3-svc-mock-cards">
-                    <div /><div /><div />
+              <span className="r3-svc-n">{s.n}</span>
+              <div className="r3-svc-content">
+                <h3 className="r3-svc-t">{s.t}</h3>
+                <div className="r3-svc-body">
+                  <div>
+                    <p>{s.d}</p>
+                    <ul>{s.g.map((g) => <li key={g}>{g}</li>)}</ul>
                   </div>
                 </div>
               </div>
-
-              <div className="r3-svc-preview-copy">
-                <span className="r3-svc-preview-num">{activeItem?.n || '01'}</span>
-                <h4>{activeItem?.t || activePreview.title}</h4>
-                <p>{activePreview.subtitle}</p>
-              </div>
-
-              <ul className="r3-svc-preview-metrics">
-                {activePreview.metrics.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
+              <span className="r3-svc-plus" aria-hidden="true" />
             </div>
-          </aside>
+          ))}
         </div>
       </div>
     </section>
@@ -320,16 +264,15 @@ export const WorkRow: React.FC<{ items: DeploymentProduct[]; total: number }> = 
       <div className="r3-wrap">
         <div className={`r3-work-head ${solo ? 'is-solo' : ''}`}>
           <div>
-            <Kicker n="04">Selected work</Kicker>
+            <Kicker n="03">Selected work</Kicker>
             <h2 className="r3-h2" data-r>Work worth <em>a closer look.</em></h2>
           </div>
           <div className="r3-work-side" data-r>
-            <p className="r3-lead">More work is on the way.</p>
             <Btn
               label={solo ? 'View project' : `All ${total} projects`}
               variant="ghost"
               arrow
-              onClick={() => nav(router, solo ? `/project/${list[0].slug}` : '/deployments')}
+              onClick={() => nav(router, solo ? `/project/${list[0].slug}` : '/work')}
             />
           </div>
         </div>
@@ -340,7 +283,7 @@ export const WorkRow: React.FC<{ items: DeploymentProduct[]; total: number }> = 
               <span className="r4-sweep" aria-hidden="true" />
               <button type="button" className="r3-wcard-hit" onClick={() => open(p)} aria-label={`Open ${p.title}`} data-cursor="View" />
               <div className="r3-wcard-media">
-                {img(p) ? <Image src={img(p)} alt="" fill sizes={i === 0 ? '(min-width: 900px) 58vw, 100vw' : '(min-width: 900px) 30vw, 100vw'} /> : null}
+                {img(p) ? <Image src={img(p)} alt="" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" /> : null}
               </div>
               <div className="r3-wcard-info">
                 <span className="r3-wcard-n">{pad(i + 1)}</span>
@@ -397,7 +340,7 @@ export const PlanCard: React.FC<{ t: Tier; i: number; feature?: boolean; full?: 
       <div><dt>Timeline</dt><dd>{t.weeks}</dd></div>
       <div><dt>Best for</dt><dd>{BEST[t.id] || 'Scoped on a call.'}</dd></div>
     </dl>
-    <ul className="r3-plan-list">{(t.includes || []).slice(0, full ? 99 : 6).map((x) => <li key={x}>{x}</li>)}</ul>
+    <ul className="r3-plan-list">{(t.includes || []).map((x) => <li key={x}>{x}</li>)}</ul>
     <Btn href={`/contact?package=${t.id}`} label={t.ctaLabel || `Start with ${t.name}`} variant={feature ? 'solid' : 'line-ink'} arrow className="r3-plan-cta" />
   </article>
   </div>
@@ -410,7 +353,7 @@ export const Plans: React.FC<{ tiers: Tier[] }> = ({ tiers }) => {
     <section className="r3-sec r3-plans r3-light" id="pricing" aria-label="Pricing">
       <div className="r3-wrap">
         <div className="r3-plans-head">
-          <Kicker n="05" light>Pricing</Kicker>
+          <Kicker n="04" light>Pricing</Kicker>
           <h2 className="r3-h2" data-r>Clear starting prices. <em>A fixed quote</em> before you pay.</h2>
           <p className="r3-lead" data-r>Pick the closest package. After a short call you get one fixed price for your exact scope.</p>
         </div>
@@ -432,8 +375,7 @@ export const Plans: React.FC<{ tiers: Tier[] }> = ({ tiers }) => {
 };
 
 /* ============================== BRIEF CTA ============================== */
-export const Brief: React.FC<{ email?: string; whatsApp?: string }> = ({ email: emailProp, whatsApp = 'https://wa.me/923284992759' }) => {
-  const contactEmail = emailProp || 'ahsxn3d@gmail.com';
+export const Brief: React.FC<{ email?: string; whatsApp?: string }> = ({ whatsApp = 'https://wa.me/923284992759' }) => {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [idea, setIdea] = useState('');
@@ -452,11 +394,11 @@ export const Brief: React.FC<{ email?: string; whatsApp?: string }> = ({ email: 
         {/* Op 1: one clean infinite marquee on the homepage (the second, reversed row was removed) */}
         <div className="r3-brief-grid">
           <div className="r3-brief-copy">
-            <Kicker n="07">Start a project</Kicker>
+            <Kicker n="06">Start a project</Kicker>
             <h2 className="r3-brief-h" data-r>Got a site in your head? <em>Let&apos;s build it.</em></h2>
             <p className="r3-lead" data-r>Leave your email and one line about the idea. You will land on the full brief with this already filled in.</p>
             <ul className="r3-brief-chan" data-r>
-              <li><a href={`mailto:${contactEmail}`}>{contactEmail}<Arrow /></a></li>
+              <li><MailLink showAddress /></li>
               <li><a href={whatsApp} target="_blank" rel="noopener noreferrer">WhatsApp<Arrow /></a></li>
             </ul>
           </div>

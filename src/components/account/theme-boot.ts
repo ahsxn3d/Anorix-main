@@ -7,5 +7,6 @@ export function isAccountTheme(v: unknown): v is AccountTheme {
   return v === 'frosted' || v === 'solid';
 }
 
+/** Runs in <head> before <body> exists — only touch documentElement. */
 export const ACCOUNT_THEME_BOOT =
-  "try{var t=localStorage.getItem('ah-account-theme');var m=t==='solid'?'solid':'frosted';document.body.setAttribute('data-cd-theme',m);var s=document.querySelector('.ah-site');if(s)s.setAttribute('data-cd-theme',m)}catch(e){}";
+  "try{var t=localStorage.getItem('ah-account-theme');var m=t==='solid'?'solid':'frosted';document.documentElement.setAttribute('data-cd-theme',m)}catch(e){}";

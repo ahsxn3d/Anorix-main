@@ -447,6 +447,26 @@ html.ah-intro-lock .ah-js .ah-load {
 }
 
 
+/* freeze scroll only while the intro lock is on; CSS timeout restores it if JS never unloads */
+@keyframes ah-intro-unlock-fallback {
+  to { overflow: auto; }
+}
+html.ah-intro-lock,
+html.ah-intro-lock body {
+  overflow: hidden;
+  animation: ah-intro-unlock-fallback 0.01s linear 8s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ah-intro-lock,
+  html.ah-intro-lock body,
+  html.ah-intro-pending,
+  html.ah-intro-pending body {
+    overflow: auto !important;
+    animation: none !important;
+  }
+  html.ah-intro-pending::before { display: none !important; }
+}
+
 /* pre-hydration cover (INTRO_BOOT) - removed once SessionIntro mounts */
 html.ah-intro-pending::before {
   content: "";
