@@ -11,6 +11,7 @@ import { Hero, Services, WorkRow, Plans, Brief } from '../components/v6/r3/Home'
 import { PlatformsBand } from '../components/v6/PlatformsBand';
 import { ScrollPhaseRail, HOME_PHASES } from '../components/site/ScrollPhaseRail';
 import { HeroMarquee } from '../components/site/HeroMarquee';
+import { ScrollLineReel } from '../components/site/ScrollLineReel';
 import { sound } from '../utils/audio';
 import { type Tier } from '../lib/pricing';
 import type { HomeHero, ServiceItem, PublicConfig } from '../lib/cms-types';
@@ -66,6 +67,7 @@ export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroC
           <PixelBand dir="out" />
         </>
       ) : null}
+      <ScrollLineReel />
       <WorkRow items={products || []} total={products?.length || 0} />
       <PixelBand dir="in" />
       <Plans tiers={tiers} />

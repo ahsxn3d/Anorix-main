@@ -12,6 +12,7 @@ import { MailLink } from './site/MailLink';
 import { useCursorTiltPreview, type TiltPreviewData } from './site/CursorTiltPreview';
 import { Page } from '../types';
 import './site/footer-belt.css';
+import './site/footer-dusk.css';
 
 interface FooterProps {
   setCurrentPage: (page: Page) => void;
@@ -145,6 +146,9 @@ export const Footer: React.FC<FooterProps & { site?: PublicConfig }> = ({ setCur
 
   return (
     <footer className="ah-footer">
+      <div className="ah-footer-stars" aria-hidden="true" />
+      <div className="ah-footer-engrave" aria-hidden="true" />
+      <div className="ah-footer-film" aria-hidden="true" />
       <div className="ah-glow ah-glow-low ah-glow-warm" aria-hidden="true" />
       <div className="ah-footer-grid">
         <div className="ah-footer-lede">

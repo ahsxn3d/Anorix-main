@@ -2,6 +2,7 @@ export type { ServiceItem, HomeHero, SiteLink, PublicConfig } from './cms-types'
 import type { ServiceItem, HomeHero, PublicConfig } from './cms-types';
 import prisma from "@/lib/prisma";
 import { DEMOS, demoProducts } from "@/data/demos";
+import { isPlaceholderProject, studioProducts } from "@/data/studio-demos";
 import { FAQ_FALLBACK } from "@/data/faqs";
 import { getTemplate, getTemplates as fileTemplates, type TemplateKit } from "@/data/templates";
 import type { DeploymentProduct, FAQItem } from "@/types";
@@ -53,7 +54,10 @@ export const SEO_FALLBACK: Record<string, { title: string; description: string; 
     title: "Anorix — Custom Websites & 3D",
     description: "Anorix is the studio of Ahsan. Custom websites with motion and 3D.",
   },
-  "/work": { title: "Work · Anorix", description: "Selected work by Ahsan. More of his own work will appear here as it is ready to show." },
+  "/work": { title: "Work · Anorix", description: "Interactive Anorix demos: Orb Lab, Magic Lens, and Glass Studio." },
+  "/demos/orb-lab": { title: "Orb Lab · Anorix", description: "An interactive 3D stage for the Anorix orb." },
+  "/demos/magic-lens": { title: "Magic Lens · Anorix", description: "Drag a lens across a wireframe to reveal the finished page." },
+  "/demos/glass-studio": { title: "Glass Studio · Anorix", description: "Switch brand systems and tune liquid glass on a live preview." },
   "/deployments": { title: "Work · Anorix", description: "Selected work by Ahsan. More of his own work will appear here as it is ready to show." },
   "/about": { title: "About · Anorix", description: "I'm Ahsan, a designer and developer. I design and build websites with motion and 3D." },
   "/pricing": { title: "Pricing · Anorix", description: "Standard, Pro and Premium packages, with custom scopes quoted on request." },
@@ -88,9 +92,16 @@ function asLinks(value: unknown): Link[] {
 }
 
 /** Retired from the public site; the rows stay in the database but are never shown. */
-const isRetiredProject = (p: { slug?: string | null; title?: string | null; coverImageUrl?: string | null }) =>
+const isRetiredProject = (p: { slug?: string | null; title?: string | null; coverImageUrl?: string | null; liveUrl?: string | null; demoUrl?: string | null }) =>
   /ustad/i.test(`${p.slug ?? ""} ${p.title ?? ""} ${p.coverImageUrl ?? ""}`)
-  || /ysuriadesign-co|yogi suria \(alt\)/i.test(`${p.slug ?? ""} ${p.title ?? ""}`);
+  || /ysuriadesign-co|yogi suria \(alt\)/i.test(`${p.slug ?? ""} ${p.title ?? ""}`)
+  || isPlaceholderProject(p);
+
+function withStudioDemos(list: DeploymentProduct[]): DeploymentProduct[] {
+  const demos = studioProducts();
+  const rest = list.filter((p) => !isRetiredProject(p) && !demos.some((d) => d.slug === p.slug));
+  return [...demos, ...rest];
+}
 
 function projectToProduct(row: {
   id: string;
@@ -182,13 +193,13 @@ export async function getPublishedProjects(): Promise<DeploymentProduct[]> {
         `SELECT id, slug, title, summary, coverUrl, galleryUrls, tags, liveUrl, githubUrl, year, client, category, kind, badge, isFeatured, isPublished, displayOrder
          FROM Project WHERE isPublished = 1 ORDER BY displayOrder ASC`,
       ).all() as Parameters<typeof projectToProduct>[0][];
-      return rows.map(projectToProduct).filter((x) => !isRetiredProject(x));
+      return withStudioDemos(rows.map(projectToProduct));
     }, demoProducts(), false);
   }
   return tryPrisma(async () => {
     const rows = await prisma.project.findMany({ where: { isPublished: true }, orderBy: { displayOrder: "asc" } });
-    const mapped = rows.map(projectToProduct).filter((x) => !isRetiredProject(x));
-    return rows.length ? mapped : demoProducts();
+    const mapped = rows.map(projectToProduct);
+    return rows.length ? withStudioDemos(mapped) : demoProducts();
   }, demoProducts());
 }
 

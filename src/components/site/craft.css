@@ -1,0 +1,87 @@
+/* High-craft polish. Buttons stay still on hover. */
+.ah-site {
+  --ax-obsidian: #080808;
+  --ax-ink: #070b14;
+  --ax-panel: #121212;
+  --ax-text: #fafafa;
+  --ax-mute: #a1a1aa;
+}
+
+.r3-plan-price b,
+.ah-footer-time,
+.r3-bc-n,
+.r3-wcard-n,
+.r3-idx-n,
+.ax-curtain-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.r3-wcard,
+.r3-bc,
+.r3-plan,
+.ax-custom-card {
+  border-color: rgba(255, 253, 226, 0.12);
+}
+
+.r3-plan {
+  --r3-card-r: 28px;
+  --r3-card-pad: 22px;
+  border-radius: var(--r3-card-r);
+}
+.r3-plan .r3-btn {
+  border-radius: calc(var(--r3-card-r) - var(--r3-card-pad));
+}
+
+.r3-sc-view-k,
+.r3-seg-k {
+  transition: transform 0.55s var(--r3-spring);
+}
+
+/* Zero-dead-zone bridge between the Menu trigger and the hover mega menu. */
+.v6h-mega::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18px;
+  height: 18px;
+}
+.v6h-mega.is-open::before { pointer-events: auto; }
+
+.ah-grain {
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+.r3-sent-card {
+  border-radius: 28px;
+  padding: 28px;
+  background: #121212;
+  border: 1px solid rgba(255, 253, 226, 0.14);
+  color: #fafafa;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.18s ease-out;
+}
+.r3-sent-card h2 { margin: 8px 0; }
+.r3-sent-card p { color: #a1a1aa; }
+
+.r3-idx-follow {
+  position: fixed;
+  z-index: 80;
+  width: 180px;
+  height: 120px;
+  border-radius: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  border: 1px solid rgba(255, 253, 226, 0.16);
+  background: #121212;
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+}
+.r3-idx-follow.is-on { opacity: 1; }
+.r3-idx-follow img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .r3-sent-card { transform: none; transition: none; }
+  .r3-sc-view-k, .r3-seg-k { transition: none; }
+}

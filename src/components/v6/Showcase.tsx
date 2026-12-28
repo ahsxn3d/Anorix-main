@@ -19,6 +19,7 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
   const [f, setF] = useState('All');
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [hot, setHot] = useState(0);
+  const [follow, setFollow] = useState<{ src: string; x: number; y: number } | null>(null);
   const filters = useMemo(() => {
     const m = new Map<string, number>();
     items.forEach((p) => stackOf(p).forEach((s) => m.set(s, (m.get(s) || 0) + 1)));
@@ -86,7 +87,7 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
             <ol className="r3-idx-list">
               {list.map((p, i) => (
                 <li key={p.id}>
-                  <button type="button" className={`r3-idx-row ${cur?.id === p.id ? 'is-on' : ''}`} onMouseEnter={() => setHot(i)} onFocus={() => setHot(i)} onClick={() => onOpen(p)} data-cursor="View">
+                  <button type="button" className={`r3-idx-row ${cur?.id === p.id ? 'is-on' : ''}`} onMouseEnter={() => setHot(i)} onFocus={() => setHot(i)} onMouseMove={(e) => { if (img(p)) setFollow({ src: img(p), x: e.clientX + 22, y: e.clientY + 18 }); }} onMouseLeave={() => setFollow(null)} onClick={() => onOpen(p)} data-cursor="View">
                     <span className="r3-idx-n">{pad(items.indexOf(p) + 1)}</span>
                     <span className="r3-idx-t">{p.title}</span>
                     <span className="r3-idx-s">{stackOf(p).join(' · ')}</span>
@@ -106,6 +107,11 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
           </div>
         )}
       </div>
+      {follow ? (
+        <div className="r3-idx-follow is-on" style={{ left: follow.x, top: follow.y, transform: 'none' }} aria-hidden="true">
+          <img src={follow.src} alt="" />
+        </div>
+      ) : null}
     </section>
   );
 };

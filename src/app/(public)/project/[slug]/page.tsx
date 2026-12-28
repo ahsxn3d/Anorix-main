@@ -1,5 +1,6 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { STUDIO_DEMOS, isPlaceholderProject } from '@/data/studio-demos';
 import type { Demo } from '@/data/demos';
 import type { DeploymentProduct } from '@/types';
 import { getProjectBySlug, getPublishedProjects, seoMetadata } from '@/lib/cms';
@@ -27,6 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function PublicProjectDetailRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const studio = STUDIO_DEMOS.find((d) => d.slug === slug);
+  if (studio) redirect(studio.href);
+  if (isPlaceholderProject({ slug })) redirect('/work');
   const product = await getProjectBySlug(slug);
   if (!product) notFound();
   const published = await getPublishedProjects();

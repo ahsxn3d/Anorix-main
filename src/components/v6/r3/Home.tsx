@@ -16,6 +16,7 @@ import type { HomeHero, ServiceItem } from '../../../lib/cms-types';
 import { Btn, Split, Kicker } from './ui';
 import { CustomScopeCard } from '../../site/CustomScopeCard';
 import { MailLink } from '../../site/MailLink';
+import { workHref } from '../../../data/studio-demos';
 
 const nav = (router: ReturnType<typeof useRouter>, href: string) => softNavigate(href, (h) => router.push(h));
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -257,7 +258,7 @@ export const WorkRow: React.FC<{ items: DeploymentProduct[]; total: number }> = 
   const router = useRouter();
   const list = items.slice(0, 5);
   const solo = list.length === 1;
-  const open = (p: DeploymentProduct) => nav(router, `/project/${p.slug}`);
+  const open = (p: DeploymentProduct) => nav(router, workHref(p));
   if (!list.length) return null; // no published work: no empty section
   return (
     <section className="r3-sec r3-work" id="work" aria-label="Selected work">
@@ -272,7 +273,7 @@ export const WorkRow: React.FC<{ items: DeploymentProduct[]; total: number }> = 
               label={solo ? 'View project' : `All ${total} projects`}
               variant="ghost"
               arrow
-              onClick={() => nav(router, solo ? `/project/${list[0].slug}` : '/work')}
+              onClick={() => nav(router, solo ? workHref(list[0]) : '/work')}
             />
           </div>
         </div>

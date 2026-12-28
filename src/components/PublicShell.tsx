@@ -29,6 +29,7 @@ import './v6/v6.css';
 import './v6/r3.css';
 import './v6/r4.css';
 import './site/responsive.css';
+import './site/craft.css';
 
 // live 3D orb: homepage hero only, loaded after first paint so it never blocks the intro
 const HeroOrb = dynamic(() => import('./morph/HeroOrb').then((m) => m.HeroOrb), { ssr: false });

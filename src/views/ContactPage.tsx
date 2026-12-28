@@ -114,6 +114,8 @@ export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string |
       if (!still) { setPlane('fly'); await wait(PLANE_MS + 60); }
       setPlane('done'); await wait(1900);
       setPlane('idle');
+      setState('sent');
+      await wait(1400);
       const q = new URLSearchParams({ from: 'contact' });
       if (typeof j.id === 'string' && j.id) q.set('id', j.id);
       if (typeof j.token === 'string' && j.token) q.set('t', j.token);
@@ -195,7 +197,7 @@ export const ContactPage: React.FC<{ site?: PublicConfig; prefillName?: string |
             {tab === 'brief' ? (
               <div className="r3-ct-grid">
                 {state === 'sent' ? (
-                  <div className="r3-sent">
+                  <div className="r3-sent r3-sent-card" onPointerMove={tilt} onPointerLeave={untilt}>
                     <span>Sent</span>
                     <h2>Got it. I&apos;ll reply soon.</h2>
                     <p>I read every brief personally and reply with a few questions or a fixed quote. If it&apos;s urgent, email <MailLink showAddress />.</p>

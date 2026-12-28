@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Magic Lens">
+  <rect width="1200" height="800" fill="#070b14"/>
+  <g fill="none" stroke="#A1A1AA" stroke-width="3" opacity="0.75">
+    <rect x="90" y="90" width="1020" height="620" rx="22"/>
+    <rect x="140" y="150" width="320" height="42"/>
+    <rect x="140" y="220" width="520" height="18"/>
+    <rect x="140" y="258" width="420" height="18"/>
+    <rect x="140" y="340" width="260" height="250"/>
+    <rect x="430" y="340" width="260" height="250"/>
+    <rect x="720" y="340" width="260" height="250"/>
+  </g>
+  <rect x="460" y="300" width="300" height="160" rx="80" fill="#fffde2" opacity="0.18" stroke="#fffde2" stroke-width="3"/>
+</svg>

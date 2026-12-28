@@ -17,6 +17,8 @@ import { lenisInstance } from '../SmoothScroll';
 import { useCursorTiltPreview, type TiltPreviewData } from '../site/CursorTiltPreview';
 import { MailLink } from '../site/MailLink';
 import type { DeploymentProduct } from '@/types';
+import { SoundDisc } from '../site/SoundDisc';
+import { workHref } from '@/data/studio-demos';
 import './menu-header.css';
 import './header-acct.css';
 
@@ -188,7 +190,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
     num: String(i + 1).padStart(2, '0'),
     title: p.title,
     sub: [p.category, (p.techStack || []).slice(0, 1).join('')].filter(Boolean).join(' · ') || 'Selected work',
-    href: `/project/${p.slug}`,
+    href: workHref(p),
     img: p.coverImageUrl || p.thumbnailUrl || p.thumbnail || '/menu/work.webp',
   }));
   const currentProj = selected[activeProject] || selected[0];
@@ -214,6 +216,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentPr
             <Wordmark />
           </Link>
           <div className="v6h-right">
+            <SoundDisc />
             <Link
               href="/contact"
               className={`r3-edge v6h-pill ${onContact ? 'is-active' : ''}`}

@@ -1,0 +1,74 @@
+/* Editorial mega footer: dusk glow, film grain, starfield, engraving. */
+.ah-site footer.ah-footer {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 50% 118%, oklch(0.72 0.15 42 / 0.34), transparent 64%),
+    radial-gradient(46% 38% at 8% -8%, oklch(0.62 0.08 72 / 0.16), transparent 70%),
+    linear-gradient(180deg, #070b14 0%, #080808 58%, #070b14 100%);
+  color: #fffde2;
+}
+.ah-footer-stars,
+.ah-footer-engrave,
+.ah-footer-film {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ah-footer-stars {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 253, 226, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 28% 42%, rgba(255, 253, 226, 0.35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 46% 14%, rgba(255, 253, 226, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 63% 36%, rgba(255, 253, 226, 0.3), transparent 60%),
+    radial-gradient(1px 1px at 78% 22%, rgba(255, 253, 226, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 88% 48%, rgba(255, 253, 226, 0.28), transparent 60%),
+    radial-gradient(1px 1px at 18% 68%, rgba(255, 253, 226, 0.22), transparent 60%),
+    radial-gradient(1px 1px at 54% 74%, rgba(255, 253, 226, 0.26), transparent 60%),
+    radial-gradient(1px 1px at 72% 62%, rgba(255, 253, 226, 0.2), transparent 60%);
+  opacity: 0.7;
+}
+.ah-footer-engrave {
+  background-image: repeating-linear-gradient(
+    118deg,
+    transparent 0 11px,
+    rgba(255, 253, 226, 0.025) 11px 12px
+  );
+  mix-blend-mode: soft-light;
+}
+.ah-footer-film {
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+.ah-footer-grid,
+.ax-footer-stage,
+.ah-footer-base,
+.ax-trust-row {
+  position: relative;
+  z-index: 1;
+}
+.ax-footer-stage {
+  margin-top: clamp(36px, 6vw, 72px);
+}
+.ah-footer-mark {
+  display: block;
+  width: 100%;
+}
+.ah-footer-col a:hover,
+.ah-footer-col button:hover {
+  transform: none;
+}
+@media (max-width: 899px) {
+  .ah-footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 18px;
+  }
+  .ah-footer-lede,
+  .ah-footer-col.is-time {
+    grid-column: 1 / -1;
+  }
+  .ah-footer-col { grid-column: auto; }
+  .ax-trust-row { padding-inline: 4px; }
+}
