@@ -11,7 +11,6 @@ import { Hero, Services, WorkRow, Plans, Brief } from '../components/v6/r3/Home'
 import { PlatformsBand } from '../components/v6/PlatformsBand';
 import { ScrollPhaseRail, HOME_PHASES } from '../components/site/ScrollPhaseRail';
 import { HeroMarquee } from '../components/site/HeroMarquee';
-import { ScrollLineReel } from '../components/site/ScrollLineReel';
 import { StudioHero } from '../components/site/StudioHero';
 import { HeroVariantSwitch, type HeroVariant } from '../components/site/HeroVariantSwitch';
 import '../components/site/hero-variants.css';
@@ -82,7 +81,6 @@ export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroC
       <ScrollPhaseRail phases={HOME_PHASES} label="Homepage sections" />
       {variant === 'abhay' ? <StudioHero /> : <Hero line1={line1} line2={line2} sub={sub} hero={hero} />}
       <HeroVariantSwitch variant={variant} onChange={chooseHero} />
-      <ScrollLineReel />
       <HeroMarquee />
       <Services items={services} />
       {hasPlatforms ? (
