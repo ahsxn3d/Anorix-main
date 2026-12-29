@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { DeploymentProduct } from '@/types';
 import { lenisInstance } from '@/components/SmoothScroll';
 import { JackField } from './JackField';
+import { MailLink } from '@/components/site/MailLink';
 import './lusion.css';
 
 type Card = { href: string; title: string; tags: string; image?: string };
@@ -37,13 +38,13 @@ const FALLBACK: Card[] = [
     image: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1400&q=80',
   },
   {
-    href: '/deployments',
+    href: '/work',
     title: 'Ghost Grid',
     tags: 'DESIGN • SYSTEM • FRONT END',
     image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=80',
   },
   {
-    href: '/deployments',
+    href: '/work',
     title: 'Spatial Canvas',
     tags: '3D • WEB • INTERACTION',
     image: 'https://images.unsplash.com/photo-1622979135225-d2ba269cf1bd?auto=format&fit=crop&w=1400&q=80',
@@ -85,7 +86,7 @@ function StackTitle({ text }: { text: string }) {
 const MENU = [
   { href: '/#top', label: 'Home' },
   { href: '/about', label: 'About' },
-  { href: '/deployments', label: 'Projects' },
+  { href: '/work', label: 'Projects' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -256,7 +257,7 @@ export function LusionHome({ products }: { products: DeploymentProduct[] }) {
           ))}
         </div>
         <div className="lu-more">
-          <Link href="/deployments" className="lu-pill">
+          <Link href="/work" className="lu-pill">
             <i className="lu-dot" aria-hidden="true" /> See all projects
           </Link>
         </div>
@@ -287,7 +288,7 @@ export function LusionHome({ products }: { products: DeploymentProduct[] }) {
         </div>
         <div>
           <p className="lu-kicker">Mail</p>
-          <a href="mailto:ahsxn3d@gmail.com">ahsxn3d@gmail.com</a>
+          <MailLink showAddress />
           <Link href="/quote">Open a quote</Link>
         </div>
         <form onSubmit={sendNote}>

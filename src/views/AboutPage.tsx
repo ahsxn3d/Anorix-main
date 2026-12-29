@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Page, AboutContent, ProofMetricCard } from '../types';
 import { Btn, Split, Kicker } from '../components/v6/r3/ui';
+import { MailLink } from '../components/site/MailLink';
 import { tilt, untilt, useScrollProgress } from '../components/v6/r3/Home';
 import { PixelBand } from '../components/home5/PixelBand';
 import { ScrollPhaseRail, ABOUT_PHASES } from '../components/site/ScrollPhaseRail';
@@ -12,17 +13,17 @@ import '../components/home5/home5.css';
 /* Only facts Ahsan has confirmed: Muhammad Ahsan Javed (Ahsan), 16. No stats, clients, awards or years. */
 interface AboutPageProps { setCurrentPage?: (page: Page) => void; aboutContent?: AboutContent; proofMetrics?: ProofMetricCard[]; contactEmail?: string; portfolioUrl?: string; isSignedIn?: boolean; setIsSignedIn?: (v: boolean) => void; openAuthModal?: () => void }
 
-const STATEMENT = "I'm Ahsan, a sixteen year old designer and developer. I design and build websites with motion and 3D for people who want a site that feels like theirs, loads fast and is easy to run after launch.";
+const STATEMENT = "I'm Ahsan, a designer and developer. I design and build websites with motion and 3D for people who want a site that feels like theirs, loads fast and is easy to run after launch.";
 const DOING = [
-  { n: '01', cat: 'Interface & Direction', t: 'Design', d: 'Layouts, typography, and motion systems worked out in Figma before a single line of code is written.', k: ['Figma', 'Type systems', 'Motion direction'], a: 'design' },
+  { n: '01', cat: 'Interface & Direction', t: 'Design', d: 'Layouts, typography, and motion systems worked out as custom UI in code before launch.', k: ['Custom UI in code', 'Type systems', 'Motion direction'], a: 'design' },
   { n: '02', cat: 'Front-end Engineering', t: 'Build', d: 'Fast, responsive front-ends in React and Next.js with clean, maintainable code you own outright.', k: ['React', 'Next.js', 'TypeScript'], a: 'code' },
-  { n: '03', cat: 'Interactive WebGL', t: '3D & motion', d: 'Blender scenes, shaders, and scroll choreography tuned to stay silky smooth on normal laptops.', k: ['Blender', 'Three.js', 'GSAP'], a: 'cube' },
+  { n: '03', cat: 'Interactive WebGL', t: '3D & motion', d: 'Three.js / R3F scenes, WebGL and GLSL shaders, and scroll choreography tuned to stay silky smooth on normal laptops.', k: ['Three.js / R3F', 'WebGL & GLSL shaders', 'GSAP'], a: 'cube' },
   { n: '04', cat: 'Ship & Support', t: 'Launch', d: 'Deploy on Vercel, wire SEO & analytics properly, hand over keys, and stay on for early tweaks.', k: ['Vercel', 'SEO', 'Analytics'], a: 'launch' },
 ];
 const PROCESS = [
   ['Talk', 'A short call or chat about what the site needs to do and who it is for.'],
   ['Scope + quote', 'Pages, features and a timeline in writing, with one fixed price.'],
-  ['Design', 'The key screens in Figma first, so we agree on the look before building.'],
+  ['Design', 'The key screens as custom UI in code, so we agree on the look before building.'],
   ['Build', 'Code, motion and content, shared as a live preview link while it grows.'],
   ['Launch', 'Go live, hand over the code and accounts, and fix early issues.'],
 ];
@@ -151,6 +152,40 @@ const Timeline: React.FC = () => {
   useScrollProgress(ref, 0, 1, cb);
 
   useEffect(() => {
+    const section = ref.current;
+    const list = listRef.current;
+    if (!section || !list) return;
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (mobile || reduce) return;
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('li'));
+    const paint = () => {
+      const rect = section.getBoundingClientRect();
+      const run = Math.max(1, section.offsetHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -rect.top / run));
+      const active = p * (cards.length - 1);
+      cards.forEach((card, i) => {
+        const d = i - active;
+        const y = d * 118;
+        const rot = Math.max(-1, Math.min(1, d)) * -32;
+        const z = -Math.abs(d) * 90;
+        const scale = 1 - Math.min(0.16, Math.abs(d) * 0.06);
+        card.style.setProperty('transform', `translate3d(0, calc(-50% + ${y.toFixed(1)}px), ${z.toFixed(1)}px) rotateX(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`, 'important');
+        card.style.setProperty('opacity', String(Math.max(0.28, 1 - Math.abs(d) * 0.28)), 'important');
+        card.style.boxShadow = `0 ${18 + Math.abs(rot)}px ${36 + Math.abs(d) * 18}px -24px rgba(0,0,0,${0.35 + Math.abs(d) * 0.08})`;
+        card.style.zIndex = String(10 - Math.round(Math.abs(d) * 2));
+      });
+    };
+    paint();
+    window.addEventListener('scroll', paint, { passive: true });
+    window.addEventListener('resize', paint);
+    return () => {
+      window.removeEventListener('scroll', paint);
+      window.removeEventListener('resize', paint);
+    };
+  }, []);
+
+  useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
@@ -196,7 +231,7 @@ const Timeline: React.FC = () => {
             <p className="r3-lead">Five steps, the same every time, so you always know what happens next.</p>
             <p className="r4-tl-count"><b>{String(Math.max(1, n)).padStart(2, '0')}</b><span>/ {String(PROCESS.length).padStart(2, '0')}</span></p>
           </div>
-          <ol ref={listRef} className="r4-tl-list r4-tl-list--curved">
+          <ol ref={listRef} className="r4-tl-list r4-tl-list--curved r4-tl-list--rolodex">
             <svg
               className="r4-tl-curve"
               viewBox={`0 0 ${curve.w} ${curve.h}`}
@@ -255,8 +290,7 @@ function useFlow(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, contactEmail, portfolioUrl }) => {
-  const email = contactEmail || aboutContent?.contactEmail || 'ahsxn3d@gmail.com';
+export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, portfolioUrl }) => {
   const portfolio = (portfolioUrl || '').trim();
   const root = useRef<HTMLDivElement>(null);
   useFlow(root);
@@ -346,7 +380,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, contactEmail
           <Kicker n="05" light>Tools</Kicker>
           <h2 className="r3-h2" data-r>What I build <em>with.</em></h2>
           <ul className="r4-logos">
-            {LOGOS.map((l, i) => {
+            {LOGOS.filter((l) => l.name !== 'Blender').map((l, i) => {
               const glow = l.hex.toLowerCase() === '#000000' || l.hex.toLowerCase() === '#0e1128' ? '#ff6b4c' : l.hex;
               return (
                 <li key={l.name} className="r4-cell" data-r style={{ ['--i' as string]: i % 4 }}>
@@ -376,7 +410,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ aboutContent, contactEmail
           <h2 className="r3-h2">Want to work <em>together?</em></h2>
           <div className="r3-endcta-acts">
             <Btn href="/contact" label="Start a project" variant="solid" size="lg" arrow cursor="Go" />
-            <Btn href={`mailto:${email}`} label={email} variant="ghost" size="lg" />
+            <MailLink className="r3-btn r3-edge r3-btn--ghost r3-btn--lg" showAddress aria-label="Email Ahsan" />
           </div>
         </div>
       </section>

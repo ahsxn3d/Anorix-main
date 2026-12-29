@@ -264,7 +264,7 @@ export const ContextMenu: React.FC = () => {
       {/* Quick site navigation */}
       <div className="ah-ctx-quick">
         <Link href="/" onClick={(e) => { e.preventDefault(); go('/'); }}>Home</Link>
-        <Link href="/deployments" onClick={(e) => { e.preventDefault(); go('/deployments'); }}>Work</Link>
+        <Link href="/work" onClick={(e) => { e.preventDefault(); go('/work'); }}>Work</Link>
         <Link href="/pricing" onClick={(e) => { e.preventDefault(); go('/pricing'); }}>Pricing</Link>
         <Link href="/contact" onClick={(e) => { e.preventDefault(); go('/contact'); }}>Contact</Link>
       </div>

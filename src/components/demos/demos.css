@@ -1,0 +1,193 @@
+.ax-demo {
+  min-height: 100vh;
+  padding: 120px clamp(18px, 4vw, 56px) 80px;
+  background: #080808;
+  color: #fafafa;
+}
+.ax-demo-back {
+  display: inline-flex;
+  color: #fffde2;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 253, 226, 0.28);
+}
+.ax-demo-back:hover { transform: none; color: #fffde2; }
+.ax-demo-kicker {
+  margin: 28px 0 8px;
+  color: #ff6b4c;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.ax-demo h1 {
+  margin: 0;
+  font-family: var(--ah-serif-f, Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(42px, 7vw, 84px);
+  letter-spacing: -0.03em;
+}
+.ax-demo-lead { max-width: 42rem; color: #a1a1aa; line-height: 1.5; }
+.ax-demo-stage {
+  margin-top: 28px;
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  border-radius: 28px;
+  background: #070b14;
+  overflow: hidden;
+}
+.ax-orb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.7fr);
+  gap: 18px;
+}
+.ax-orb-canvas { display: block; width: 100%; height: min(68vh, 640px); }
+.ax-orb-panel { padding: 18px; display: grid; gap: 14px; align-content: start; }
+.ax-orb-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.ax-orb-presets button,
+.ax-glass-themes button,
+.ax-glass-styles button {
+  border: 1px solid rgba(255, 253, 226, 0.16);
+  background: #121212;
+  color: #fafafa;
+  border-radius: 999px;
+  height: 36px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.ax-orb-presets button:hover,
+.ax-glass-themes button:hover,
+.ax-glass-styles button:hover { transform: none; }
+.ax-orb-presets button.is-on,
+.ax-glass-themes button.is-on,
+.ax-glass-styles button.is-on {
+  background: #fffde2;
+  color: #070b14;
+}
+.ax-slider { display: grid; gap: 6px; }
+.ax-slider span { color: #a1a1aa; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ax-slider-track {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  background: #121212;
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  touch-action: none;
+  cursor: pointer;
+}
+.ax-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #ff6b4c;
+  border-radius: inherit;
+}
+.ax-slider-knob {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fffde2;
+  transform: translate(-50%, -50%);
+}
+.ax-lens-wrap { position: relative; height: min(72vh, 680px); touch-action: none; user-select: none; }
+.ax-lens-wire, .ax-lens-live { position: absolute; inset: 0; }
+.ax-lens-page {
+  height: 100%;
+  padding: clamp(28px, 5vw, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.ax-lens-page h2 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.05; }
+.ax-lens-kicker { margin: 0; letter-spacing: 0.08em; font-size: 12px; }
+.ax-lens-copy { margin: 0; max-width: 36rem; }
+.ax-lens-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.ax-lens-cards div { min-height: 120px; border-radius: 18px; padding: 16px; }
+.ax-lens-cta { align-self: start; margin-top: 8px; border-radius: 999px; padding: 10px 16px; }
+.ax-lens-page.is-wire { color: #a1a1aa; background: #070b14; }
+.ax-lens-page.is-wire .ax-lens-cards div,
+.ax-lens-page.is-wire .ax-lens-cta {
+  color: #a1a1aa;
+  border: 1.5px solid #a1a1aa;
+  background: transparent;
+}
+.ax-lens-page.is-finished { color: #fffde2; background: linear-gradient(160deg, #121212, #070b14); }
+.ax-lens-page.is-finished .ax-lens-kicker { color: #ff6b4c; }
+.ax-lens-page.is-finished .ax-lens-copy { color: #a1a1aa; }
+.ax-lens-page.is-finished .ax-lens-cards div { background: #121212; border: 1.5px solid rgba(255, 253, 226, 0.12); }
+.ax-lens-page.is-finished .ax-lens-cta { background: #fffde2; color: #070b14; border: 1.5px solid #fffde2; }
+.ax-lens-pill {
+  position: absolute;
+  width: min(280px, 62vw);
+  height: 150px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 253, 226, 0.55);
+  background: rgba(255, 253, 226, 0.08);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, 0.35);
+  cursor: grab;
+  touch-action: none;
+}
+.ax-rail {
+  margin-top: 22px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.ax-rail-track { display: flex; gap: 14px; width: max-content; will-change: transform; }
+.ax-rail-card {
+  width: min(280px, 74vw);
+  min-height: 160px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #121212;
+  border: 1px solid rgba(255, 253, 226, 0.12);
+}
+.ax-rail-card b { display: block; margin-bottom: 6px; }
+.ax-rail-card p { margin: 0; color: #a1a1aa; }
+.ax-glass-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; margin-top: 24px; }
+.ax-glass-panel, .ax-glass-preview {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 253, 226, 0.12);
+  background: #121212;
+  padding: 16px;
+}
+.ax-glass-preview {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--gs-bg, #f4f1e6);
+  color: var(--gs-ink, #070b14);
+  font-family: var(--gs-font, Georgia, serif);
+}
+.ax-glass-card {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--gs-bg, #fff) 70%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(var(--gs-blur, 16px));
+  background-color: color-mix(in srgb, var(--gs-tint, #fffde2) 28%, transparent);
+}
+.ax-glass-reveal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--gs-bg);
+  clip-path: circle(0 at var(--rx, 50%) var(--ry, 50%));
+}
+.ax-glass-reveal.is-on {
+  animation: ax-glass-circle 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ax-glass-circle {
+  to { clip-path: circle(150% at var(--rx, 50%) var(--ry, 50%)); }
+}
+@media (max-width: 860px) {
+  .ax-orb-grid, .ax-glass-layout { grid-template-columns: 1fr; }
+  .ax-orb-canvas { height: 52vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-glass-reveal.is-on { animation: none; clip-path: none; opacity: 0; }
+}

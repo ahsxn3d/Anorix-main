@@ -2,8 +2,7 @@
 import type { PublicConfig } from '@/lib/cms-types';
 /**
  * Menu header + 3-column Abhay Rohit curtain-slide full-screen editorial Menu:
- * - Fixed non-shifting header bar (Logo left, Sign in / Account + Contact + Menu right)
- * - Hovering Menu opens the fixed, non-shifting frosted-glass quick mega-menu below the header
+ * - Fixed non-shifting header bar (Logo left, Contact + Menu right)
  * - Clicking Menu slides down the opaque warm-cream (#fffde2) 3-column editorial curtain from the top edge
  *   and slides straight back up on × Close (curtain lift)
  */
@@ -15,56 +14,21 @@ import { ChamberMark } from '../site/ChamberMark';
 import { softNavigate } from '../site/navigate';
 import { lenisInstance } from '../SmoothScroll';
 import { useCursorTiltPreview, type TiltPreviewData } from '../site/CursorTiltPreview';
+import { MailLink } from '../site/MailLink';
+import type { DeploymentProduct } from '@/types';
+import { SoundDisc } from '../site/SoundDisc';
+import { workHref } from '@/data/studio-demos';
 import './menu-header.css';
 import './header-acct.css';
 
 const LINKS = [
   { href: '/', label: 'Home', note: 'Start here', img: '/menu/home.webp' },
-  { href: '/deployments', label: 'Work', note: 'Selected work', img: '/menu/work.webp' },
+  { href: '/work', label: 'Work', note: 'Selected work', img: '/menu/work.webp' },
   { href: '/pricing', label: 'Pricing', note: 'Clear starting prices', img: '/menu/pricing.webp' },
   { href: '/about', label: 'About', note: 'Who builds your site', img: '/menu/about.webp' },
   { href: '/contact', label: 'Contact', note: 'Tell me about your project', img: '/menu/contact.webp' },
 ];
 
-const SELECTED_PROJECTS = [
-  {
-    num: '01',
-    title: 'Founder Launch Site',
-    sub: 'Marketing · Next.js & 3D',
-    href: '/deployments',
-    img: '/portals/portal-main.jpg',
-  },
-  {
-    num: '02',
-    title: 'Client Portal & Billing',
-    sub: 'Web App · Auth & Stripe',
-    href: '/deployments',
-    img: '/studies/abhayrohit-com.jpg',
-  },
-  {
-    num: '03',
-    title: 'Interactive Product Stage',
-    sub: '3D Motion · WebGL',
-    href: '/deployments',
-    img: '/portals/portal-side-1.jpg',
-  },
-  {
-    num: '04',
-    title: 'Studio Editorial System',
-    sub: 'Brand & Typography',
-    href: '/deployments',
-    img: '/studies/ntch-design.jpg',
-  },
-  {
-    num: '05',
-    title: 'Direct Storefront Engine',
-    sub: 'Commerce · Custom Checkout',
-    href: '/deployments',
-    img: '/studies/strike-uno.jpg',
-  },
-];
-
-const FALLBACK_EMAIL = 'ahsxn3d@gmail.com';
 const FALLBACK_SOCIALS = [
   { label: 'WhatsApp', href: 'https://wa.me/923284992759' },
   { label: 'Fiverr', href: 'https://www.fiverr.com/ahsxn_dev' },
@@ -109,8 +73,7 @@ const SOCIAL_META: Record<string, TiltPreviewData> = {
 const isHere = (path: string, href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
 
-export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
-  const EMAIL = site?.contactEmail || FALLBACK_EMAIL;
+export const MenuHeader: React.FC<{ site?: PublicConfig; projects?: DeploymentProduct[] }> = ({ site, projects = [] }) => {
   const SOCIALS = site?.socialLinks?.length
     ? site.socialLinks.map((l) => ({ label: l.label, href: l.url }))
     : FALLBACK_SOCIALS.map((s) =>
@@ -120,28 +83,14 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
   const path = usePathname() || '/';
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [activeProject, setActiveProject] = useState(0);
   const [hoveredNav, setHoveredNav] = useState(-1);
   const [navThumbPos, setNavThumbPos] = useState({ x: 0, y: 0 });
-  const [me, setMe] = useState<{ initial: string; label: string; image?: string | null } | null>(null);
-
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const megaTimer = useRef<number>(0);
   const { bind: bindPreview, portal: previewPortal } = useCursorTiltPreview();
-
-  const openMega = () => {
-    if (open) return;
-    window.clearTimeout(megaTimer.current);
-    setMegaOpen(true);
-  };
-  const closeMegaSoon = () => {
-    window.clearTimeout(megaTimer.current);
-    megaTimer.current = window.setTimeout(() => setMegaOpen(false), 160);
-  };
 
   useEffect(() => {
     let last = window.scrollY;
@@ -154,7 +103,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
         if (Math.abs(y - last) > 6) {
           const hide = y > last && y > 120;
           setHidden(hide);
-          if (hide) setMegaOpen(false);
           last = y;
         }
       });
@@ -169,7 +117,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
   useEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('v6-menu-open', open);
-    if (open) setMegaOpen(false);
     try {
       if (open) lenisInstance?.stop?.();
       else lenisInstance?.start?.();
@@ -204,30 +151,11 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
 
   useEffect(() => {
     setOpen(false);
-    setMegaOpen(false);
     setHoveredNav(-1);
-  }, [path]);
-
-  useEffect(() => {
-    let live = true;
-    fetch('/api/auth/session', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((s: { user?: { name?: string | null; email?: string | null; image?: string | null } } | null) => {
-        if (!live) return;
-        const label = s?.user?.name || s?.user?.email || '';
-        setMe(s?.user ? { initial: label.trim().charAt(0), label, image: s.user.image || null } : null);
-      })
-      .catch(() => {
-        if (live) setMe(null);
-      });
-    return () => {
-      live = false;
-    };
   }, [path]);
 
   useEffect(
     () => () => {
-      window.clearTimeout(megaTimer.current);
       document.documentElement.classList.remove('v6-menu-open');
     },
     []
@@ -235,13 +163,19 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
 
   const go = (href: string) => {
     if (open) setOpen(false);
-    setMegaOpen(false);
     if (href === path) return;
     softNavigate(href, (h) => router.push(h));
   };
 
   const onContact = path === '/contact';
-  const currentProj = SELECTED_PROJECTS[activeProject] || SELECTED_PROJECTS[0];
+  const selected = projects.slice(0, 5).map((p, i) => ({
+    num: String(i + 1).padStart(2, '0'),
+    title: p.title,
+    sub: [p.category, (p.techStack || []).slice(0, 1).join('')].filter(Boolean).join(' · ') || 'Selected work',
+    href: workHref(p),
+    img: p.coverImageUrl || p.thumbnailUrl || p.thumbnail || '/menu/work.webp',
+  }));
+  const currentProj = selected[activeProject] || selected[0];
 
   const handleNavMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     setNavThumbPos({ x: e.clientX + 26, y: e.clientY - 46 });
@@ -264,52 +198,11 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
             <Wordmark />
           </Link>
           <div className="v6h-right">
-            {me ? (
-              <Link
-                href="/account"
-                className="r3-edge v6h-acct is-in"
-                aria-label={`Your account, signed in as ${me.label}`}
-                title="Your account"
-              >
-                {me.image ? (
-                  <span className="v6h-acct-i" aria-hidden="true">
-                    <img
-                      src={me.image}
-                      alt=""
-                      onError={() => setMe((cur) => (cur ? { ...cur, image: null } : cur))}
-                    />
-                  </span>
-                ) : me.initial ? (
-                  <span className="v6h-acct-i" aria-hidden="true">
-                    {me.initial}
-                  </span>
-                ) : (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 20.5c1.6-3.6 4.6-5.5 8-5.5s6.4 1.9 8 5.5" />
-                  </svg>
-                )}
-              </Link>
-            ) : (
-              <Link href="/sign-in" className="r3-edge v6h-pill v6h-signin" onClick={(e) => { e.preventDefault(); go('/sign-in'); }}>
-                <span className="v6h-pill-fill" aria-hidden="true" />
-                <span className="v6h-pill-txt">
-                  <span>Sign in</span>
-                  <span aria-hidden="true">Get in</span>
-                </span>
-              </Link>
-            )}
+            <SoundDisc />
             <Link
               href="/contact"
               className={`r3-edge v6h-pill ${onContact ? 'is-active' : ''}`}
+              aria-label="Contact"
               aria-current={onContact ? 'page' : undefined}
               onClick={(e) => {
                 e.preventDefault();
@@ -318,9 +211,9 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
             >
               <span className="v6h-pill-fill" aria-hidden="true" />
               <span className="v6h-dot" aria-hidden="true" />
-              <span className="v6h-pill-txt">
+              <span className="v6h-pill-txt" aria-hidden="true">
                 <span>Contact</span>
-                <span aria-hidden="true">{onContact ? 'You are here' : 'Say hello'}</span>
+                <span>{onContact ? 'You are here' : 'Say hello'}</span>
               </span>
             </Link>
             <button
@@ -330,10 +223,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
               aria-expanded={open}
               aria-controls="v6-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
-              onMouseEnter={openMega}
-              onMouseLeave={closeMegaSoon}
               onClick={() => {
-                setMegaOpen(false);
                 setOpen((o) => !o);
               }}
             >
@@ -346,58 +236,6 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
                 <i />
               </span>
             </button>
-          </div>
-        </div>
-
-        {/* Fixed, non-shifting frosted hover mega-menu below the header */}
-        <div
-          className={`v6h-mega ${megaOpen && !open ? 'is-open' : ''}`}
-          aria-hidden={!megaOpen || open}
-          onMouseEnter={openMega}
-          onMouseLeave={closeMegaSoon}
-        >
-          <div className="v6h-mega-head">
-            <span className="v6h-mega-eyebrow">Quick navigation</span>
-            <span className="v6h-mega-hint">Click Menu for full view</span>
-          </div>
-          <ul className="v6h-mega-list">
-            {LINKS.map((l, i) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className={`v6h-mega-link ${isHere(path, l.href) ? 'is-here' : ''}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    go(l.href);
-                  }}
-                >
-                  <span className="v6h-mega-num">0{i + 1}</span>
-                  <span className="v6h-mega-meta">
-                    <b>{l.label}</b>
-                    <small>{l.note}</small>
-                  </span>
-                  <span className="v6h-mega-arr" aria-hidden="true">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="v6h-mega-foot">
-            <span className="v6h-mega-status">
-              <i aria-hidden="true" />
-              Available for new builds
-            </span>
-            <Link
-              href="/account"
-              className="v6h-mega-client"
-              onClick={(e) => {
-                e.preventDefault();
-                go('/account');
-              }}
-            >
-              Client sign-in →
-            </Link>
           </div>
         </div>
       </header>
@@ -453,6 +291,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
                     href={l.href}
                     tabIndex={open ? 0 : -1}
                     className={`ax-curtain-link ${active ? 'is-here' : ''} ${hot ? 'is-hot' : ''}`}
+                    aria-label={l.label}
                     aria-current={active ? 'page' : undefined}
                     onMouseEnter={(e) => {
                       setHoveredNav(i);
@@ -466,29 +305,18 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
                     }}
                   >
                     <span className="ax-curtain-dot" aria-hidden="true" />
+                    <span className="ax-curtain-num" aria-hidden="true">0{i + 1}</span>
                     <span className="ax-curtain-label">{l.label}</span>
                   </Link>
                 );
               })}
-
-              <Link
-                href="/account"
-                tabIndex={open ? 0 : -1}
-                className="ax-curtain-client"
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('/account');
-                }}
-              >
-                Client sign-in <span aria-hidden="true">→</span>
-              </Link>
             </nav>
 
             {/* Middle Column: SELECTED PROJECTS with coral left-to-right strikethrough */}
             <section className="ax-curtain-projects" aria-label="Selected projects">
               <p className="ax-curtain-eyebrow">SELECTED PROJECTS</p>
               <ul className="ax-curtain-proj-list">
-                {SELECTED_PROJECTS.map((proj, idx) => {
+                {selected.map((proj, idx) => {
                   const isActive = activeProject === idx;
                   return (
                     <li key={proj.num}>
@@ -517,7 +345,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
             {/* Right Column: Large visual preview */}
             <aside className="ax-curtain-preview" aria-label="Project preview">
               <div className="ax-curtain-frame">
-                {SELECTED_PROJECTS.map((proj, idx) => (
+                {selected.map((proj, idx) => (
                   <img
                     key={proj.num}
                     src={proj.img}
@@ -529,15 +357,15 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
               </div>
               <div className="ax-curtain-caption">
                 <span className="ax-curtain-cap-left">
-                  {currentProj.num} — {currentProj.title}
+                  {currentProj ? `${currentProj.num} — ${currentProj.title}` : 'Selected work'}
                 </span>
                 <Link
-                  href="/deployments"
+                  href="/work"
                   tabIndex={open ? 0 : -1}
                   className="ax-curtain-cap-link"
                   onClick={(e) => {
                     e.preventDefault();
-                    go('/deployments');
+                    go('/work');
                   }}
                 >
                   View work →
@@ -586,13 +414,7 @@ export const MenuHeader: React.FC<{ site?: PublicConfig }> = ({ site }) => {
                   );
                 })}
               </ul>
-              <a
-                href={`mailto:${EMAIL}`}
-                tabIndex={open ? 0 : -1}
-                className="ax-curtain-email"
-              >
-                {EMAIL}
-              </a>
+              <MailLink className="ax-curtain-email" showAddress tabIndex={open ? 0 : -1} />
             </div>
           </div>
         </div>

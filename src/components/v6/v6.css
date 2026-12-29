@@ -61,7 +61,7 @@
 .v6-sc-filter { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--h5-padx); box-sizing: border-box; }
 .v6-chip { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ah-line); background: transparent; color: var(--ah-dim); font: 500 13px var(--ah-display); transition: all .35s var(--h5-ease); }
 .v6-chip sup { margin-left: 4px; opacity: .6; }
-.v6-chip:hover { color: var(--ah-cream); border-color: rgba(255, 253, 226, .4); transform: translateY(-1px); }
+.v6-chip:hover { color: var(--ah-cream); border-color: rgba(255, 253, 226, .4); transform: none; }
 .v6-chip.is-on { background: var(--ah-cream); color: var(--h5-ink); border-color: var(--ah-cream); }
 
 .v6-idx { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 4vw, 64px); padding: clamp(36px, 5vw, 64px) var(--h5-padx); box-sizing: border-box; align-items: start; }

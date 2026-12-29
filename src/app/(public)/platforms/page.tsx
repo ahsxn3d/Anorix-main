@@ -8,7 +8,7 @@ export const revalidate = 0;
 export async function generateMetadata() { return seoMetadata('/platforms'); }
 
 export default async function PublicPlatformsRoute() {
-  const items = await getPlatformsCms();
-  if (!items.some((p) => p.visible === true)) redirect('/'); // no live product to list
+  const items = (await getPlatformsCms()).filter((p) => p.visible === true);
+  if (!items.length) redirect('/'); // no live product to list
   return <PlatformsPage items={items} />;
 }

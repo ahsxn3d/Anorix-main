@@ -11,9 +11,9 @@ export function ChamberMark({
       viewBox="0 0 64 64"
       fill="none"
       role="img"
-      aria-label={`${title} — Chamber`}
+      aria-label={title}
     >
-      <title>{title + " — Chamber"}</title>
+      <title>{title}</title>
       <path fill="#D8D5B0" stroke="#0d1322" strokeWidth="0.32" strokeLinejoin="round" d="M 45.04 36.39 L 32.00 28.86 L 32.00 20.08 L 45.04 27.61 Z" />
       <path fill="#B3B089" stroke="#0d1322" strokeWidth="0.32" strokeLinejoin="round" d="M 32.00 28.86 L 18.96 36.39 L 18.96 27.61 L 32.00 20.08 Z" />
       <path fill="#FFFDE2" stroke="#0d1322" strokeWidth="0.32" strokeLinejoin="round" d="M 32.00 13.17 L 57.00 27.61 L 45.04 27.61 L 32.00 20.08 Z" />

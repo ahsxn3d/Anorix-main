@@ -92,9 +92,14 @@ export const SessionIntro: React.FC = () => {
     }
     ensureIntroFonts();
     setShow(true);
-    document.documentElement.classList.add('ah-intro-lock');
-    document.documentElement.classList.remove('ah-intro-pending');
-    document.body.style.overflow = 'hidden';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) {
+      document.documentElement.classList.add('ah-intro-lock');
+      document.documentElement.classList.remove('ah-intro-pending');
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.classList.remove('ah-intro-lock', 'ah-intro-pending');
+    }
     try {
       lenisInstance?.stop();
     } catch {

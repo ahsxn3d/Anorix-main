@@ -46,7 +46,7 @@ export default function SecurityPage() {
         {
           title: 'If something goes wrong',
           body: [
-            'If you find a security issue on anorix.dev, email ahsxn3d@gmail.com with enough detail for me to reproduce it. I will take it seriously and will not treat a good-faith report as a stunt.',
+            'If you find a security issue on anorix.dev, send the details through the contact form so I can reproduce it. I will take it seriously and will not treat a good-faith report as a stunt.',
           ],
         },
       ]}

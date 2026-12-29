@@ -199,11 +199,12 @@ export const CarePlansSection: React.FC<{ variant?: 'light' | 'dark' }> = ({ var
                   className={`r3-btn ${btnVariant} r3-btn--md ax-care-btn`}
                   onClick={() => pick(c.id)}
                   aria-pressed={on}
+                  aria-label={btnLabel}
                 >
                   <span className="r3-btn-fill" aria-hidden="true" />
-                  <span className="r3-btn-lbl">
+                  <span className="r3-btn-lbl" aria-hidden="true">
                     <span>{btnLabel}</span>
-                    <span aria-hidden="true">{btnLabel}</span>
+                    <span aria-hidden="true" data-dup={btnLabel} />
                   </span>
                   <span className="r3-btn-arr" aria-hidden="true">
                     <svg viewBox="0 0 16 16" width="14" height="14">
@@ -568,11 +569,12 @@ export const CheckoutSection: React.FC<{
             className="r3-btn r3-btn--solid r3-btn--lg ax-co-submit"
             onClick={submitCheckout}
             disabled={submitting}
+            aria-label={submitting ? 'Staging invoice…' : confirmed ? 'Invoice request locked ✓' : depositUsd > 0 ? `Lock slot · $${depositUsd.toLocaleString()} deposit` : 'Request custom invoice'}
           >
             <span className="r3-btn-fill" aria-hidden="true" />
-            <span className="r3-btn-lbl">
+            <span className="r3-btn-lbl" aria-hidden="true">
               <span>{submitting ? 'Staging invoice…' : confirmed ? 'Invoice request locked ✓' : depositUsd > 0 ? `Lock slot · $${depositUsd.toLocaleString()} deposit` : 'Request custom invoice'}</span>
-              <span aria-hidden="true">{submitting ? 'Staging invoice…' : confirmed ? 'Invoice request locked ✓' : depositUsd > 0 ? `Lock slot · $${depositUsd.toLocaleString()} deposit` : 'Request custom invoice'}</span>
+              <span aria-hidden="true" data-dup={submitting ? 'Staging invoice…' : confirmed ? 'Invoice request locked ✓' : depositUsd > 0 ? `Lock slot · $${depositUsd.toLocaleString()} deposit` : 'Request custom invoice'} />
             </span>
           </button>
 

@@ -124,7 +124,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         aria-label={`Inspect ${product.title}`}
       >
         <span className="ah-work-zoom">
-          <Image src={product.thumbnailUrl} alt={product.title} width={1200} height={900} sizes="(min-width: 900px) 46vw, 100vw" />
+          <Image src={product.thumbnailUrl} alt={product.title} width={1200} height={900} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
         </span>
         <span className="ah-work-top">
           <span className="ah-chip">{product.category}</span>

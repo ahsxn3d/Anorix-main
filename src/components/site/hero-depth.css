@@ -1,0 +1,149 @@
+/* Hero depth: night scene, dust, glass shards, clouds, and the scale-to-wipe exit. */
+
+.ah-home .ah-hero.r3-hero.ax-hd-run {
+  height: 240vh;
+  min-height: 240vh;
+  display: block;
+  overflow: visible;
+  padding: 0;
+}
+
+.ah-home .ah-hero.r3-hero.ax-hd-run > .ax-hd-pin {
+  position: sticky !important;
+  top: 0;
+  z-index: 2;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(108px, 14vh, 148px) var(--r3-px) clamp(18px, 2.6vh, 28px);
+  text-align: center;
+}
+
+.ah-home .r3-hero > .ax-hd-night,
+.ah-home .r3-hero > .ax-hd-dust,
+.ah-home .r3-hero > .ax-hd-clouds,
+.ah-home .r3-hero > .ax-hd-shards,
+.ax-hd-pin > .ax-hd-night,
+.ax-hd-pin > .ax-hd-dust,
+.ax-hd-pin > .ax-hd-clouds,
+.ax-hd-pin > .ax-hd-shards {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+  overflow: hidden;
+}
+
+.ax-hd-pin > .ax-hd-night,
+.ah-home .r3-hero > .ax-hd-night { z-index: 0 !important; }
+.ax-hd-pin > .ax-hd-dust,
+.ax-hd-pin > canvas.ah-hero-orb,
+.ah-home .r3-hero > .ax-hd-dust { z-index: 1 !important; }
+.ax-hd-pin > .ax-hd-clouds { z-index: 2 !important; }
+.ax-hd-pin > .r3-hero-in,
+.ax-hd-pin > .r3-hero-foot { position: relative; z-index: 3; }
+.ax-hd-pin > .ax-hd-shards { z-index: 4 !important; }
+
+.ax-hd-night-shot,
+.ax-hd-night-far,
+.ax-hd-night-near {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: translate3d(0, 0, 0) scale(1.15);
+  transform-origin: 50% 46%;
+  opacity: 0;
+}
+
+.ax-hd-night-shot { filter: blur(24px) brightness(0.35); }
+.ax-hd-night-far,
+.ax-hd-night-near {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
+.ax-hd-night.is-ready .ax-hd-night-shot { opacity: 1; }
+.ax-hd-night.is-baked .ax-hd-night-shot { opacity: 0; }
+.ax-hd-night.is-baked .ax-hd-night-far { opacity: 1; }
+
+.ax-hd-night-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 48% at 50% 46%, rgba(7, 11, 20, 0.18), rgba(7, 11, 20, 0.42) 72%, rgba(7, 11, 20, 0.62) 100%),
+    linear-gradient(180deg, rgba(8, 8, 8, 0.28), rgba(7, 11, 20, 0.08) 42%, rgba(7, 11, 20, 0.46));
+}
+
+.ax-hd-dust,
+.ax-hd-clouds { display: block; }
+
+.ax-hd-shard {
+  position: absolute;
+  width: 74px;
+  height: 108px;
+  border-radius: 18px 28px 16px 32px;
+  border: 1px solid rgba(255, 253, 226, 0.28);
+  background:
+    linear-gradient(145deg, rgba(255, 253, 226, 0.22), rgba(255, 253, 226, 0.02) 42%, rgba(8, 8, 8, 0.35)),
+    rgba(255, 253, 226, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 226, 0.28), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ax-hd-shard.is-coral {
+  border-color: rgba(255, 107, 76, 0.45);
+  background:
+    linear-gradient(160deg, rgba(255, 107, 76, 0.28), rgba(255, 107, 76, 0.04) 48%, rgba(8, 8, 8, 0.4)),
+    rgba(255, 107, 76, 0.05);
+}
+
+.ax-hd-shard.is-obsidian {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border-color: rgba(255, 253, 226, 0.16);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 253, 226, 0.28), rgba(8, 8, 8, 0.2) 42%, rgba(7, 11, 20, 0.72));
+}
+
+.r3-hero .r3-hero-h1 {
+  transform-origin: 50% 46%;
+  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .ah-home .ah-hero.r3-hero.ax-hd-run > .ax-hd-pin { padding-top: 104px; }
+  .ax-hd-shard { width: 46px; height: 68px; }
+  .ax-hd-shard.is-obsidian { width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-home .r3-hero.ax-hd-run {
+    height: auto;
+    min-height: 100svh;
+  }
+  .ax-hd-pin { position: relative; height: auto; min-height: 100svh; }
+  .ax-hd-night-shot,
+  .ax-hd-night-far,
+  .ax-hd-night-near {
+    transform: none;
+    will-change: auto;
+  }
+  .ax-hd-night-shot { filter: blur(24px) brightness(0.35); }
+  .ax-hd-night.is-baked .ax-hd-night-far { opacity: 1; }
+  .ax-hd-night-near { opacity: 0 !important; }
+  .ax-hd-dust,
+  .ax-hd-clouds,
+  .ax-hd-shards { display: none !important; }
+  .r3-hero .r3-hero-h1 { transform: none !important; }
+}

@@ -16,5 +16,12 @@ export default async function PublicHomePage() {
     getSiteConfig(),
     getPlatforms(),
   ]);
-  return <HomePage products={products} reviews={[]} tiers={tiers} faqs={faqs} hero={hero} services={services} site={site} platforms={platforms} isLoaded={true} />;
+  const publicPlatforms = platforms.filter((p) => p.visible === true);
+  const publicSite = {
+    ...site,
+    contactEmail: '',
+    otherSites: site.otherSites?.length ? site.otherSites : undefined,
+    portfolioUrl: site.portfolioUrl || undefined,
+  };
+  return <HomePage products={products} tiers={tiers} faqs={faqs} hero={hero} services={services} site={publicSite} platforms={publicPlatforms} isLoaded={true} />;
 }

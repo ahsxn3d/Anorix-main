@@ -12,7 +12,7 @@ export const DemoDetailPage: React.FC<{ demo: Demo; next?: Demo }> = ({ demo, ne
     <div className="ah-page v6-page v6-demo">
       <section className="v6-phero h5-sec">
         <div className="h5-wrap">
-          <p className="h5-kicker"><Link href="/deployments" className="v6-back">← Work</Link><i /><span className="v6-demo-tag">{concept ? 'Concept' : 'Demo'}</span></p>
+          <p className="h5-kicker"><Link href="/work" className="v6-back">← Work</Link><i /><span className="v6-demo-tag">{concept ? 'Concept' : 'Demo'}</span></p>
           <h1 className="v6-d1 v6-d1-sm">{demo.name}</h1>
           <div className="v6-phero-foot">
             <p className="h5-lead">{demo.desc}</p>

@@ -2,6 +2,7 @@ export type { ServiceItem, HomeHero, SiteLink, PublicConfig } from './cms-types'
 import type { ServiceItem, HomeHero, PublicConfig } from './cms-types';
 import prisma from "@/lib/prisma";
 import { DEMOS, demoProducts } from "@/data/demos";
+import { isPlaceholderProject, studioProducts } from "@/data/studio-demos";
 import { FAQ_FALLBACK } from "@/data/faqs";
 import { getTemplate, getTemplates as fileTemplates, type TemplateKit } from "@/data/templates";
 import type { DeploymentProduct, FAQItem } from "@/types";
@@ -26,9 +27,9 @@ export const HERO_FALLBACK = {
 };
 
 export const SERVICES_FALLBACK: ServiceItem[] = [
-  { title: "Marketing sites", description: "Landing pages and company sites with a clear story, sharp type and scroll motion that guides the eye.", points: ["Design in Figma", "Next.js build", "SEO basics", "Analytics"] },
+  { title: "Marketing sites", description: "Landing pages and company sites with a clear story, sharp type and scroll motion that guides the eye.", points: ["Custom UI in code", "Next.js build", "SEO basics", "Analytics"] },
   { title: "Dashboards", description: "Client areas, admin panels and internal tools: forms, auth and a database, built to be used every day.", points: ["Auth & roles", "CMS / admin", "Forms + DB", "Clean UI states"] },
-  { title: "Interactive 3D", description: "A live WebGL scene, product spin or motion piece that loads fast and holds 60fps on normal laptops.", points: ["Three.js / R3F", "Blender assets", "GSAP motion", "Perf pass"] },
+  { title: "Interactive 3D", description: "A live WebGL scene, product spin or motion piece that loads fast and holds 60fps on normal laptops.", points: ["Three.js / R3F", "WebGL & GLSL shaders", "GSAP motion", "Perf pass"] },
   { title: "Productized niche sites", description: "A fixed-price website package for one kind of business, with a clear scope and a set price.", points: ["Fixed price", "One niche", "Clear scope", "Launch-ready pages"] },
 ];
 
@@ -51,10 +52,14 @@ export const CONFIG_FALLBACK: PublicConfig = {
 export const SEO_FALLBACK: Record<string, { title: string; description: string; ogImage?: string | null }> = {
   "/": {
     title: "Anorix — Custom Websites & 3D",
-    description: "Anorix is the studio and parent system of Ahsan, a sixteen-year-old designer and developer. Custom websites with motion and 3D.",
+    description: "Anorix is the studio of Ahsan. Custom websites with motion and 3D.",
   },
+  "/work": { title: "Work · Anorix", description: "Interactive Anorix demos: Orb Lab, Magic Lens, and Glass Studio." },
+  "/demos/orb-lab": { title: "Orb Lab · Anorix", description: "An interactive 3D stage for the Anorix orb." },
+  "/demos/magic-lens": { title: "Magic Lens · Anorix", description: "Drag a lens across a wireframe to reveal the finished page." },
+  "/demos/glass-studio": { title: "Glass Studio · Anorix", description: "Switch brand systems and tune liquid glass on a live preview." },
   "/deployments": { title: "Work · Anorix", description: "Selected work by Ahsan. More of his own work will appear here as it is ready to show." },
-  "/about": { title: "About · Anorix", description: "I'm Ahsan, a sixteen year old designer and developer. I design and build websites with motion and 3D." },
+  "/about": { title: "About · Anorix", description: "I'm Ahsan, a designer and developer. I design and build websites with motion and 3D." },
   "/pricing": { title: "Pricing · Anorix", description: "Standard, Pro and Premium packages, with custom scopes quoted on request." },
   "/faq": { title: "FAQ · Anorix", description: "Straight answers about process, pricing and delivery." },
   "/contact": { title: "Start a project · Anorix", description: "Tell me what you need and get a fixed quote before any payment." },
@@ -87,8 +92,16 @@ function asLinks(value: unknown): Link[] {
 }
 
 /** Retired from the public site; the rows stay in the database but are never shown. */
-const isRetiredProject = (p: { slug?: string | null; title?: string | null; coverImageUrl?: string | null }) =>
-  /ustad/i.test(`${p.slug ?? ""} ${p.title ?? ""} ${p.coverImageUrl ?? ""}`);
+const isRetiredProject = (p: { slug?: string | null; title?: string | null; coverImageUrl?: string | null; liveUrl?: string | null; demoUrl?: string | null }) =>
+  /ustad/i.test(`${p.slug ?? ""} ${p.title ?? ""} ${p.coverImageUrl ?? ""}`)
+  || /ysuriadesign-co|yogi suria \(alt\)/i.test(`${p.slug ?? ""} ${p.title ?? ""}`)
+  || isPlaceholderProject(p);
+
+function withStudioDemos(list: DeploymentProduct[]): DeploymentProduct[] {
+  const demos = studioProducts();
+  const rest = list.filter((p) => !isRetiredProject(p) && !demos.some((d) => d.slug === p.slug));
+  return [...demos, ...rest];
+}
 
 function projectToProduct(row: {
   id: string;
@@ -180,13 +193,13 @@ export async function getPublishedProjects(): Promise<DeploymentProduct[]> {
         `SELECT id, slug, title, summary, coverUrl, galleryUrls, tags, liveUrl, githubUrl, year, client, category, kind, badge, isFeatured, isPublished, displayOrder
          FROM Project WHERE isPublished = 1 ORDER BY displayOrder ASC`,
       ).all() as Parameters<typeof projectToProduct>[0][];
-      return rows.map(projectToProduct).filter((x) => !isRetiredProject(x));
+      return withStudioDemos(rows.map(projectToProduct));
     }, demoProducts(), false);
   }
   return tryPrisma(async () => {
     const rows = await prisma.project.findMany({ where: { isPublished: true }, orderBy: { displayOrder: "asc" } });
-    const mapped = rows.map(projectToProduct).filter((x) => !isRetiredProject(x));
-    return rows.length ? mapped : demoProducts();
+    const mapped = rows.map(projectToProduct);
+    return rows.length ? withStudioDemos(mapped) : demoProducts();
   }, demoProducts());
 }
 
@@ -287,21 +300,21 @@ export async function getServices(): Promise<ServiceItem[]> {
         "SELECT title, description, points FROM SiteService WHERE visible = 1 ORDER BY displayOrder ASC",
       ).all() as { title: string; description: string; points: unknown }[];
       if (!rows.length) return SERVICES_FALLBACK;
-      return rows.map((row) => ({
+      return alignServices(rows.map((row) => ({
         title: row.title,
         description: row.description,
         points: parseJsonArray(row.points),
-      }));
+      })));
     }, SERVICES_FALLBACK);
   }
   return tryPrisma(async () => {
     const rows = await prisma.siteService.findMany({ where: { visible: true }, orderBy: { displayOrder: "asc" } });
     if (!rows.length) return SERVICES_FALLBACK;
-    return rows.map((row) => ({
+    return alignServices(rows.map((row) => ({
       title: row.title,
       description: row.description,
       points: parseJsonArray(row.points),
-    }));
+    })));
   }, SERVICES_FALLBACK);
 }
 
@@ -316,7 +329,7 @@ export async function readCmsTiers(): Promise<Tier[]> {
         "SELECT id, name, fromUsd, weeks, pitch, includes, recommended, ctaLabel FROM PricingPlan WHERE active = 1 AND id IN ('standard','pro','premium') ORDER BY sortOrder ASC",
       ).all() as Parameters<typeof rowToTier>[0][];
       const mapped = rows.map(rowToTier).filter((tier): tier is Tier => !!tier);
-      return mapped.length ? mapped : TIERS;
+      return alignTiers(mapped.length ? mapped : TIERS);
     }, TIERS);
   }
   return tryPrisma(async () => {
@@ -325,14 +338,73 @@ export async function readCmsTiers(): Promise<Tier[]> {
       orderBy: { sortOrder: "asc" },
     });
     const mapped = rows.map(rowToTier).filter((tier): tier is Tier => !!tier);
-    return mapped.length ? mapped : TIERS;
+    return alignTiers(mapped.length ? mapped : TIERS);
   }, TIERS);
+}
+
+function alignTiers(tiers: Tier[]): Tier[] {
+  const weeks: Record<string, string> = { standard: "2 to 3 weeks", pro: "4 to 6 weeks", premium: "8+ weeks" };
+  return tiers.map((tier) => {
+    const includes = tier.includes
+      .map((line) => line.replace(/Blender/gi, "Three.js / R3F"))
+      .filter((line) => !/30 days/i.test(line));
+    if (tier.id === "pro" && !includes.some((line) => /3D hero/i.test(line))) includes.push("One custom 3D hero scene");
+    includes.push("30 days of complimentary post-launch support");
+    return { ...tier, weeks: weeks[tier.id] || tier.weeks, includes };
+  });
 }
 
 const UNVERIFIED_FAQ = /escrow|lighthouse|\b100%|guarantee|99\.\d+%|60\s?fps\s+(lock|guarantee)/i;
 
 function honestFaqs(list: FAQItem[]): FAQItem[] {
   return list.filter((f) => !UNVERIFIED_FAQ.test(`${f.question} ${f.answer}`));
+}
+
+const TURNAROUND_COPY =
+  "Standard sites usually take 2–3 weeks, Pro 4–6 weeks, and Premium 8+ weeks. The exact timeline is written into the quote before we start.";
+const THREE_D_COPY =
+  "Standard is a marketing or web build with no 3D. Pro, from $3,000, includes one custom 3D hero scene. Standalone or custom 3D experiences are scoped per project. Scenes are built with Three.js / R3F / WebGL and GLSL shaders. If you already have assets, I can optimize and integrate them.";
+const SUPPORT_COPY =
+  "Standard, Pro, and Premium each include 30 days of complimentary post-launch support.";
+const PRICE_COPY =
+  "Starting prices are on the pricing page: Standard from $1,000, Pro from $3,000, and Premium from $7,000. Those are starting points. After a short call you get one fixed price for your exact scope.";
+
+function alignFaqs(list: FAQItem[]): FAQItem[] {
+  return list.map((f) => {
+    const q = f.question.toLowerCase();
+    let answer = f.answer
+      .replace(/\ba sixteen-year-old designer and developer\b/gi, "a designer and developer")
+      .replace(/\bsixteen-year-old\b/gi, "")
+      .replace(/\bsixteen year old\b/gi, "")
+      .replace(/full 3D pipeline in-house using Blender[^.]*\./gi, "I build 3D with Three.js / R3F / WebGL and GLSL shaders.")
+      .replace(/\bBlender\b/g, "Three.js / R3F");
+    if (/turnaround|how long|timeline|how long does/.test(q)) answer = TURNAROUND_COPY;
+    if (/3d model|3d pipeline|supply 3d|in-house/.test(q) || (/3d/.test(q) && /model|pipeline|blender|create/.test(q))) answer = THREE_D_COPY;
+    if (/post-launch|warranty|support and warranty|support do you/.test(q)) answer = SUPPORT_COPY;
+    if (/engagement rates|what does a site cost|standard project/.test(q) || (/rate|cost|price/.test(q) && /project|site|engagement/.test(q))) answer = PRICE_COPY;
+    return { ...f, answer: answer.replace(/\s{2,}/g, " ").trim() };
+  });
+}
+
+function alignServices(items: ServiceItem[]): ServiceItem[] {
+  return items.map((s) => ({
+    ...s,
+    points: s.points.map((p) => {
+      if (/design in figma/i.test(p)) return "Custom UI in code";
+      if (/blender/i.test(p)) return "WebGL & GLSL shaders";
+      return p;
+    }),
+  }));
+}
+
+function cleanSeoDescription(description: string) {
+  return description
+    .replace(/,?\s*a sixteen-year-old designer and developer/gi, "")
+    .replace(/I'm Ahsan, a sixteen year old designer and developer\.\s*/gi, "I'm Ahsan. ")
+    .replace(/\bsixteen-year-old\b/gi, "")
+    .replace(/\bsixteen year old\b/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 function rowToFaq(row: { id: string; category: string; question: string; answer: string; displayOrder?: number; isPublished?: number | boolean }): FAQItem {
@@ -347,13 +419,13 @@ function rowToFaq(row: { id: string; category: string; question: string; answer:
 }
 
 export async function getFaqs(): Promise<FAQItem[]> {
-  const fallback = honestFaqs(FAQ_FALLBACK);
+  const fallback = alignFaqs(honestFaqs(FAQ_FALLBACK));
   if (useLocalCms()) {
     return tryLocal((db) => {
       const rows = db.prepare(
         "SELECT id, category, question, answer, displayOrder, isPublished FROM FAQItem WHERE isPublished = 1 ORDER BY displayOrder ASC",
       ).all() as Parameters<typeof rowToFaq>[0][];
-      const list = honestFaqs(rows.map(rowToFaq));
+      const list = alignFaqs(honestFaqs(rows.map(rowToFaq)));
       return list.length ? list : fallback;
     }, fallback, true);
   }
@@ -362,7 +434,7 @@ export async function getFaqs(): Promise<FAQItem[]> {
       where: { isPublished: true },
       orderBy: { displayOrder: "asc" },
     });
-    const list = honestFaqs(raw.map(rowToFaq));
+    const list = alignFaqs(honestFaqs(raw.map(rowToFaq)));
     return list.length ? list : fallback;
   }, fallback);
 }
@@ -526,21 +598,23 @@ export async function getPageSeo(pathName: string) {
         | { title: string; description: string; ogImage: string | null }
         | undefined;
       if (!row) return fallback;
-      return { title: row.title, description: row.description, ogImage: row.ogImage };
+      return { title: row.title, description: cleanSeoDescription(row.description), ogImage: row.ogImage };
     }, fallback);
   }
   return tryPrisma(async () => {
     const row = await prisma.pageSeo.findUnique({ where: { path: pathName } });
     if (!row) return fallback;
-    return { title: row.title, description: row.description, ogImage: row.ogImage };
+    return { title: row.title, description: cleanSeoDescription(row.description), ogImage: row.ogImage };
   }, fallback);
 }
 
 export async function seoMetadata(pathName: string) {
   const seo = await getPageSeo(pathName);
+  const description = cleanSeoDescription(seo.description);
   return {
     title: seo.title,
-    description: seo.description,
-    openGraph: seo.ogImage ? { title: seo.title, description: seo.description, images: [seo.ogImage] } : { title: seo.title, description: seo.description },
+    description,
+    openGraph: seo.ogImage ? { title: seo.title, description, images: [seo.ogImage] } : { title: seo.title, description },
+    twitter: { card: "summary_large_image" as const, title: seo.title, description },
   };
 }

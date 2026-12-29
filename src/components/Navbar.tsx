@@ -34,7 +34,7 @@ const GROUPS: Group[] = [
     id: 'company',
     label: 'Company',
     links: [
-      { id: 'work', label: 'Work', href: '/deployments', blurb: 'Selected projects' },
+      { id: 'work', label: 'Work', href: '/work', blurb: 'Selected projects' },
       { id: 'about', label: 'About', href: '/about', blurb: 'Who builds Anorix' },
       { id: 'help', label: 'FAQ', href: '/faq', blurb: 'Common questions' },
       { id: 'contact', label: 'Contact', href: '/contact', blurb: 'Start a conversation' },

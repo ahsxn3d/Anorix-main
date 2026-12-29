@@ -33,6 +33,7 @@ export const CustomScopeCard: React.FC = () => {
         <p className="ax-custom-sub">
           Your own mix of pages, features, or timeline — tell me what you need and get one fixed quote before you pay.
         </p>
+        <p className="ax-custom-sub">$490 5-day Sprint / Custom Mini-Tools · $99–$150/mo Care Plan</p>
         <form className="ax-custom-form" onSubmit={handleSubmit}>
           <input
             type="text"

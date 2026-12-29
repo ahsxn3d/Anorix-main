@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { softNavigate } from '@/components/site/navigate';
 import { Page, DeploymentProduct, ReviewItem, HeroContent, FAQItem } from '../types';
@@ -11,6 +12,8 @@ import { Hero, Services, WorkRow, Plans, Brief } from '../components/v6/r3/Home'
 import { PlatformsBand } from '../components/v6/PlatformsBand';
 import { ScrollPhaseRail, HOME_PHASES } from '../components/site/ScrollPhaseRail';
 import { HeroMarquee } from '../components/site/HeroMarquee';
+const CoralTunnel = dynamic(() => import('../components/site/CoralTunnel').then((m) => m.CoralTunnel), { ssr: false });
+const PocketPhone = dynamic(() => import('../components/site/PocketPhone').then((m) => m.PocketPhone), { ssr: false });
 import { sound } from '../utils/audio';
 import { type Tier } from '../lib/pricing';
 import type { HomeHero, ServiceItem, PublicConfig } from '../lib/cms-types';
@@ -25,7 +28,7 @@ interface HomePageProps {
   setCurrentPage?: (page: Page) => void;
   onSelectProduct?: (product: DeploymentProduct) => void;
   products: DeploymentProduct[];
-  reviews: ReviewItem[];
+  reviews?: ReviewItem[];
   tiers: Tier[];
   faqs: FAQItem[];
   heroContent?: HeroContent;
@@ -67,6 +70,8 @@ export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroC
         </>
       ) : null}
       <WorkRow items={products || []} total={products?.length || 0} />
+      <CoralTunnel items={products || []} />
+      <PocketPhone items={products || []} />
       <PixelBand dir="in" />
       <Plans tiers={tiers} />
       <Faq faqs={faqs || []} onAll={() => go('/faq')} onAsk={() => go('/contact')} />

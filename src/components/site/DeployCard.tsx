@@ -31,7 +31,7 @@ export const DeployCard: React.FC<{ item: DeploymentProduct; index: number; tota
       <div className="ah-dc-in">
         <button type="button" className="ah-dc-media" onClick={() => onInspect(item)} aria-label={`Inspect ${item.title}`}>
           <span className="ah-dc-clip">
-            {img ? <Image src={img} alt={item.title} width={1376} height={860} sizes="(min-width: 900px) 58vw, 100vw" /> : null}
+            {img ? <Image src={img} alt={item.title} width={1376} height={860} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" /> : null}
           </span>
           <span className="ah-dc-badge">{item.category}</span>
         </button>

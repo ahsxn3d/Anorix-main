@@ -17,14 +17,24 @@ const ContactSchema = z.object({
   projectType: z.string().trim().max(80).optional().nullable(),
   budget: z.string().trim().max(80).optional().nullable(),
   timeline: z.string().trim().max(80).optional().nullable(),
-  message: z.string().trim().min(1).max(4000),
+  message: z.string().trim().min(1).max(2000),
   sourcePage: z.string().trim().max(300).optional().nullable(),
   thanksFrom: z.enum(['brief', 'contact']).optional(),
+  website: z.string().max(200).optional().nullable(),
 });
 
 function realDatabaseUrl() {
   const url = process.env.DATABASE_URL || '';
   return Boolean(url) && !url.includes('username:password');
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /** Optional Resend send. No SDK and no key required to run the site. */
@@ -41,6 +51,17 @@ async function sendResend(input: {
   if (!key) return false;
   const to = process.env.CONTACT_INBOX || 'ahsxn3d@gmail.com';
   const from = process.env.RESEND_FROM || 'Anorix <onboarding@resend.dev>';
+  const text = [
+    `Name: ${input.name}`,
+    `Email: ${input.email}`,
+    `Type: ${input.projectType}`,
+    `Budget: ${input.budget}`,
+    `Timeline: ${input.timeline}`,
+    `Source: ${input.sourcePage || '—'}`,
+    '',
+    input.message,
+  ].join('\n');
+  const html = `<pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${escapeHtml(text)}</pre>`;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -49,16 +70,8 @@ async function sendResend(input: {
       to: [to],
       reply_to: input.email,
       subject: `Anorix brief${input.name && input.name !== 'Anonymous' ? ` from ${input.name}` : ''}`,
-      text: [
-        `Name: ${input.name}`,
-        `Email: ${input.email}`,
-        `Type: ${input.projectType}`,
-        `Budget: ${input.budget}`,
-        `Timeline: ${input.timeline}`,
-        `Source: ${input.sourcePage || '—'}`,
-        '',
-        input.message,
-      ].join('\n'),
+      text,
+      html,
     }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}`);
@@ -71,7 +84,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const rl = rateLimit(`contact:${clientIp(req)}`, 5, 60_000);
+  const rl = rateLimit(`contact:${clientIp(req)}`, 3, 10 * 60_000);
   if (!rl.ok) {
     return NextResponse.json(
       { success: false, error: 'Too many requests. Try again shortly.' },
@@ -94,12 +107,15 @@ export async function POST(req: NextRequest) {
     );
   }
   const d = parsed.data;
+  if ((d.website || '').trim()) {
+    return NextResponse.json({ success: true });
+  }
   // When signed in, store the session email so the brief can be listed
   // on /account without a customerId column (none exists; no migration).
   const me = await currentCustomer();
 
   const payload = {
-    name: d.name || me?.name || 'Anonymous',
+    name: (d.name || '').trim() || me?.name || 'Anonymous',
     email: me?.email || d.email,
     company: d.company || '',
     projectType: d.projectType || 'General Inquiry',

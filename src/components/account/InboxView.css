@@ -458,7 +458,7 @@
   pointer-events: none;
 }
 .cd-inbox-sent svg { display: block; }
-body[data-cd-theme="cream"] .cd-inbox-sent { color: #051236; }
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-sent { color: #051236; }
 .cd-inbox-composer .r3-btn,
 .cd-inbox-composer .r3-btn:hover,
 .cd-inbox-composer .r3-btn:active,
@@ -547,66 +547,66 @@ body[data-cd-theme="cream"] .cd-inbox-sent { color: #051236; }
 }
 
 /* Solid: opaque panes already come from .ax-glass. Keep bubbles and chips solid too. */
-body[data-cd-theme="solid"] .cd-inbox-bubble,
-body[data-cd-theme="solid"] .cd-inbox-filechip,
-body[data-cd-theme="solid"] .cd-inbox-chip {
+:is(html,body)[data-cd-theme="solid"] .cd-inbox-bubble,
+:is(html,body)[data-cd-theme="solid"] .cd-inbox-filechip,
+:is(html,body)[data-cd-theme="solid"] .cd-inbox-chip {
   background: #051236;
   border-color: rgba(255, 253, 226, .14);
 }
-body[data-cd-theme="solid"] .cd-inbox-msg.is-me .cd-inbox-bubble {
+:is(html,body)[data-cd-theme="solid"] .cd-inbox-msg.is-me .cd-inbox-bubble {
   background: #10174b;
   border-color: rgba(255, 253, 226, .18);
 }
-body[data-cd-theme="solid"] .cd-inbox-row.is-on {
+:is(html,body)[data-cd-theme="solid"] .cd-inbox-row.is-on {
   background: rgba(16, 23, 75, .72);
   box-shadow: inset 0 1px 0 rgba(255, 253, 226, .12);
 }
 
 /* Cream: navy text, paper chips, no leftover light-on-dark. */
-body[data-cd-theme="cream"] .cd-inbox-banner {
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-banner {
   color: #051236;
   background: rgba(255, 107, 76, .14);
   border-color: rgba(255, 107, 76, .4);
 }
-body[data-cd-theme="cream"] .cd-inbox-row:hover { color: #051236; background: rgba(5, 18, 54, .06); }
-body[data-cd-theme="cream"] .cd-inbox-row.is-on {
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-row:hover { color: #051236; background: rgba(5, 18, 54, .06); }
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-row.is-on {
   color: #051236;
   background: rgba(5, 18, 54, .1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
 }
-body[data-cd-theme="cream"] .cd-inbox-back { color: #051236; }
-body[data-cd-theme="cream"] .cd-inbox-back:hover { background: rgba(5, 18, 54, .06); }
-body[data-cd-theme="cream"] .cd-inbox-bubble,
-body[data-cd-theme="cream"] .cd-inbox-filechip,
-body[data-cd-theme="cream"] .cd-inbox-chip {
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-back { color: #051236; }
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-back:hover { background: rgba(5, 18, 54, .06); }
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-bubble,
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-filechip,
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-chip {
   color: #051236;
   background: rgba(5, 18, 54, .06);
   border-color: rgba(5, 18, 54, .14);
 }
-body[data-cd-theme="cream"] .cd-inbox-msg.is-me .cd-inbox-bubble {
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-msg.is-me .cd-inbox-bubble {
   background: rgba(5, 18, 54, .1);
   border-color: rgba(5, 18, 54, .18);
 }
-body[data-cd-theme="cream"] .cd-inbox-textarea { color: #051236; }
-body[data-cd-theme="cream"] .cd-inbox-box {
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-textarea { color: #051236; }
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-box {
   background: rgba(5, 18, 54, .06);
   border-color: rgba(5, 18, 54, .16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
 }
-body[data-cd-theme="cream"] .cd-inbox-box:focus-within { border-color: rgba(5, 18, 54, .32); }
-body[data-cd-theme="cream"] .cd-inbox-tool {
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-box:focus-within { border-color: rgba(5, 18, 54, .32); }
+:is(html,body)[data-cd-theme="cream"] .cd-inbox-tool {
   color: #051236;
   background: rgba(5, 18, 54, .04);
   border-color: rgba(5, 18, 54, .18);
 }
-body[data-cd-theme="solid"] .cd-inbox-box {
+:is(html,body)[data-cd-theme="solid"] .cd-inbox-box {
   background: #10174b;
   border-color: rgba(255, 253, 226, .16);
   box-shadow: none;
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
 }
-body[data-cd-theme="solid"] .cd-inbox-tool {
+:is(html,body)[data-cd-theme="solid"] .cd-inbox-tool {
   background: rgba(255, 253, 226, .04);
   border-color: rgba(255, 253, 226, .18);
 }
@@ -1003,15 +1003,15 @@ body[data-cd-theme="solid"] .cd-inbox-tool {
 /* ===== Dec 15 fix 1: real inbox matches the approved preview glass =====
    globals.css "round 2: performance" turns backdrop-filter off for every .ah-site descendant, so the inbox panes,
    cards and rail hover card lost their frost. Restore the site Glass blur on the Glass theme only (Solid and Cream unchanged). */
-body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .cd .cd-inbox .ax-glass {
+html:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .cd .cd-inbox .ax-glass {
   -webkit-backdrop-filter: blur(28px) saturate(1.7) !important;
           backdrop-filter: blur(28px) saturate(1.7) !important;
 }
-body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .cd .cd-inbox .cd-inbox-box {
+html:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .cd .cd-inbox .cd-inbox-box {
   -webkit-backdrop-filter: blur(16px) saturate(1.4) !important;
           backdrop-filter: blur(16px) saturate(1.4) !important;
 }
-body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .tr-card {
+html:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .tr-card {
   -webkit-backdrop-filter: blur(80px) saturate(1.6) !important;
           backdrop-filter: blur(80px) saturate(1.6) !important;
 }
@@ -1055,7 +1055,7 @@ body:not([data-cd-theme="solid"]):not([data-cd-theme="cream"]) .tr-card {
 .cd-attach-note { margin: 4px 0 0; padding: 8px 12px 4px; border-top: 1px solid rgba(255, 253, 226, .12); font-size: 11.5px; line-height: 1.35; color: var(--ah-dim, rgba(255, 253, 226, .62)); }
 @media (prefers-reduced-motion: reduce) { .cd-attach-menu { animation: none; } }
 @media (max-width: 480px) { .cd-attach { order: 0; } }
-body[data-cd-theme="solid"] .cd-attach-menu { background: #0b1a45; }
-body[data-cd-theme="cream"] .cd-attach-menu { background: rgba(255, 253, 246, .94); }
-body[data-cd-theme="cream"] .cd-attach-menu button { color: #051236; }
-body[data-cd-theme="cream"] .cd-attach-menu button em, body[data-cd-theme="cream"] .cd-attach-note { color: rgba(5, 18, 54, .62); }
+:is(html,body)[data-cd-theme="solid"] .cd-attach-menu { background: #0b1a45; }
+:is(html,body)[data-cd-theme="cream"] .cd-attach-menu { background: rgba(255, 253, 246, .94); }
+:is(html,body)[data-cd-theme="cream"] .cd-attach-menu button { color: #051236; }
+:is(html,body)[data-cd-theme="cream"] .cd-attach-menu button em, :is(html,body)[data-cd-theme="cream"] .cd-attach-note { color: rgba(5, 18, 54, .62); }

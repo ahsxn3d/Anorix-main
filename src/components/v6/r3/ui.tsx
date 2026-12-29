@@ -29,11 +29,11 @@ export const Btn: React.FC<Common & ({ href: string; onClick?: never; type?: nev
   const { label, variant, arrow, className, size = 'md', cursor } = p;
   if (p.href) {
     const ext = /^https?:|^mailto:/.test(p.href);
-    if (ext) return <a href={p.href} className={cls(variant, size, className)} data-cursor={cursor} target={p.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"><Inner label={label} arrow={arrow} /></a>;
-    return <Link href={p.href} className={cls(variant, size, className)} data-cursor={cursor}><Inner label={label} arrow={arrow} /></Link>;
+    if (ext) return <a href={p.href} className={cls(variant, size, className)} data-cursor={cursor} aria-label={label} target={p.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"><Inner label={label} arrow={arrow} /></a>;
+    return <Link href={p.href} className={cls(variant, size, className)} data-cursor={cursor} aria-label={label}><Inner label={label} arrow={arrow} /></Link>;
   }
   return (
-    <button type={p.type || 'button'} className={cls(variant, size, className)} onClick={p.onClick} data-cursor={cursor} disabled={p.disabled}>
+    <button type={p.type || 'button'} className={cls(variant, size, className)} onClick={p.onClick} data-cursor={cursor} disabled={p.disabled} aria-label={label}>
       <Inner label={label} arrow={arrow} />
     </button>
   );

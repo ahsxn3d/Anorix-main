@@ -9,6 +9,7 @@ import { Btn, Split } from '../components/v6/r3/ui';
 import { PixelBand } from '../components/home5/PixelBand';
 import { ScrollPhaseRail, WORK_PHASES } from '../components/site/ScrollPhaseRail';
 import { sound } from '../utils/audio';
+import { workHref } from '../data/studio-demos';
 import '../components/home5/home5.css';
 
 interface DeploymentsPageProps {
@@ -22,18 +23,12 @@ export const DeploymentsPage: React.FC<DeploymentsPageProps> = ({ products, onSe
   const open = (p: DeploymentProduct) => {
     sound.playPageSwitch();
     if (onSelectProduct) onSelectProduct(p);
-    else softNavigate(`/project/${p.slug}`, (h) => router.push(h));
+    else softNavigate(workHref(p), (h) => router.push(h));
   };
   const stacks = Array.from(new Set(products.flatMap((p) => p.techStack || [])));
-  const demoCount = products.filter((p) => String(p.category).toLowerCase() === 'demo').length;
+  const demoCount = products.filter((p) => /demo/i.test(String(p.category))).length;
   const ownCount = products.length - demoCount;
-  const intro = demoCount === 0
-    ? (products.length === 1
-      ? 'This is my own work. More projects will appear here when they are ready to show.'
-      : 'Selected work I designed and built. More will appear here as it is ready to show.')
-    : (ownCount
-      ? 'My own work, plus a few public sites I study, clearly tagged as demos. Other people’s designs are not sold as mine.'
-      : 'These are public sites I study and rebuild ideas from, shown as placeholders until more of my own work is ready to publish. Each demo links to the original.');
+  const intro = 'Interactive demos I designed and built for Anorix. Open one and use it.';
 
   return (
     <div className="ah-page v6-page r3-page r3-workpage">

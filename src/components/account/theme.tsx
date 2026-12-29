@@ -28,12 +28,13 @@ export function applyAccountTheme(theme: AccountTheme | null) {
   if (typeof document === 'undefined') return;
   const site = document.querySelector('.ah-site');
   if (!theme) {
-    document.body.removeAttribute('data-cd-theme');
+    document.documentElement.removeAttribute('data-cd-theme');
+    document.body?.removeAttribute('data-cd-theme');
     site?.removeAttribute('data-cd-theme');
-    
     return;
   }
-  document.body.setAttribute('data-cd-theme', theme);
+  document.documentElement.setAttribute('data-cd-theme', theme);
+  document.body?.setAttribute('data-cd-theme', theme);
   site?.setAttribute('data-cd-theme', theme);
 }
 

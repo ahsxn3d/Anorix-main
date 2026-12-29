@@ -48,7 +48,7 @@ export default function RefundsPage() {
         {
           title: 'Disputes & direct resolution',
           body: [
-            'If something in a delivered milestone does not match the agreed scope, I fix it directly at no extra charge before final sign-off. Reach me anytime at ahsxn3d@gmail.com.',
+            'If something in a delivered milestone does not match the agreed scope, I fix it directly at no extra charge before final sign-off. Reach me anytime through the contact form.',
           ],
         },
       ]}

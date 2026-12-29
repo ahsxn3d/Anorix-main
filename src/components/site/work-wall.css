@@ -1,0 +1,131 @@
+/* Selected Work: stacked cards fan into a curved wall. Brief-maker palette. */
+
+.r3-work.ax-wall-run {
+  height: 250vh;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.r3-work.ax-wall-run > .ax-wall-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+  padding-top: 88px;
+}
+
+.ax-wall-head { width: 100%; }
+.ax-wall-head .r3-work-head { margin-bottom: 8px; }
+
+.ax-wall-stage {
+  position: relative;
+  min-height: 0;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.ax-wall-index {
+  position: absolute;
+  left: clamp(16px, 4vw, 56px);
+  top: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(-50%);
+}
+
+.ax-wall-index button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: rgba(255, 253, 226, 0.55);
+  font: 600 13px/1.2 var(--r3-sans, "Inter Tight", sans-serif);
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  transform: none;
+}
+
+.ax-wall-index button.is-on,
+.ax-wall-index button:hover,
+.ax-wall-index button:focus-visible {
+  color: #ff6b4c;
+  transform: none;
+}
+
+.ax-wall-cards { position: absolute; inset: 0; }
+
+.ax-wall-card {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(270px, 24vw);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.ax-wall-card .r3-wcard {
+  width: 100%;
+  min-height: 320px;
+  background: rgba(255, 253, 226, 0.035);
+  border: 1px solid rgba(255, 253, 226, 0.09);
+}
+
+.ax-wall-card .r3-wcard-hit { transform: none; }
+
+.ax-wall-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #070b14 0%, transparent 14%, transparent 86%, #070b14 100%),
+    linear-gradient(180deg, rgba(7, 11, 20, 0.2), transparent 18%, transparent 82%, rgba(7, 11, 20, 0.45));
+  z-index: 3;
+}
+
+.ax-wall-flow { padding: 0 0 48px; }
+.ax-wall-flow .ax-wall-index {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  transform: none;
+  padding: 0 clamp(16px, 4vw, 56px) 12px;
+}
+
+.ax-wall-swipe {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 8px 16px 18px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ax-wall-swipe .ax-wall-card,
+.ax-wall-flow .ax-wall-card {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  flex: 0 0 min(78vw, 320px);
+  scroll-snap-align: start;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.ax-wall-swipe .ax-wall-card.is-out,
+.ax-wall-flow .ax-wall-card.is-out {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r3-work.ax-wall-run { height: auto; }
+  .ax-wall-pin { position: relative; height: auto; }
+}

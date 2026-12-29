@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { FAQItem, FaqHeaderConfig, Page } from '../types';
 import { Btn, Split } from '../components/v6/r3/ui';
+import { MailLink } from '../components/site/MailLink';
 import { PixelBand } from '../components/home5/PixelBand';
 import '../components/home5/home5.css';
 
@@ -46,7 +47,7 @@ export const FAQPage: React.FC<FAQPageProps> = ({ faqs }) => {
               <p className="r3-ask-p">Send a message and get a straight answer, usually with a rough price.</p>
               <div className="r3-ask-acts">
                 <Btn href="/contact" label="Ask me" variant="solid" arrow cursor="Ask" />
-                <a className="r3-textlink" href="mailto:ahsxn3d@gmail.com">ahsxn3d@gmail.com</a>
+                <MailLink className="r3-textlink" showAddress />
               </div>
             </div>
           </aside>

@@ -42,15 +42,20 @@ export const Intro: React.FC = () => {
     const q = sp.get('intro');
     let seen = false;
     try { seen = sessionStorage.getItem(FLAG) === '1'; } catch {}
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (q === '1' || q === 'wind' || q === 'water' || q === 'ice' || q === 'home-areas') {
       setShow(true);
       setIdx(0);
       setDoneGreeting(false);
       setGateVisible(false);
-      html.classList.add('ah-intro-lock');
-      html.classList.remove('ah-intro-pending');
-      document.body.style.overflow = 'hidden';
-      try { lenisInstance?.stop(); } catch {}
+      if (!reduce) {
+        html.classList.add('ah-intro-lock');
+        html.classList.remove('ah-intro-pending');
+        document.body.style.overflow = 'hidden';
+        try { lenisInstance?.stop(); } catch {}
+      } else {
+        html.classList.remove('ah-intro-lock', 'ah-intro-pending');
+      }
       return;
     }
     if (seen || path.startsWith('/account') || path.startsWith('/dev') || path.startsWith('/sign-')) {
@@ -62,10 +67,14 @@ export const Intro: React.FC = () => {
     setIdx(0);
     setDoneGreeting(false);
     setGateVisible(false);
-    html.classList.add('ah-intro-lock');
-    html.classList.remove('ah-intro-pending');
-    document.body.style.overflow = 'hidden';
-    try { lenisInstance?.stop(); } catch {}
+    if (!reduce) {
+      html.classList.add('ah-intro-lock');
+      html.classList.remove('ah-intro-pending');
+      document.body.style.overflow = 'hidden';
+      try { lenisInstance?.stop(); } catch {}
+    } else {
+      html.classList.remove('ah-intro-lock', 'ah-intro-pending');
+    }
   }, [path]);
 
   useEffect(() => {
@@ -171,24 +180,26 @@ export const Intro: React.FC = () => {
               type="button"
               tabIndex={gateVisible ? 0 : -1}
               className="r3-btn r3-btn--ghost ax-greet-btn"
+              aria-label="Continue with sound"
               onClick={() => choose(true)}
             >
               <span className="r3-btn-fill" aria-hidden="true" />
-              <span className="r3-btn-lbl">
+              <span className="r3-btn-lbl" aria-hidden="true">
                 <span>Continue with sound</span>
-                <span aria-hidden="true">Continue with sound</span>
+                <span aria-hidden="true" data-dup="Continue with sound" />
               </span>
             </button>
             <button
               type="button"
               tabIndex={gateVisible ? 0 : -1}
               className="r3-btn r3-btn--ghost ax-greet-btn"
+              aria-label="Continue silently"
               onClick={() => choose(false)}
             >
               <span className="r3-btn-fill" aria-hidden="true" />
-              <span className="r3-btn-lbl">
+              <span className="r3-btn-lbl" aria-hidden="true">
                 <span>Continue silently</span>
-                <span aria-hidden="true">Continue silently</span>
+                <span aria-hidden="true" data-dup="Continue silently" />
               </span>
             </button>
           </div>

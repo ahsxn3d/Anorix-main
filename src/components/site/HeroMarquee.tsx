@@ -80,19 +80,24 @@ export const HeroMarquee: React.FC = () => {
     <div className="ax-hmq" aria-label="Services and technologies">
       <div className="ax-hmq-fade">
         <div className="ax-hmq-track">
-          {[...ITEMS, ...ITEMS].map((item, idx) => (
+          {[...ITEMS, ...ITEMS].map((item, idx) => {
+            const dup = idx >= ITEMS.length;
+            return (
             <React.Fragment key={`${item.label}-${idx}`}>
               <button
                 type="button"
                 className={`ax-hmq-item ${item.serif ? 'is-serif' : 'is-sans'}`}
+                aria-hidden={dup || undefined}
+                tabIndex={dup ? -1 : undefined}
                 {...bind(item.preview)}
               >
                 {item.icon}
                 <span className="ax-hmq-label">{item.label}</span>
               </button>
-              <span className="ax-hmq-sep" aria-hidden="true">/</span>
+              <span className="ax-hmq-sep" aria-hidden="true"> / </span>
             </React.Fragment>
-          ))}
+            );
+          })}
         </div>
       </div>
       {portal}

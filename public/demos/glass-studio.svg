@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Glass Studio">
+  <rect width="1200" height="800" fill="#121212"/>
+  <rect x="180" y="180" width="460" height="440" rx="32" fill="#fffde2" opacity="0.1" stroke="#fffde2" stroke-opacity="0.4" stroke-width="3"/>
+  <rect x="560" y="240" width="460" height="360" rx="32" fill="#ff6b4c" opacity="0.2" stroke="#ff6b4c" stroke-opacity="0.55" stroke-width="3"/>
+</svg>

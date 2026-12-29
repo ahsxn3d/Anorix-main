@@ -1,7 +1,6 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './scroll-phase-rail.css';
-import { AuthSmoke } from './AuthSmoke';
 
 export interface ScrollPhaseItem {
   id: string;
@@ -46,130 +45,34 @@ export const CONTACT_PHASES: ScrollPhaseItem[] = [
   { id: 'next', num: '03', label: 'Next steps', selector: '.r4-next' },
 ];
 
-/** Builds a compact smooth vertical S-curve weaving through each phase dot (mini Journey timeline curve). */
-function buildCurvePath(count: number, rowH: number): { d: string; height: number; xs: number[] } {
-  if (count <= 1) return { d: 'M 14 14 L 14 14', height: 28, xs: [14] };
-  const padY = 14;
-  const xs = Array.from({ length: count }, (_, i) => (i % 2 === 0 ? 18 : 15));
-  const ys = Array.from({ length: count }, (_, i) => padY + i * rowH);
-  let d = `M ${xs[0]} ${ys[0]}`;
-  for (let i = 0; i < count - 1; i++) {
-    const x0 = xs[i];
-    const y0 = ys[i];
-    const x1 = xs[i + 1];
-    const y1 = ys[i + 1];
-    const midY = (y0 + y1) / 2;
-    d += ` C ${x0} ${midY}, ${x1} ${midY}, ${x1} ${y1}`;
+type Pt = { x: number; y: number };
+
+function loopPath(points: Pt[]) {
+  if (points.length < 2) return '';
+  let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    const dy = b.y - a.y;
+    const swing = i % 2 === 0 ? -15 : 15;
+    const midY = a.y + dy * 0.5;
+    d += ` C ${(a.x + swing).toFixed(2)} ${(a.y + dy * 0.28).toFixed(2)}, ${(a.x + swing).toFixed(2)} ${(midY - 4).toFixed(2)}, ${a.x.toFixed(2)} ${midY.toFixed(2)}`;
+    d += ` C ${(a.x - swing).toFixed(2)} ${(midY + 4).toFixed(2)}, ${(b.x - swing).toFixed(2)} ${(b.y - dy * 0.28).toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
   }
-  return { d, height: ys[count - 1] + padY, xs };
+  return d;
 }
-
-/**
- * Puffy scalloped cloud backplate (Ahsan's drawing, 22 Dec): a half-cloud emerging from the right
- * viewport edge, built as the union of 7 overlapping round puffs fitted to the drawing (top big puff,
- * small puff, two medium puffs, largest lower-middle puff, transitional puff, bottom big puff), with
- * crisp cusps where neighbouring puffs meet. True elliptical SVG arcs (circles stretched to the plate).
- * Widest puff ~108px from the right edge inside a 110px plate. Filled with the Hero Wand gradient.
- */
-const CLOUD_PUFFS: [number, number, number][] = [
-  [0.070000, 0.150000, 0.125000], // large top puff
-  [0.150000, 0.255000, 0.060000], // small puff
-  [0.175000, 0.355000, 0.095000], // medium puff
-  [0.165000, 0.445000, 0.056000], // small puff
-  [0.140000, 0.610000, 0.155000], // largest lower-middle puff
-  [0.120000, 0.780000, 0.088000], // medium puff
-  [0.020000, 0.895000, 0.098000], // medium-small bottom puff
-];
-const CLOUD_MAX_LEFT = 0.295000;
-
-function buildPlatePath(count: number, rowH: number): { fill: string; edge: string; w: number; h: number; topPad: number } {
-  const W = 110;
-  const pad = 2;
-  const topPad = 50;
-  const botPad = 56;
-  const n = Math.max(1, count);
-  const h = topPad + 28 + (n - 1) * rowH + botPad;
-  const f = (v: number) => Math.round(v * 100) / 100;
-  type P = [number, number];
-  const sx = (W - pad) / CLOUD_MAX_LEFT;
-  const X = (d: number) => W - d * sx;
-  const Y = (v: number) => v * h;
-  const cs = CLOUD_PUFFS;
-
-  const isect = (a: [number, number, number], b: [number, number, number]): P[] | null => {
-    const [x1, y1, r1] = a;
-    const [x2, y2, r2] = b;
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const d = Math.hypot(dx, dy);
-    if (d > r1 + r2 || d < Math.abs(r1 - r2) || d === 0) return null;
-    const aa = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
-    const hh = Math.sqrt(Math.max(0, r1 * r1 - aa * aa));
-    const xm = x1 + (aa * dx) / d;
-    const ym = y1 + (aa * dy) / d;
-    return [
-      [xm + (hh * dy) / d, ym - (hh * dx) / d],
-      [xm - (hh * dy) / d, ym + (hh * dx) / d],
-    ];
-  };
-  const insideOther = (p: P, skip: number[]) =>
-    cs.some(([cx, cy, r], j) => !skip.includes(j) && Math.hypot(p[0] - cx, p[1] - cy) < r - 1e-6);
-  const wallPts = ([cx, cy, r]: [number, number, number]): P[] => {
-    const dy = Math.sqrt(Math.max(0, r * r - cx * cx));
-    return [
-      [0, cy - dy],
-      [0, cy + dy],
-    ];
-  };
-
-  const start = wallPts(cs[0])[0];
-  const end = wallPts(cs[cs.length - 1])[1];
-  const trans: P[] = [];
-  for (let i = 0; i < cs.length - 1; i++) {
-    const pts = isect(cs[i], cs[i + 1]) || [];
-    const cand = pts.filter((p) => !insideOther(p, [i, i + 1])).sort((p, q) => q[0] - p[0]);
-    trans.push(cand[0] || pts[0]);
-  }
-  const chain: P[] = [start, ...trans, end];
-
-  const arc = (c: [number, number, number], p0: P, p1: P): string => {
-    const [cx, cy, r] = c;
-    const a0 = Math.atan2(p0[1] - cy, p0[0] - cx);
-    const a1 = Math.atan2(p1[1] - cy, p1[0] - cx);
-    const TAU = Math.PI * 2;
-    const sPos = (a1 - a0 + TAU) % TAU;
-    const sNeg = (a0 - a1 + TAU) % TAU;
-    const mPos = a0 + sPos / 2;
-    const mNeg = a0 - sNeg / 2;
-    const dPos = cx + r * Math.cos(mPos);
-    const dNeg = cx + r * Math.cos(mNeg);
-    const positive = dPos > dNeg;
-    const span = positive ? sPos : sNeg;
-    const large = span > Math.PI ? 1 : 0;
-    // depth axis points left, so the orientation is mirrored on screen
-    const sweep = positive ? 0 : 1;
-    return ' A ' + f(r * sx) + ' ' + f(r * h) + ' 0 ' + large + ' ' + sweep + ' ' + f(X(p1[0])) + ' ' + f(Y(p1[1]));
-  };
-
-  let edge = 'M ' + f(W + 2) + ' ' + f(Y(start[1]));
-  for (let i = 0; i < cs.length; i++) edge += arc(cs[i], chain[i], chain[i + 1]);
-  const fill = edge + ' L ' + f(W + 2) + ' ' + f(Y(start[1])) + ' Z';
-  return { fill, edge, w: W, h, topPad };
-}
-
 
 export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: string }> = ({
   phases = HOME_PHASES,
   label = 'Page sections',
 }) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [progress, setProgress] = useState(0);
   const [onLight, setOnLight] = useState(false);
-
-  const rowH = 34;
-  const curve = useMemo(() => buildCurvePath(phases.length, rowH), [phases.length]);
-  const plate = useMemo(() => buildPlatePath(phases.length, rowH), [phases.length]);
-  const plateUid = React.useId().replace(/:/g, '');
+  const [fill, setFill] = useState('#070b14');
+  const [geom, setGeom] = useState({ d: '', w: 36, h: 1, len: 0 });
 
   useEffect(() => {
     let raf = 0;
@@ -187,7 +90,6 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
         return { el, top: Math.max(0, rect.top + window.scrollY) };
       });
 
-      // Anchor 0 starts at 0 so the top of the page aligns cleanly to dot 0
       const anchors = resolved.map((r, i) => (i === 0 ? Math.min(r.top, 40) : r.top));
 
       let currentIdx = 0;
@@ -195,13 +97,9 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
         if (triggerY >= anchors[i]) currentIdx = i;
       }
 
-      // If scrolled near the very bottom of the page, activate the final section cleanly
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      if (window.scrollY >= maxScroll - 36) {
-        currentIdx = count - 1;
-      }
+      if (window.scrollY >= maxScroll - 36) currentIdx = count - 1;
 
-      // Piecewise-linear progress between exact section anchors so the curve tip meets each dot accurately
       let exactProgress = 0;
       if (count > 1) {
         const seg = 1 / (count - 1);
@@ -229,10 +127,27 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
           activeEl.classList.contains('r3-paper') ||
           activeEl.closest('.r3-light, .r3-paper'))
       );
+      const sectionBg = activeEl ? getComputedStyle(activeEl).backgroundColor : '';
+      const opaque = sectionBg && sectionBg !== 'rgba(0, 0, 0, 0)' && sectionBg !== 'transparent'
+        ? sectionBg
+        : light ? '#f4f1e6' : '#070b14';
+
+      const track = trackRef.current;
+      if (track) {
+        const box = track.getBoundingClientRect();
+        const dots = [...track.querySelectorAll<HTMLElement>('.ax-phase-dot')];
+        const points = dots.map((dot) => {
+          const r = dot.getBoundingClientRect();
+          return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+        });
+        const d = loopPath(points);
+        setGeom((prev) => (prev.d === d && prev.h === box.height ? prev : { d, w: Math.max(36, box.width), h: Math.max(1, box.height), len: 0 }));
+      }
 
       setActiveIdx(currentIdx);
       setProgress(Math.min(1, Math.max(0, exactProgress)));
       setOnLight(light);
+      setFill(opaque);
     };
 
     const onScroll = () => {
@@ -250,88 +165,44 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
     };
   }, [phases]);
 
+  useEffect(() => {
+    const path = pathRef.current;
+    if (!path || !geom.d) return;
+    const len = path.getTotalLength();
+    setGeom((prev) => (prev.len === len ? prev : { ...prev, len }));
+  }, [geom.d]);
+
   const jump = (selector: string) => {
     const el = document.querySelector<HTMLElement>(selector);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const dashOffset = Math.max(0, Math.min(100, 100 - progress * 100));
+  const len = geom.len || 1;
 
   return (
-    <nav className={`ax-phase-rail ${onLight ? 'is-on-light' : ''}`} aria-label={label}>
-      {/* Sculpted organic scalloped frosted-glass backplate, flush to the right edge */}
-      <div
-        className="ax-phase-plate"
-        aria-hidden="true"
-        style={{
-          width: `${plate.w}px`,
-          height: `${plate.h}px`,
-          top: `${-(plate.topPad)}px`,
-          clipPath: `path('${plate.fill}')`,
-          WebkitClipPath: `path('${plate.fill}')`,
-        } as React.CSSProperties}
-      >
-        {/* Exact Hero Wand WebGL liquid gradient inside the slim organic plate */}
-        <AuthSmoke className="ax-portal-wand-canvas ax-phase-plate-smoke" interactive={false} fitContainer pauseOffscreen hueShift={0} coralBoost={0.72} brightness={1.04} timeOffset={20} zoom={0.82} />
-        <span className="ax-phase-plate-scrim" aria-hidden="true" />
-      </div>
-      <svg
-        className="ax-phase-plate-rim"
-        aria-hidden="true"
-        width={plate.w}
-        height={plate.h}
-        viewBox={`0 0 ${plate.w} ${plate.h}`}
-        style={{ top: `${-(plate.topPad)}px` }}
-        fill="none"
-      >
-        <defs>
-          <linearGradient id={`ax-plate-rim-${plateUid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(166, 226, 255, 0.55)" />
-            <stop offset="40%" stopColor="rgba(68, 197, 171, 0.34)" />
-            <stop offset="72%" stopColor="rgba(255, 107, 76, 0.36)" />
-            <stop offset="100%" stopColor="rgba(244, 241, 230, 0.34)" />
-          </linearGradient>
-        </defs>
-        <path className="ax-phase-plate-rim-glow" d={plate.edge} />
-        <path className="ax-phase-plate-rim-line" d={plate.edge} stroke={`url(#ax-plate-rim-${plateUid})`} />
-      </svg>
-      <div className="ax-phase-track-wrap" style={{ height: `${curve.height}px` }}>
-        <svg
-          className="ax-phase-curve"
-          viewBox={`0 0 26 ${curve.height}`}
-          width="26"
-          height={curve.height}
-          fill="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="ax-rail-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff6b4c" />
-              <stop offset="55%" stopColor="#ffb38a" />
-              <stop offset="100%" stopColor="#44c5ab" />
-            </linearGradient>
-          </defs>
-          <path className="ax-phase-curve-bg" d={curve.d} />
+    <nav
+      className={`ax-phase-rail ${onLight ? 'is-on-light' : ''}`}
+      aria-label={label}
+      style={{ ['--ax-rail-fill' as string]: fill }}
+    >
+      <div className="ax-phase-track" ref={trackRef}>
+        <svg className="ax-phase-path" viewBox={`0 0 ${geom.w} ${geom.h}`} width={geom.w} height={geom.h} aria-hidden="true">
+          <path className="ax-phase-path-base" d={geom.d} />
           <path
-            className="ax-phase-curve-fg"
-            d={curve.d}
-            pathLength={100}
-            strokeDasharray="100"
-            strokeDashoffset={dashOffset}
+            ref={pathRef}
+            className="ax-phase-path-fill"
+            d={geom.d}
+            style={{ strokeDasharray: len, strokeDashoffset: len * (1 - progress) }}
           />
         </svg>
-
         {phases.map((p, idx) => {
           const isActive = idx === activeIdx;
           const isPassed = idx < activeIdx;
-          const dotX = curve.xs[idx] ?? 14;
-          const topY = 14 + idx * rowH;
           return (
             <button
               key={p.id}
               type="button"
               className={`ax-phase-item ${isActive ? 'is-active' : ''} ${isPassed ? 'is-passed' : ''}`}
-              style={{ top: `${topY}px`, ['--dot-shift' as string]: `${26 - dotX}px` }}
               onClick={() => jump(p.selector)}
               aria-current={isActive ? 'location' : undefined}
             >

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Orb Lab">
+  <rect width="1200" height="800" fill="#080808"/>
+  <circle cx="600" cy="400" r="230" fill="#121212"/>
+  <circle cx="600" cy="400" r="176" fill="#ff6b4c" opacity="0.28"/>
+  <circle cx="600" cy="400" r="112" fill="#fffde2" opacity="0.16"/>
+  <circle cx="548" cy="338" r="34" fill="#fffde2" opacity="0.42"/>
+</svg>

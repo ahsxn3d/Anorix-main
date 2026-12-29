@@ -1,0 +1,31 @@
+.ax-sound {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transform: none;
+}
+.ax-sound canvas {
+  display: block;
+  width: 45px;
+  height: 45px;
+}
+.ax-sound:hover,
+.ax-sound:focus-visible,
+.ax-sound:active {
+  transform: none;
+}
+.ax-sound:focus-visible {
+  outline: 2px solid #fffde2;
+  outline-offset: 2px;
+}
+@media (max-width: 599px) {
+  .ax-sound { width: 44px; height: 44px; }
+  .ax-sound canvas { width: 40px; height: 40px; }
+}

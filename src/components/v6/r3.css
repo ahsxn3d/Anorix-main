@@ -81,6 +81,7 @@
 .r3-btn-lbl { position: relative; display: inline-grid; overflow: hidden; line-height: 1.3; padding: .04em 0; }
 .r3-btn-lbl > span { grid-area: 1 / 1; transition: transform .6s var(--r3-io); }
 .r3-btn-lbl > span + span { transform: translate3d(0, 120%, 0); }
+.r3-btn-lbl > span + span::before { content: attr(data-dup); }
 .r3-btn-ico { position: relative; display: inline-grid; width: 16px; height: 16px; overflow: hidden; }
 .r3-btn-ico svg { grid-area: 1 / 1; width: 16px; height: 16px; transition: transform .6s var(--r3-io); }
 .r3-btn-ico svg + svg { transform: translate(-120%, 120%); }
@@ -313,7 +314,8 @@ html.ah-js .r3-hero:not(.is-in) .r3-hero-fade { opacity: 0; }
 .r3-plan-n { font-family: var(--r3-sans); font-size: calc(12.5px * var(--ah-k, 1)); font-weight: 600; color: var(--r3-coral-d); letter-spacing: .1em; }
 .is-feature .r3-plan-n { color: var(--r3-coral); }
 .r3-plan h3 { margin: 0; font-family: var(--r3-sans); font-size: calc(26px * var(--ah-k, 1)); font-weight: 600; letter-spacing: -.03em; }
-.r3-plan-flag { margin-left: auto; height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: var(--r3-coral); color: var(--r3-ink); font-family: var(--r3-sans); font-size: calc(12.5px * var(--ah-k, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.r3-plan-flag { margin-left: auto; flex: none; height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: var(--r3-coral); color: var(--r3-ink); font-family: var(--r3-sans); font-size: calc(12.5px * var(--ah-k, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.r3-plan-top { flex-wrap: wrap; }
 .r3-plan-pitch { margin: 12px 0 0; min-height: 3em; font-family: var(--r3-sans); font-size: calc(15px * var(--ah-k, 1)); line-height: 1.5; opacity: .7; }
 .r3-plan-price { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 0; padding-bottom: 22px; border-bottom: 1px solid currentColor; border-bottom-color: rgba(127, 127, 127, .2); }
 .r3-plan-price small { font-family: var(--r3-sans); font-size: calc(14px * var(--ah-k, 1)); opacity: .6; }
@@ -577,6 +579,8 @@ html.ah-js .r3-hero:not(.is-in) .r3-hero-fade { opacity: 0; }
     box-shadow: 0 24px 50px -36px rgba(7, 11, 20, .35);
   }
   .r3-light .r3-plans-foot:hover :is(b, span, li) { color: var(--r3-ink); }
+  .r3-light .r3-plans-foot:hover .r3-btn,
+  .r3-light .r3-plans-foot:hover .r3-btn :is(span, svg) { color: inherit; }
   .r3-light .r3-plans-foot:hover .r3-plans-custom span { opacity: .7; }
 }
 

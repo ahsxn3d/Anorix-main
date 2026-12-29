@@ -9,5 +9,5 @@ export async function generateMetadata() { return seoMetadata('/contact'); }
 
 export default async function PublicContactRoute() {
   const [site, me] = await Promise.all([getSiteConfig(), currentCustomer()]);
-  return <ContactPage site={site} prefillName={me?.name} prefillEmail={me?.email} />;
+  return <ContactPage site={{ ...site, contactEmail: '' }} prefillName={me?.name} prefillEmail={me?.email} />;
 }

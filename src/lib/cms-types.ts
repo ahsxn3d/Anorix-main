@@ -20,7 +20,7 @@ export type PublicConfig = {
   contactEmail: string;
   whatsApp: string;
   socialLinks: SiteLink[];
-  otherSites: SiteLink[];
+  otherSites?: SiteLink[];
   /** Personal portfolio (ahsan.dev). Empty until that site is deployed. */
   portfolioUrl?: string;
 };

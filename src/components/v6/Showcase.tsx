@@ -19,6 +19,7 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
   const [f, setF] = useState('All');
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [hot, setHot] = useState(0);
+  const [follow, setFollow] = useState<{ src: string; x: number; y: number } | null>(null);
   const filters = useMemo(() => {
     const m = new Map<string, number>();
     items.forEach((p) => stackOf(p).forEach((s) => m.set(s, (m.get(s) || 0) + 1)));
@@ -63,7 +64,7 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
               <article key={p.id} className={`r3-bc r3-bc--${i === list.length - 1 && list.length % 7 === 1 ? 'wide' : SHAPE[i % SHAPE.length]}`} onPointerMove={tilt} onPointerLeave={untilt} style={{ ['--k' as string]: i % 6 }}>
                 <span className="r4-sweep" aria-hidden="true" />
                 <button type="button" className="r3-bc-hit" onClick={() => onOpen(p)} aria-label={`Open ${p.title}`} data-cursor="View" />
-                <div className="r3-bc-media">{img(p) ? <Image src={img(p)} alt="" fill sizes="(min-width: 1100px) 40vw, (min-width: 700px) 50vw, 100vw" loading={i < 3 ? 'eager' : 'lazy'} priority={i === 0} /> : null}</div>
+                <div className="r3-bc-media">{img(p) ? <Image src={img(p)} alt="" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" loading={i < 3 ? 'eager' : 'lazy'} priority={i === 0} /> : null}</div>
                 <span className="r3-bc-glow" aria-hidden="true" />
                 <div className="r3-bc-top"><span className="r3-tag">{p.category || "Demo"}</span><span className="r3-bc-n">{pad(items.indexOf(p) + 1)}</span></div>
                 <div className="r3-bc-info">
@@ -86,7 +87,7 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
             <ol className="r3-idx-list">
               {list.map((p, i) => (
                 <li key={p.id}>
-                  <button type="button" className={`r3-idx-row ${cur?.id === p.id ? 'is-on' : ''}`} onMouseEnter={() => setHot(i)} onFocus={() => setHot(i)} onClick={() => onOpen(p)} data-cursor="View">
+                  <button type="button" className={`r3-idx-row ${cur?.id === p.id ? 'is-on' : ''}`} onMouseEnter={() => setHot(i)} onFocus={() => setHot(i)} onMouseMove={(e) => { if (img(p)) setFollow({ src: img(p), x: e.clientX + 22, y: e.clientY + 18 }); }} onMouseLeave={() => setFollow(null)} onClick={() => onOpen(p)} data-cursor="View">
                     <span className="r3-idx-n">{pad(items.indexOf(p) + 1)}</span>
                     <span className="r3-idx-t">{p.title}</span>
                     <span className="r3-idx-s">{stackOf(p).join(' · ')}</span>
@@ -98,7 +99,7 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
             <div className="r3-idx-stage" aria-hidden="true">
               {list.map((p) => (
                 <div key={p.id} className={`r3-idx-shot ${cur?.id === p.id ? 'is-on' : ''}`}>
-                  {img(p) ? <Image src={img(p)} alt="" fill sizes="(min-width: 900px) 46vw, 100vw" /> : null}
+                  {img(p) ? <Image src={img(p)} alt="" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" /> : null}
                 </div>
               ))}
               {cur ? <p className="r3-idx-cap">{cur.shortDescription}</p> : null}
@@ -106,6 +107,11 @@ export const Showcase: React.FC<{ items: DeploymentProduct[]; onOpen: (p: Deploy
           </div>
         )}
       </div>
+      {follow ? (
+        <div className="r3-idx-follow is-on" style={{ left: follow.x, top: follow.y, transform: 'none' }} aria-hidden="true">
+          <img src={follow.src} alt="" />
+        </div>
+      ) : null}
     </section>
   );
 };

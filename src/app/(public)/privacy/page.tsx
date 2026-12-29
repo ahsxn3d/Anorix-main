@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         {
           title: 'How to reach me',
           body: [
-            'Questions about your data: ahsxn3d@gmail.com, or the contact form.',
+            'Questions about your data: use the contact form.',
           ],
         },
       ]}
