@@ -1,4 +1,4 @@
-/* Straight section rail: one vertical line, crisp dots, right-aligned labels. */
+/* Section rail: looping connector, opaque dots, right-aligned labels. */
 .ax-phase-rail {
   position: fixed;
   right: 18px;
@@ -10,6 +10,7 @@
   border: 0;
   box-shadow: none;
   pointer-events: auto;
+  --ax-rail-fill: #070b14;
 }
 
 .ax-phase-track {
@@ -20,23 +21,26 @@
   gap: 16px;
 }
 
-.ax-phase-line {
+.ax-phase-path {
   position: absolute;
-  top: 7px;
-  bottom: 7px;
-  right: 3.5px;
-  width: 1px;
-  background: rgba(255, 253, 226, 0.22);
-  pointer-events: none;
-}
-
-.ax-phase-line i {
-  display: block;
+  inset: 0;
   width: 100%;
   height: 100%;
-  background: #ff6b4c;
-  transform-origin: top center;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
 }
+
+.ax-phase-path-base,
+.ax-phase-path-fill {
+  fill: none;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ax-phase-path-base { stroke: rgba(255, 253, 226, 0.22); }
+.ax-phase-path-fill { stroke: #ff6b4c; }
 
 .ax-phase-item {
   position: relative;
@@ -77,18 +81,20 @@
 }
 
 .ax-phase-dot {
+  position: relative;
+  z-index: 2;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 253, 226, 0.55);
-  background: #070b14;
+  background: var(--ax-rail-fill);
   box-sizing: border-box;
   flex: none;
 }
 
 .ax-phase-item.is-passed .ax-phase-dot {
-  border-color: #ff6b4c;
-  background: rgba(255, 107, 76, 0.45);
+  border-color: #fffde2;
+  background: #fffde2;
 }
 
 .ax-phase-item.is-active .ax-phase-dot {
@@ -102,8 +108,8 @@
   outline-offset: 3px;
 }
 
-.ax-phase-rail.is-on-light .ax-phase-line {
-  background: rgba(7, 11, 20, 0.18);
+.ax-phase-rail.is-on-light .ax-phase-path-base {
+  stroke: rgba(7, 11, 20, 0.18);
 }
 
 .ax-phase-rail.is-on-light .ax-phase-item { color: rgba(7, 11, 20, 0.58); }
@@ -114,12 +120,12 @@
 
 .ax-phase-rail.is-on-light .ax-phase-dot {
   border-color: rgba(7, 11, 20, 0.45);
-  background: #fffde2;
+  background: var(--ax-rail-fill);
 }
 
 .ax-phase-rail.is-on-light .ax-phase-item.is-passed .ax-phase-dot {
-  border-color: #ff6b4c;
-  background: rgba(255, 107, 76, 0.35);
+  border-color: #070b14;
+  background: #070b14;
 }
 
 .ax-phase-rail.is-on-light .ax-phase-item.is-active .ax-phase-dot {
@@ -132,5 +138,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ax-phase-line i { transition: none; }
+  .ax-phase-path-fill { transition: none; }
 }

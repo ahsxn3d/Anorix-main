@@ -152,6 +152,40 @@ const Timeline: React.FC = () => {
   useScrollProgress(ref, 0, 1, cb);
 
   useEffect(() => {
+    const section = ref.current;
+    const list = listRef.current;
+    if (!section || !list) return;
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (mobile || reduce) return;
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('li'));
+    const paint = () => {
+      const rect = section.getBoundingClientRect();
+      const run = Math.max(1, section.offsetHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -rect.top / run));
+      const active = p * (cards.length - 1);
+      cards.forEach((card, i) => {
+        const d = i - active;
+        const y = d * 118;
+        const rot = Math.max(-1, Math.min(1, d)) * -32;
+        const z = -Math.abs(d) * 90;
+        const scale = 1 - Math.min(0.16, Math.abs(d) * 0.06);
+        card.style.setProperty('transform', `translate3d(0, calc(-50% + ${y.toFixed(1)}px), ${z.toFixed(1)}px) rotateX(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`, 'important');
+        card.style.setProperty('opacity', String(Math.max(0.28, 1 - Math.abs(d) * 0.28)), 'important');
+        card.style.boxShadow = `0 ${18 + Math.abs(rot)}px ${36 + Math.abs(d) * 18}px -24px rgba(0,0,0,${0.35 + Math.abs(d) * 0.08})`;
+        card.style.zIndex = String(10 - Math.round(Math.abs(d) * 2));
+      });
+    };
+    paint();
+    window.addEventListener('scroll', paint, { passive: true });
+    window.addEventListener('resize', paint);
+    return () => {
+      window.removeEventListener('scroll', paint);
+      window.removeEventListener('resize', paint);
+    };
+  }, []);
+
+  useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
@@ -197,7 +231,7 @@ const Timeline: React.FC = () => {
             <p className="r3-lead">Five steps, the same every time, so you always know what happens next.</p>
             <p className="r4-tl-count"><b>{String(Math.max(1, n)).padStart(2, '0')}</b><span>/ {String(PROCESS.length).padStart(2, '0')}</span></p>
           </div>
-          <ol ref={listRef} className="r4-tl-list r4-tl-list--curved">
+          <ol ref={listRef} className="r4-tl-list r4-tl-list--curved r4-tl-list--rolodex">
             <svg
               className="r4-tl-curve"
               viewBox={`0 0 ${curve.w} ${curve.h}`}

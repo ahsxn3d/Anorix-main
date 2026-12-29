@@ -1,16 +1,31 @@
-.ax-disc {
-  width: 40px;
-  height: 40px;
+.ax-sound {
+  width: 48px;
+  height: 48px;
   padding: 0;
-  border: 1px solid rgba(255, 253, 226, 0.16);
+  border: 0;
   border-radius: 999px;
-  background: rgba(8, 8, 8, 0.55);
+  background: transparent;
   display: inline-grid;
   place-items: center;
   cursor: pointer;
   flex: none;
+  transform: none;
 }
-.ax-disc canvas { display: block; width: 36px; height: 36px; }
-.ax-disc:hover { transform: none; background: rgba(8, 8, 8, 0.55); }
-.ax-disc.is-on { border-color: rgba(255, 107, 76, 0.7); }
-.ax-disc:focus-visible { outline: 2px solid #fffde2; outline-offset: 2px; }
+.ax-sound canvas {
+  display: block;
+  width: 45px;
+  height: 45px;
+}
+.ax-sound:hover,
+.ax-sound:focus-visible,
+.ax-sound:active {
+  transform: none;
+}
+.ax-sound:focus-visible {
+  outline: 2px solid #fffde2;
+  outline-offset: 2px;
+}
+@media (max-width: 599px) {
+  .ax-sound { width: 44px; height: 44px; }
+  .ax-sound canvas { width: 40px; height: 40px; }
+}

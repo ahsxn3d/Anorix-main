@@ -55,16 +55,14 @@ export const HeroOrb: React.FC = () => {
   useEffect(() => {
     let raf = 0, tries = 0;
     const find = () => {
-      const h = document.querySelector<HTMLElement>('.ah-home .ah-hero, .ah-home .ax-studio-hero')
+      const h = document.querySelector<HTMLElement>('.ah-home .ah-hero')
         || document.querySelector<HTMLElement>('.ah-main .ah-phero')
         || document.querySelector<HTMLElement>('.ah-main .px-hero, .ah-main .px-page')
         || document.querySelector<HTMLElement>('.ah-main section');
       if (h) setHost(h); else if (tries++ < 120) raf = requestAnimationFrame(find);
     };
     setHost(null); find();
-    const onHero = () => { tries = 0; setHost(null); find(); };
-    window.addEventListener('ah:hero-variant', onHero);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('ah:hero-variant', onHero); };
+    return () => cancelAnimationFrame(raf);
   }, [path]);
 
   useEffect(() => {

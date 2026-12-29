@@ -17,7 +17,7 @@ import { Btn, Split, Kicker } from './ui';
 import { CustomScopeCard } from '../../site/CustomScopeCard';
 import { MailLink } from '../../site/MailLink';
 import { workHref } from '../../../data/studio-demos';
-import { HeroRibbon } from '../../site/HeroRibbon';
+import { WorkWall } from '../../site/WorkWall';
 
 const nav = (router: ReturnType<typeof useRouter>, href: string) => softNavigate(href, (h) => router.push(h));
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -98,7 +98,7 @@ export const RotWord: React.FC<{ words: string[]; start: boolean }> = ({ words, 
       <span ref={root} className="r3-rot" style={{ width: w }}>
         <span className="r3-rot-mask">
           {words.map((word, k) => (
-            <span key={word} ref={(n) => { refs.current[k] = n; }} className={`r3-rot-w ${k === st.i ? 'is-in' : ''} ${k === st.p ? 'is-out' : ''}`}>{word}{k < words.length - 1 ? ' ' : ''}</span>
+            <span key={word} ref={(n) => { refs.current[k] = n; }} className={`r3-rot-w ${k === st.i ? 'is-in' : ''} ${k === st.p ? 'is-out' : ''}`}>{word}</span>
           ))}
         </span>
         <span className="r3-rot-track" aria-hidden="true"><i ref={fill} className="r3-rot-fill" /></span>
@@ -150,13 +150,10 @@ export const Hero: React.FC<{ line1: string; line2: string; sub: string; hero?: 
     <section ref={root} className="ah-hero ah-bleed r3-hero" id="top" data-section="hero">
       <div className="ah-glow" aria-hidden="true" />
       <div className="ax-hero-depth" aria-hidden="true" />
-      <HeroRibbon tone="soft" />
       <div className="r3-hero-in">
         <p className="r3-hero-badge r3-hero-fade"><span className="r3-dot" aria-hidden="true" />{hero?.badge || "Solo developer · Websites, 3D & motion"}</p>
         <h1 className="r3-hero-h1" aria-label={`${line1} ${l2}.`}>
-          <span className="ah-sr-only">{`${line1} ${l2}.`}</span>
           <span className="r3-hero-l1" aria-hidden="true"><Split text={line1} /></span>
-          {' '}
           <span className="r3-hero-l2" aria-hidden="true"><RotWord words={words} start={rotOn} /></span>
         </h1>
         <p className="r3-hero-sub r3-hero-fade">{sub}</p>
@@ -254,57 +251,19 @@ export function useScrollProgress<T extends HTMLElement>(ref: React.RefObject<T 
 }
 
 /* ============================== WORK ============================== */
-const img = (p: DeploymentProduct) => p.coverImageUrl || p.thumbnailUrl || p.thumbnail || '';
-
 export const WorkRow: React.FC<{ items: DeploymentProduct[]; total: number }> = ({ items, total }) => {
   const router = useRouter();
   const list = items.slice(0, 5);
   const solo = list.length === 1;
-  const open = (p: DeploymentProduct) => nav(router, workHref(p));
   if (!list.length) return null; // no published work: no empty section
   return (
     <section className="r3-sec r3-work" id="work" aria-label="Selected work">
-      <div className="r3-wrap">
-        <div className={`r3-work-head ${solo ? 'is-solo' : ''}`}>
-          <div>
-            <Kicker n="03">Selected work</Kicker>
-            <h2 className="r3-h2" data-r>Work worth <em>a closer look.</em></h2>
-          </div>
-          <div className="r3-work-side" data-r>
-            <Btn
-              label={solo ? 'View project' : `All ${total} projects`}
-              variant="ghost"
-              arrow
-              onClick={() => nav(router, solo ? workHref(list[0]) : '/work')}
-            />
-          </div>
-        </div>
-        <div className={`r3-work-grid ${solo ? 'is-solo' : ''}`}>
-          {list.map((p, i) => (
-            <div key={p.id} className={`r3-wcell r3-wcard--${i}${solo ? ' is-solo' : ''}`} data-r style={{ ['--i' as string]: i % 3 }}>
-            <article className="r3-wcard" onPointerMove={tilt} onPointerLeave={untilt}>
-              <span className="r4-sweep" aria-hidden="true" />
-              <button type="button" className="r3-wcard-hit" onClick={() => open(p)} aria-label={`Open ${p.title}`} data-cursor="View" />
-              <div className="r3-wcard-media">
-                {img(p) ? <Image src={img(p)} alt="" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" /> : null}
-              </div>
-              <div className="r3-wcard-info">
-                <span className="r3-wcard-n">{pad(i + 1)}</span>
-                <div>
-                  <h3>{p.title}</h3>
-                  <p>{p.shortDescription}</p>
-                </div>
-                <div className="r3-wcard-tags">
-                  <span className="r3-tag">{p.category || "Demo"}</span>
-                  {(p.techStack || []).slice(0, 2).map((t) => <span key={t} className="r3-chip">{t}</span>)}
-                </div>
-                <span className="r3-wcard-go" aria-hidden="true"><Arrow /></span>
-              </div>
-            </article>
-            </div>
-          ))}
-        </div>
-      </div>
+      <WorkWall
+        items={list}
+        total={total}
+        solo={solo}
+        onAll={() => nav(router, solo ? workHref(list[0]) : '/work')}
+      />
     </section>
   );
 };

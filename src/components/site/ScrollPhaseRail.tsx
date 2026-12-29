@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './scroll-phase-rail.css';
 
 export interface ScrollPhaseItem {
@@ -10,7 +10,7 @@ export interface ScrollPhaseItem {
 }
 
 export const HOME_PHASES: ScrollPhaseItem[] = [
-  { id: 'hero', num: '01', label: 'Hero', selector: '.r3-hero, .ax-studio-hero' },
+  { id: 'hero', num: '01', label: 'Hero', selector: '.r3-hero' },
   { id: 'services', num: '02', label: 'Services', selector: '#services' },
   { id: 'work', num: '03', label: 'Work', selector: '#work, .r3-work' },
   { id: 'pricing', num: '04', label: 'Pricing', selector: '#pricing, .r3-plans' },
@@ -45,13 +45,34 @@ export const CONTACT_PHASES: ScrollPhaseItem[] = [
   { id: 'next', num: '03', label: 'Next steps', selector: '.r4-next' },
 ];
 
+type Pt = { x: number; y: number };
+
+function loopPath(points: Pt[]) {
+  if (points.length < 2) return '';
+  let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    const dy = b.y - a.y;
+    const swing = i % 2 === 0 ? -15 : 15;
+    const midY = a.y + dy * 0.5;
+    d += ` C ${(a.x + swing).toFixed(2)} ${(a.y + dy * 0.28).toFixed(2)}, ${(a.x + swing).toFixed(2)} ${(midY - 4).toFixed(2)}, ${a.x.toFixed(2)} ${midY.toFixed(2)}`;
+    d += ` C ${(a.x - swing).toFixed(2)} ${(midY + 4).toFixed(2)}, ${(b.x - swing).toFixed(2)} ${(b.y - dy * 0.28).toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
+  }
+  return d;
+}
+
 export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: string }> = ({
   phases = HOME_PHASES,
   label = 'Page sections',
 }) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [progress, setProgress] = useState(0);
   const [onLight, setOnLight] = useState(false);
+  const [fill, setFill] = useState('#070b14');
+  const [geom, setGeom] = useState({ d: '', w: 36, h: 1, len: 0 });
 
   useEffect(() => {
     let raf = 0;
@@ -106,10 +127,27 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
           activeEl.classList.contains('r3-paper') ||
           activeEl.closest('.r3-light, .r3-paper'))
       );
+      const sectionBg = activeEl ? getComputedStyle(activeEl).backgroundColor : '';
+      const opaque = sectionBg && sectionBg !== 'rgba(0, 0, 0, 0)' && sectionBg !== 'transparent'
+        ? sectionBg
+        : light ? '#f4f1e6' : '#070b14';
+
+      const track = trackRef.current;
+      if (track) {
+        const box = track.getBoundingClientRect();
+        const dots = [...track.querySelectorAll<HTMLElement>('.ax-phase-dot')];
+        const points = dots.map((dot) => {
+          const r = dot.getBoundingClientRect();
+          return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+        });
+        const d = loopPath(points);
+        setGeom((prev) => (prev.d === d && prev.h === box.height ? prev : { d, w: Math.max(36, box.width), h: Math.max(1, box.height), len: 0 }));
+      }
 
       setActiveIdx(currentIdx);
       setProgress(Math.min(1, Math.max(0, exactProgress)));
       setOnLight(light);
+      setFill(opaque);
     };
 
     const onScroll = () => {
@@ -127,17 +165,36 @@ export const ScrollPhaseRail: React.FC<{ phases?: ScrollPhaseItem[]; label?: str
     };
   }, [phases]);
 
+  useEffect(() => {
+    const path = pathRef.current;
+    if (!path || !geom.d) return;
+    const len = path.getTotalLength();
+    setGeom((prev) => (prev.len === len ? prev : { ...prev, len }));
+  }, [geom.d]);
+
   const jump = (selector: string) => {
     const el = document.querySelector<HTMLElement>(selector);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const len = geom.len || 1;
+
   return (
-    <nav className={`ax-phase-rail ${onLight ? 'is-on-light' : ''}`} aria-label={label}>
-      <div className="ax-phase-track">
-        <span className="ax-phase-line" aria-hidden="true">
-          <i style={{ transform: `scaleY(${progress})` }} />
-        </span>
+    <nav
+      className={`ax-phase-rail ${onLight ? 'is-on-light' : ''}`}
+      aria-label={label}
+      style={{ ['--ax-rail-fill' as string]: fill }}
+    >
+      <div className="ax-phase-track" ref={trackRef}>
+        <svg className="ax-phase-path" viewBox={`0 0 ${geom.w} ${geom.h}`} width={geom.w} height={geom.h} aria-hidden="true">
+          <path className="ax-phase-path-base" d={geom.d} />
+          <path
+            ref={pathRef}
+            className="ax-phase-path-fill"
+            d={geom.d}
+            style={{ strokeDasharray: len, strokeDashoffset: len * (1 - progress) }}
+          />
+        </svg>
         {phases.map((p, idx) => {
           const isActive = idx === activeIdx;
           const isPassed = idx < activeIdx;

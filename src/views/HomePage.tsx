@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { softNavigate } from '@/components/site/navigate';
 import { Page, DeploymentProduct, ReviewItem, HeroContent, FAQItem } from '../types';
@@ -11,9 +12,8 @@ import { Hero, Services, WorkRow, Plans, Brief } from '../components/v6/r3/Home'
 import { PlatformsBand } from '../components/v6/PlatformsBand';
 import { ScrollPhaseRail, HOME_PHASES } from '../components/site/ScrollPhaseRail';
 import { HeroMarquee } from '../components/site/HeroMarquee';
-import { StudioHero } from '../components/site/StudioHero';
-import { HeroVariantSwitch, type HeroVariant } from '../components/site/HeroVariantSwitch';
-import '../components/site/hero-variants.css';
+const CoralTunnel = dynamic(() => import('../components/site/CoralTunnel').then((m) => m.CoralTunnel), { ssr: false });
+const PocketPhone = dynamic(() => import('../components/site/PocketPhone').then((m) => m.PocketPhone), { ssr: false });
 import { sound } from '../utils/audio';
 import { type Tier } from '../lib/pricing';
 import type { HomeHero, ServiceItem, PublicConfig } from '../lib/cms-types';
@@ -41,32 +41,12 @@ interface HomePageProps {
   services?: ServiceItem[];
   site?: PublicConfig;
   platforms?: Platform[];
-  heroVariant?: HeroVariant;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroContent, headlineLine1, headlineLine2, bioSubtext, hero, services, site, platforms = [], heroVariant = 'ribbon' }) => {
+export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroContent, headlineLine1, headlineLine2, bioSubtext, hero, services, site, platforms = [] }) => {
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
-  const [variant, setVariant] = useState<HeroVariant>(heroVariant);
   useReveal(root);
-
-  useEffect(() => {
-    const query = new URLSearchParams(window.location.search).get('hero');
-    const next: HeroVariant = query === 'abhay' ? 'abhay' : query === 'ribbon' ? 'ribbon' : heroVariant;
-    setVariant(next);
-    document.documentElement.dataset.axHero = next;
-    window.dispatchEvent(new Event('ah:hero-variant'));
-    return () => { delete document.documentElement.dataset.axHero; };
-  }, [heroVariant]);
-
-  const chooseHero = (next: HeroVariant) => {
-    setVariant(next);
-    document.documentElement.dataset.axHero = next;
-    const url = new URL(window.location.href);
-    url.searchParams.set('hero', next);
-    window.history.replaceState(null, '', url);
-    window.requestAnimationFrame(() => window.dispatchEvent(new Event('ah:hero-variant')));
-  };
 
   const go = (href: string) => { sound.playPageSwitch(); softNavigate(href, (h) => router.push(h)); };
   const line1 = hero?.headline || headlineLine1 || heroContent?.headlineLine1 || heroContent?.mainHeading || 'Sites that feel';
@@ -79,8 +59,7 @@ export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroC
   return (
     <div ref={root} className="ah-home r3-home">
       <ScrollPhaseRail phases={HOME_PHASES} label="Homepage sections" />
-      {variant === 'abhay' ? <StudioHero /> : <Hero line1={line1} line2={line2} sub={sub} hero={hero} />}
-      <HeroVariantSwitch variant={variant} onChange={chooseHero} />
+      <Hero line1={line1} line2={line2} sub={sub} hero={hero} />
       <HeroMarquee />
       <Services items={services} />
       {hasPlatforms ? (
@@ -91,6 +70,8 @@ export const HomePage: React.FC<HomePageProps> = ({ products, tiers, faqs, heroC
         </>
       ) : null}
       <WorkRow items={products || []} total={products?.length || 0} />
+      <CoralTunnel items={products || []} />
+      <PocketPhone items={products || []} />
       <PixelBand dir="in" />
       <Plans tiers={tiers} />
       <Faq faqs={faqs || []} onAll={() => go('/faq')} onAsk={() => go('/contact')} />

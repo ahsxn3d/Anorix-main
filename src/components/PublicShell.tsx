@@ -33,6 +33,8 @@ import './site/craft.css';
 
 // live 3D orb: homepage hero only, loaded after first paint so it never blocks the intro
 const HeroOrb = dynamic(() => import('./morph/HeroOrb').then((m) => m.HeroOrb), { ssr: false });
+// night scene, dust, and cloud fly-through: homepage hero only, lazy so the intro stays light
+const HeroDepth = dynamic(() => import('./site/HeroDepth').then((m) => m.HeroDepth), { ssr: false });
 // Nex, the glass orb buddy + site tour: client only, loaded after first paint
 const OrbBuddy = dynamic(() => import('./orb/OrbBuddy').then((m) => m.OrbBuddy), { ssr: false });
 
@@ -59,6 +61,7 @@ export const PublicShell: React.FC<{ children: React.ReactNode; site?: PublicCon
         <CursorFx />
         <SfxLayer />
         <ContextMenu />
+        {path === '/' ? <HeroDepth /> : null}
         {path === '/' ? <HeroOrb /> : null}
         {NEX_ENABLED ? <OrbBuddy /> : null}
         <Intro />

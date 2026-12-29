@@ -3492,3 +3492,79 @@ html:not([data-theme="cream"]):not([data-cd-theme="solid"]):not([data-cd-theme="
     color: #070b14;
   }
 }
+
+/* Process rolodex: cards ride a curved path inside a 1200px perspective. */
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex {
+  perspective: 1200px;
+  height: min(64vh, 580px);
+  display: block;
+  padding-left: 0;
+  transform-style: preserve-3d;
+}
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex .r4-tl-curve { display: none; }
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li,
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li.is-in-node,
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li.is-out-node {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  top: 50%;
+  padding: 22px 24px !important;
+  border-radius: 18px;
+  background: rgba(255, 253, 226, 0.035) !important;
+  border: 1px solid rgba(255, 253, 226, 0.09);
+  transform-style: preserve-3d;
+  transition: none;
+}
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li .r4-tl-card {
+  transform: none !important;
+  width: 100%;
+}
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex .r4-tl-dot {
+  left: auto !important;
+  right: 18px;
+  top: 22px;
+  margin: 0;
+}
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li[data-cur] {
+  border-color: #ff6b4c;
+  background: rgba(255, 253, 226, 0.05) !important;
+}
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li[data-cur] h3 { color: #fffde2; }
+.r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li[data-cur] .r4-tl-dot { background: #ff6b4c; color: #070b14; }
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .r4-tl { height: auto; }
+  .r4-tl-pin { position: relative; height: auto; padding: 72px 0; }
+  .r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex { perspective: none; height: auto; display: grid; gap: 12px; }
+  .r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li,
+  .r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li.is-in-node,
+  .r4-tl-list.r4-tl-list--curved.r4-tl-list--rolodex > li.is-out-node {
+    position: relative !important;
+    top: auto;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Project and demo cards: brief-maker surface, type, chips, and arrow. Layout stays as-is. */
+.ah-site .r3-wcard,
+.ah-site .r3-bc:not(.r3-bc-cta),
+.ah-site .r3-idx-stage {
+  background: rgba(255, 253, 226, 0.035);
+  border-color: rgba(255, 253, 226, 0.09);
+}
+.ah-site .r3-wcard-info h3,
+.ah-site .r3-bc:not(.r3-bc-cta) .r3-bc-info h3 { color: #fffde2; }
+.ah-site .r3-wcard-info p,
+.ah-site .r3-bc:not(.r3-bc-cta) .r3-bc-info p,
+.ah-site .r3-wcard-n { color: rgba(255, 253, 226, 0.62); }
+.ah-site .r3-wcard-tags .r3-chip,
+.ah-site .r3-bc:not(.r3-bc-cta) .r3-bc-chips .r3-chip {
+  background: rgba(255, 253, 226, 0.06);
+  color: #fffde2;
+}
+.ah-site .r3-wcard-go,
+.ah-site .r3-bc:not(.r3-bc-cta) .r3-bc-go {
+  background: rgba(255, 253, 226, 0.06);
+  color: #fffde2;
+}
